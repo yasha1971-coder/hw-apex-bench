@@ -1,0 +1,11 @@
+# H2.16 — bounded categorical rANS hot loop
+
+The accepted H2.15 series produced 74.489 MB/s vs bsc 0e0 at 88.129 MB/s. Parity needs +18.31% throughput, or 15.48% less whole-decode time. Preserve the same seven DEV-2 archive identities and 12,056,427 B of H2.12 bitstream.
+
+The exact H2.15 decoder profile on ace-core CPU0 collected 37,128 user-cycle samples and 68.674 cycles per original byte. It estimated 16.164 cycles/B in rANS state (23.54%), 16.707 in inverse BWT, 5.533 in QF list updates and 4.182 in QF run control. The masked refill state expression is the hottest annotated source line at 6.306 cycles/B. The first-appearance test is second at 3.115 cycles/B. The profile summary SHA-256 is `9ea167c8319980b23e6ab0a66ad00dd40706684e3d2265aacb4bc0d2fad6ed89`.
+
+One decoder variant. In a categorical chunk, keep its reader state and cursor local. Validate first appearances on the checked path until all alphabet symbols have been seen. For nonterminal runs after that point, enable the bulk path only when at least 22 input bytes remain. An ordinary run has at most seven length decisions and four rank decisions, each reading at most two refill bytes. This includes the furthest speculative one-byte lookahead. Move the available-byte check to the run boundary, choose between precomputed zero- and one-byte next states, and preserve the rare two-byte case. Decode the end of the chunk and any terminal run through the checked path. Update the lane's run count at the chunk boundary. Preserve the model, output bounds, final state and consumption checks and serialized fields.
+
+Forecast before code. The candidate improves D by +3–10% over H2.15, centered at +6%. Probability of landing in this interval is 50%, parity with the same-run bsc 0e0 is 4%, and exact archive identity is 99%. The profile identifies two hot source lines, but fused instructions and live-register pressure limit the speed that can be recovered.
+
+Verify full restoration, exact archive SHA-256 and damage rejection before timing. Use the same one-core ace-core method under OVH-BENCH: A/A <2%, warmup ≥250 ms, measurement ≥1 s per observation and five alternating rounds against H2.15 and bsc 0e0. Score parity using the exact same-run ratio. No Silesia.
