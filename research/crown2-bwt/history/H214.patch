@@ -1,0 +1,404 @@
+diff --git a/research/crown2-bwt/archive_h23.cpp b/research/crown2-bwt/archive_h23.cpp
+index e25971335b5efbd714ee13f8f609b4a4e689078d..cb4c4dc857d5532f89a0f7d4a31fa1af3fa0fd7d 100644
+--- a/research/crown2-bwt/archive_h23.cpp
++++ b/research/crown2-bwt/archive_h23.cpp
+@@ -54,75 +54,12 @@ std::uint32_t sampling(std::uint32_t n) {
+     return r;
+ }
+ 
+-constexpr std::size_t CrcSegment = 2048;
+-constexpr std::uint32_t CrcPolynomial = 0x82f63b78u;
+-using CrcBasis = std::array<std::uint32_t,32>;
+-using CrcShift = std::array<std::array<std::uint32_t,256>,4>;
+-
+-constexpr std::uint32_t apply_crc_basis(const CrcBasis& basis,std::uint32_t value) {
+-    std::uint32_t result = 0;
+-    for (unsigned bit=0;bit<32;++bit) {
+-        if ((value >> bit) & 1u) result ^= basis[bit];
+-    }
+-    return result;
+-}
+-
+-constexpr CrcBasis crc_segment_basis() {
+-    CrcBasis basis{};
+-    for (unsigned bit=0;bit<32;++bit) {
+-        std::uint32_t state = 1u << bit;
+-        for (std::size_t i=0;i<8*CrcSegment;++i)
+-            state = (state >> 1) ^ (CrcPolynomial & (0u - (state & 1u)));
+-        basis[bit] = state;
+-    }
+-    return basis;
+-}
+-
+-constexpr CrcShift crc_shift_table(const CrcBasis& basis) {
+-    CrcShift table{};
+-    for (unsigned byte=0;byte<4;++byte)
+-        for (unsigned value=0;value<256;++value)
+-            table[byte][value] = apply_crc_basis(basis,value << (8*byte));
+-    return table;
+-}
+-
+-constexpr auto CrcSegmentBasis = crc_segment_basis();
+-constexpr auto CrcShiftOne = crc_shift_table(CrcSegmentBasis);
+-constexpr auto CrcShiftTwo = [] {
+-    CrcBasis twice{};
+-    for (unsigned bit=0;bit<32;++bit)
+-        twice[bit] = apply_crc_basis(CrcSegmentBasis,CrcSegmentBasis[bit]);
+-    return crc_shift_table(twice);
+-}();
+-
+-std::uint32_t shift_crc(const CrcShift& table,std::uint32_t crc) {
+-    return table[0][crc & 255] ^ table[1][(crc >> 8) & 255] ^
+-           table[2][(crc >> 16) & 255] ^ table[3][crc >> 24];
+-}
+-
+-std::uint32_t crc_word(std::uint32_t crc,const std::uint8_t* data) {
+-    std::uint64_t word;
+-    std::memcpy(&word,data,sizeof(word));
+-    return static_cast<std::uint32_t>(_mm_crc32_u64(crc,word));
+-}
+-
+ std::uint32_t crc32c(const std::uint8_t* data,std::size_t n) {
+     std::uint32_t crc=~std::uint32_t{0};
+-    while (n>=3*CrcSegment) {
+-        std::uint32_t middle = 0, last = 0;
+-        for (std::size_t i=0;i<CrcSegment;i+=8) {
+-            crc = crc_word(crc,data+i);
+-            middle = crc_word(middle,data+CrcSegment+i);
+-            last = crc_word(last,data+2*CrcSegment+i);
+-        }
+-        // The middle and last chains start at zero. Advance each earlier
+-        // CRC by the number of bytes still following it before combining.
+-        crc = shift_crc(CrcShiftTwo,crc) ^ shift_crc(CrcShiftOne,middle) ^ last;
+-        data+=3*CrcSegment;
+-        n-=3*CrcSegment;
+-    }
+     while (n>=8) {
+-        crc=crc_word(crc,data);
++        std::uint64_t word;
++        std::memcpy(&word,data,sizeof(word));
++        crc=static_cast<std::uint32_t>(_mm_crc32_u64(crc,word));
+         data+=8;
+         n-=8;
+     }
+diff --git a/research/crown2-bwt/entropy_qf.cpp b/research/crown2-bwt/entropy_qf.cpp
+index 6dfa55be7f8c13cd659b9b0dcc346064e8b24d87..1434f2628e6621f1f81db4904b1435389c512a2a 100644
+--- a/research/crown2-bwt/entropy_qf.cpp
++++ b/research/crown2-bwt/entropy_qf.cpp
+@@ -4,7 +4,6 @@
+ #include <array>
+ #include <bit>
+ #include <cstddef>
+-#include <cstring>
+ #include <emmintrin.h>
+ #include <memory>
+ #include <new>
+@@ -213,48 +212,25 @@ struct RansReader {
+             state |= uint32_t{*cursor++} << shift;
+         require(state >= RansL && state < StateLimit, "invalid qf initial ANS state");
+     }
+-    template<bool MaskedRefill = false>
+     uint32_t bit(uint16_t& p1) {
+         const uint32_t zero_frequency = Scale - p1;
+         const uint32_t slot = state & (Scale - 1);
+         const uint32_t value = static_cast<uint32_t>(slot >= zero_frequency);
+-        if constexpr (MaskedRefill) {
+-            const uint32_t mask = 0u - value;
+-            const uint32_t frequency = zero_frequency ^ ((zero_frequency ^ p1) & mask);
+-            const uint32_t start = zero_frequency & mask;
+-            // Round toward the selected endpoint before clamping to 1..4095.
+-            const uint32_t next = ((31u * (p1 + value)) >> 5) + (value << 7);
+-            advance<true>(frequency, slot - start);
+-            p1 = static_cast<uint16_t>(next + (next == 0) - (next >> ScaleBits));
+-        } else {
+-            const uint32_t frequency = value ? p1 : zero_frequency;
+-            const uint32_t start = value ? zero_frequency : 0;
+-            advance(frequency, slot - start);
+-            update_probability(p1, value);
+-        }
++        const uint32_t frequency = value ? p1 : zero_frequency;
++        const uint32_t start = value ? zero_frequency : 0;
++        advance(frequency, slot - start);
++        update_probability(p1, value);
+         return value;
+     }
+-    template<bool MaskedRefill = false>
+     uint32_t uniform(uint32_t q) {
+         require(q >= 1 && q <= ScaleBits, "invalid qf uniform suffix width");
+         const uint32_t frequency = uint32_t{1} << (ScaleBits-q);
+         const uint32_t value = (state & (Scale-1)) >> (ScaleBits-q);
+-        advance<MaskedRefill>(frequency, state & (frequency - 1));
++        advance(frequency, state & (frequency - 1));
+         return value;
+     }
+-    template<bool MaskedRefill = false>
+     void advance(uint32_t frequency, uint32_t residue) {
+         state = frequency * (state >> ScaleBits) + residue;
+-        if constexpr (MaskedRefill) {
+-            if (state >= (RansL >> 8) && cursor != end) [[likely]] {
+-                // One byte is available and sufficient. The cursor advances
+-                // only when the inverse transition needs that byte.
+-                const uint32_t refill = state < RansL;
+-                state = (state << (8 * refill)) | (uint32_t{*cursor} & (0u - refill));
+-                cursor += refill;
+-                return;
+-            }
+-        }
+         if (state >= RansL) return;
+         // The inverse transition cannot yield less than RansL / Scale.
+         // Two bytes bring that minimum back above RansL.
+@@ -391,19 +367,12 @@ void record_bit(Intervals& events, uint16_t& p1, uint32_t bit) {
+ }
+ 
+ struct alignas(16) ExponentCdf {
+-    // C_0 stays at zero. C_8 is implicit and stays at Scale.
+-    std::array<uint16_t, 8> values{0, 512, 1024, 1536, 2048, 2560, 3072, 3584};
++    // Keep C_1 through C_8 directly. C_0 is implicit and C_8 stays at Scale.
++    std::array<uint16_t, 8> values{512, 1024, 1536, 2048, 2560, 3072, 3584, 4096};
+ 
+     Interval interval(uint32_t symbol) const {
+-        if (symbol == values.size() - 1) {
+-            const uint16_t begin = values.back();
+-            return {begin, static_cast<uint16_t>(Scale - begin)};
+-        }
+-        static_assert(std::endian::native == std::endian::little);
+-        uint32_t pair;
+-        std::memcpy(&pair, values.data() + symbol, sizeof(pair));
+-        const auto begin = static_cast<uint16_t>(pair);
+-        return {begin, static_cast<uint16_t>((pair >> 16) - begin)};
++        const uint16_t begin = values[(symbol + 7) & 7] & static_cast<uint16_t>(0u - (symbol != 0));
++        return {begin, static_cast<uint16_t>(values[symbol] - begin)};
+     }
+ 
+     __m128i load() const {
+@@ -414,19 +383,13 @@ struct alignas(16) ExponentCdf {
+         return _mm_cmpgt_epi16(_mm_set1_epi16(static_cast<short>(slot + 1)), boundaries);
+     }
+ 
+-    static uint32_t exponent(__m128i preceding) {
+-        const auto mask = static_cast<uint32_t>(_mm_movemask_epi8(preceding));
+-        // The zero endpoint always precedes the slot.
+-        return std::popcount(mask) / 2 - 1;
+-    }
+-
+     void update(__m128i boundaries, __m128i target) {
+         const __m128i step = _mm_srai_epi16(_mm_sub_epi16(target, boundaries), 5);
+         _mm_store_si128(reinterpret_cast<__m128i*>(values.data()), _mm_add_epi16(boundaries, step));
+     }
+ 
+     void observe(__m128i boundaries, uint32_t symbol) {
+-        const __m128i indices = _mm_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7);
++        const __m128i indices = _mm_setr_epi16(1, 2, 3, 4, 5, 6, 7, 8);
+         const __m128i upper = _mm_cmpgt_epi16(indices, _mm_set1_epi16(static_cast<short>(symbol)));
+         // C_i = x_i + i, so the targets for C_i are the former targets plus i.
+         const __m128i target = _mm_add_epi16(indices, _mm_and_si128(upper, _mm_set1_epi16(4088)));
+@@ -436,7 +399,7 @@ struct alignas(16) ExponentCdf {
+     void observe_decoded(__m128i boundaries, __m128i preceding) {
+         // C_i <= slot exactly when i <= symbol. The remaining lanes take
+         // the upper target without broadcasting the decoded exponent.
+-        const __m128i indices = _mm_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7);
++        const __m128i indices = _mm_setr_epi16(1, 2, 3, 4, 5, 6, 7, 8);
+         const __m128i target = _mm_add_epi16(indices, _mm_andnot_si128(preceding, _mm_set1_epi16(4088)));
+         update(boundaries, target);
+     }
+@@ -462,18 +425,19 @@ uint32_t read_exponent(RansReader& reader, ExponentCdf& cdf) {
+     const uint32_t slot = reader.state & (Scale - 1);
+     const __m128i boundaries = cdf.load();
+     if constexpr (SingleLength) {
+-        const uint32_t first = cdf.values[1];
++        const uint32_t first = cdf.values[0];
+         if (slot < first) {
+-            cdf.update(boundaries, _mm_setr_epi16(0, 4089, 4090, 4091, 4092, 4093, 4094, 4095));
+-            reader.advance<true>(first, slot);
++            cdf.update(boundaries, _mm_setr_epi16(4089, 4090, 4091, 4092, 4093, 4094, 4095, 4096));
++            reader.advance(first, slot);
+             return 0;
+         }
+     }
+     const __m128i preceding = ExponentCdf::preceding_boundaries(boundaries, slot);
+-    const uint32_t symbol = ExponentCdf::exponent(preceding);
++    const auto mask = static_cast<uint32_t>(_mm_movemask_epi8(preceding));
++    const uint32_t symbol = std::countr_zero(~mask) / 2;
+     const auto [start, frequency] = cdf.interval(symbol);
+     cdf.observe_decoded(boundaries, preceding);
+-    reader.advance<true>(frequency, slot - start);
++    reader.advance(frequency, slot - start);
+     return symbol;
+ }
+ 
+@@ -502,16 +466,16 @@ uint32_t decode_length(RansReader& reader, CategoricalModels& models, uint8_t sy
+     uint32_t q = read_exponent<true>(reader, models.by_byte[symbol].length);
+     if (q == 0) return 1;
+     if (q == 7) {
+-        q += reader.uniform<true>(5);
++        q += reader.uniform(5);
+         require(q <= 23, "qf categorical length exponent exceeds bound");
+         const uint32_t low_width = std::min(q, ScaleBits);
+-        const uint32_t high = q > low_width ? reader.uniform<true>(q - low_width) : 0;
+-        return (1u << q) | (high << low_width) | reader.uniform<true>(low_width);
++        const uint32_t high = q > low_width ? reader.uniform(q - low_width) : 0;
++        return (1u << q) | (high << low_width) | reader.uniform(low_width);
+     }
+     uint32_t length = 1u << q;
+     const uint32_t base = q * (q - (q != 0)) / 2;
+     for (uint32_t i = 0; i < q; ++i)
+-        length |= reader.bit<true>(models.length_low[base + i]) << (q - 1 - i);
++        length |= reader.bit(models.length_low[base + i]) << (q - 1 - i);
+     return length;
+ }
+ 
+@@ -538,14 +502,14 @@ void encode_rank(Intervals& events, CategoricalModels& models, uint8_t symbol,
+ 
+ uint32_t decode_rank(RansReader& reader, CategoricalModels& models, uint8_t symbol,
+                      bool last, uint32_t alphabet) {
+-    if (last && reader.uniform<true>(1)) return 0;
++    if (last && reader.uniform(1)) return 0;
+     const uint32_t q = read_exponent(reader, models.by_byte[symbol].rank);
+     uint32_t rank = 1u << q;
+-    if (q >= 4) rank |= reader.uniform<true>(q);
++    if (q >= 4) rank |= reader.uniform(q);
+     else {
+         uint32_t node = 1;
+         for (uint32_t i = 0; i < q; ++i)
+-            node = node * 2 + reader.bit<true>(models.rank_low[RankOffsets[q] + node - 1]);
++            node = node * 2 + reader.bit(models.rank_low[RankOffsets[q] + node - 1]);
+         rank = node;
+     }
+     require(rank < alphabet, "qf categorical decoded rank exceeds alphabet");
+@@ -651,7 +615,7 @@ void move_head(std::array<uint8_t, 256>& list, uint32_t rank, uint8_t symbol) {
+     list[rank] = symbol;
+ }
+ 
+-template<QfRankSuffix Suffix, bool CountChunk = true>
++template<QfRankSuffix Suffix>
+ void decode_run(LaneDecoder<Suffix>& lane, Bytes& output) {
+     const auto& spec = *lane.spec;
+     const uint8_t symbol = lane.list[0];
+@@ -678,10 +642,8 @@ void decode_run(LaneDecoder<Suffix>& lane, Bytes& output) {
+     lane.produced += length;
+     move_head<Suffix>(lane.list, rank, symbol);
+     ++lane.runs_done;
+-    if constexpr (CountChunk) {
+-        require(lane.chunk_remaining != 0, "qf chunk run counter underflow");
+-        --lane.chunk_remaining;
+-    }
++    require(lane.chunk_remaining != 0, "qf chunk run counter underflow");
++    --lane.chunk_remaining;
+ }
+ 
+ template<QfRankSuffix Suffix>
+@@ -1003,35 +965,18 @@ bool qf_decode_impl(const Bytes& payload, uint32_t expected_n, Bytes& output, st
+             auto& dec = decoders[lane];
+             dec.spec = &specifications[lane]; dec.active = true;
+             dec.models.reset(); dec.seen.fill(false);
+-            if constexpr (Suffix == QfRankSuffix::Categorical)
+-                dec.list = dec.spec->letters;
+-            else
+-                std::copy_n(dec.spec->letters.data(),dec.spec->alphabet,dec.list.data());
++            std::copy_n(dec.spec->letters.data(),dec.spec->alphabet,dec.list.data());
+             start_chunk(dec,payload);
+         }
+-        if constexpr (Suffix == QfRankSuffix::Categorical) {
++        uint32_t active = lanes;
++        while (active != 0) {
+             for (uint32_t lane = 0; lane < lanes; ++lane) {
+                 auto& dec = decoders[lane];
+-                while (dec.active) {
+-                    // Parsed chunk totals cap the loop before any run is decoded.
+-                    const uint32_t runs = dec.chunk_remaining;
+-                    for (uint32_t run = 0; run < runs; ++run)
+-                        decode_run<Suffix, false>(dec,output);
+-                    dec.chunk_remaining = 0;
+-                    finish_chunk(dec, payload);
+-                }
+-            }
+-        } else {
+-            uint32_t active = lanes;
+-            while (active != 0) {
+-                for (uint32_t lane = 0; lane < lanes; ++lane) {
+-                    auto& dec = decoders[lane];
+-                    if (!dec.active) continue;
+-                    decode_run<Suffix>(dec,output);
+-                    if (dec.chunk_remaining == 0) {
+-                        finish_chunk(dec,payload);
+-                        if (!dec.active) --active;
+-                    }
++                if (!dec.active) continue;
++                decode_run<Suffix>(dec,output);
++                if (dec.chunk_remaining == 0) {
++                    finish_chunk(dec,payload);
++                    if (!dec.active) --active;
+                 }
+             }
+         }
+diff --git a/research/crown2-bwt/library_bwt.cpp b/research/crown2-bwt/library_bwt.cpp
+index 4de49d4f0b9d73d83b12a708b9b69746831c214f..702752118a8db51322f0d7fc11fabc3954398c8a 100644
+--- a/research/crown2-bwt/library_bwt.cpp
++++ b/research/crown2-bwt/library_bwt.cpp
+@@ -7,16 +7,11 @@
+ #include <algorithm>
+ #include <array>
+ #include <cstddef>
+-#include <cstdlib>
+ #include <exception>
+ #include <limits>
+ #include <memory>
+ #include <utility>
+ 
+-#if defined(__linux__)
+-#include <sys/mman.h>
+-#endif
+-
+ namespace crown2 {
+ namespace {
+ 
+@@ -73,22 +68,6 @@ bool overlaps_indexes(const LibraryBwtImage& image,
+     return work <= indexes ? indexes-work < working.size() : work-indexes < index_bytes;
+ }
+ 
+-#if defined(__linux__)
+-using AlignedWorkspace = std::unique_ptr<std::int32_t, decltype(&std::free)>;
+-
+-AlignedWorkspace large_page_workspace(std::size_t cells) {
+-    constexpr std::size_t HugePage = 2 * 1024 * 1024;
+-    const std::size_t bytes = cells * sizeof(std::int32_t);
+-    if (bytes < HugePage) return {nullptr, std::free};
+-    const std::size_t rounded = (bytes + HugePage - 1) & ~(HugePage - 1);
+-    void* memory = nullptr;
+-    if (::posix_memalign(&memory, HugePage, rounded) != 0) return {nullptr, std::free};
+-    AlignedWorkspace workspace(static_cast<std::int32_t*>(memory), std::free);
+-    if (::madvise(memory, rounded, MADV_HUGEPAGE) != 0) workspace.reset();
+-    return workspace;
+-}
+-#endif
+-
+ } // namespace
+ 
+ bool library_bwt_encode(std::span<const std::uint8_t> input, std::uint32_t r,
+@@ -146,20 +125,14 @@ bool library_bwt_decode_inplace(const LibraryBwtImage& image,
+     // Avoid NULL-pointer behavior of the public library API for tiny inputs.
+     if (image.n <= 1) return true;
+     try {
+-        const auto inverse = [&](std::int32_t* workspace) {
+-            return libsais_unbwt_aux(working.data(), working.data(), workspace,
+-                static_cast<std::int32_t>(image.n), nullptr,
+-                static_cast<std::int32_t>(image.r), image.indexes.data());
+-        };
+-        const int status = [&] {
++        int status;
++        {
+             const auto cells = static_cast<std::size_t>(image.n)+1;
+-#if defined(__linux__)
+-            if (auto workspace = large_page_workspace(cells); workspace)
+-                return inverse(workspace.get());
+-#endif
+             std::unique_ptr<std::int32_t[]> workspace(new std::int32_t[cells]);
+-            return inverse(workspace.get());
+-        }(); // Release is deliberately inside the measured function boundary.
++            status = libsais_unbwt_aux(working.data(), working.data(), workspace.get(),
++                static_cast<std::int32_t>(image.n), nullptr,
++                static_cast<std::int32_t>(image.r), image.indexes.data());
++        } // Release is deliberately inside the measured function boundary.
+         if (status != 0) {
+             error = "libsais_unbwt_aux failed: " + std::to_string(status);
+             return false;

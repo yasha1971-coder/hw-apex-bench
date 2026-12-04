@@ -1,0 +1,169 @@
+diff --git a/research/crown2-bwt/archive_h23.cpp b/research/crown2-bwt/archive_h23.cpp
+index e25971335b5efbd714ee13f8f609b4a4e689078d..cb4c4dc857d5532f89a0f7d4a31fa1af3fa0fd7d 100644
+--- a/research/crown2-bwt/archive_h23.cpp
++++ b/research/crown2-bwt/archive_h23.cpp
+@@ -54,75 +54,12 @@ std::uint32_t sampling(std::uint32_t n) {
+     return r;
+ }
+ 
+-constexpr std::size_t CrcSegment = 2048;
+-constexpr std::uint32_t CrcPolynomial = 0x82f63b78u;
+-using CrcBasis = std::array<std::uint32_t,32>;
+-using CrcShift = std::array<std::array<std::uint32_t,256>,4>;
+-
+-constexpr std::uint32_t apply_crc_basis(const CrcBasis& basis,std::uint32_t value) {
+-    std::uint32_t result = 0;
+-    for (unsigned bit=0;bit<32;++bit) {
+-        if ((value >> bit) & 1u) result ^= basis[bit];
+-    }
+-    return result;
+-}
+-
+-constexpr CrcBasis crc_segment_basis() {
+-    CrcBasis basis{};
+-    for (unsigned bit=0;bit<32;++bit) {
+-        std::uint32_t state = 1u << bit;
+-        for (std::size_t i=0;i<8*CrcSegment;++i)
+-            state = (state >> 1) ^ (CrcPolynomial & (0u - (state & 1u)));
+-        basis[bit] = state;
+-    }
+-    return basis;
+-}
+-
+-constexpr CrcShift crc_shift_table(const CrcBasis& basis) {
+-    CrcShift table{};
+-    for (unsigned byte=0;byte<4;++byte)
+-        for (unsigned value=0;value<256;++value)
+-            table[byte][value] = apply_crc_basis(basis,value << (8*byte));
+-    return table;
+-}
+-
+-constexpr auto CrcSegmentBasis = crc_segment_basis();
+-constexpr auto CrcShiftOne = crc_shift_table(CrcSegmentBasis);
+-constexpr auto CrcShiftTwo = [] {
+-    CrcBasis twice{};
+-    for (unsigned bit=0;bit<32;++bit)
+-        twice[bit] = apply_crc_basis(CrcSegmentBasis,CrcSegmentBasis[bit]);
+-    return crc_shift_table(twice);
+-}();
+-
+-std::uint32_t shift_crc(const CrcShift& table,std::uint32_t crc) {
+-    return table[0][crc & 255] ^ table[1][(crc >> 8) & 255] ^
+-           table[2][(crc >> 16) & 255] ^ table[3][crc >> 24];
+-}
+-
+-std::uint32_t crc_word(std::uint32_t crc,const std::uint8_t* data) {
+-    std::uint64_t word;
+-    std::memcpy(&word,data,sizeof(word));
+-    return static_cast<std::uint32_t>(_mm_crc32_u64(crc,word));
+-}
+-
+ std::uint32_t crc32c(const std::uint8_t* data,std::size_t n) {
+     std::uint32_t crc=~std::uint32_t{0};
+-    while (n>=3*CrcSegment) {
+-        std::uint32_t middle = 0, last = 0;
+-        for (std::size_t i=0;i<CrcSegment;i+=8) {
+-            crc = crc_word(crc,data+i);
+-            middle = crc_word(middle,data+CrcSegment+i);
+-            last = crc_word(last,data+2*CrcSegment+i);
+-        }
+-        // The middle and last chains start at zero. Advance each earlier
+-        // CRC by the number of bytes still following it before combining.
+-        crc = shift_crc(CrcShiftTwo,crc) ^ shift_crc(CrcShiftOne,middle) ^ last;
+-        data+=3*CrcSegment;
+-        n-=3*CrcSegment;
+-    }
+     while (n>=8) {
+-        crc=crc_word(crc,data);
++        std::uint64_t word;
++        std::memcpy(&word,data,sizeof(word));
++        crc=static_cast<std::uint32_t>(_mm_crc32_u64(crc,word));
+         data+=8;
+         n-=8;
+     }
+diff --git a/research/crown2-bwt/entropy_qf.cpp b/research/crown2-bwt/entropy_qf.cpp
+index 6dfa55be7f8c13cd659b9b0dcc346064e8b24d87..13328cf172adbf0c710629e54b4735ec7956c7c0 100644
+--- a/research/crown2-bwt/entropy_qf.cpp
++++ b/research/crown2-bwt/entropy_qf.cpp
+@@ -4,7 +4,6 @@
+ #include <array>
+ #include <bit>
+ #include <cstddef>
+-#include <cstring>
+ #include <emmintrin.h>
+ #include <memory>
+ #include <new>
+@@ -391,19 +390,12 @@ void record_bit(Intervals& events, uint16_t& p1, uint32_t bit) {
+ }
+ 
+ struct alignas(16) ExponentCdf {
+-    // C_0 stays at zero. C_8 is implicit and stays at Scale.
+-    std::array<uint16_t, 8> values{0, 512, 1024, 1536, 2048, 2560, 3072, 3584};
++    // Keep C_1 through C_8 directly. C_0 is implicit and C_8 stays at Scale.
++    std::array<uint16_t, 8> values{512, 1024, 1536, 2048, 2560, 3072, 3584, 4096};
+ 
+     Interval interval(uint32_t symbol) const {
+-        if (symbol == values.size() - 1) {
+-            const uint16_t begin = values.back();
+-            return {begin, static_cast<uint16_t>(Scale - begin)};
+-        }
+-        static_assert(std::endian::native == std::endian::little);
+-        uint32_t pair;
+-        std::memcpy(&pair, values.data() + symbol, sizeof(pair));
+-        const auto begin = static_cast<uint16_t>(pair);
+-        return {begin, static_cast<uint16_t>((pair >> 16) - begin)};
++        const uint16_t begin = values[(symbol + 7) & 7] & static_cast<uint16_t>(0u - (symbol != 0));
++        return {begin, static_cast<uint16_t>(values[symbol] - begin)};
+     }
+ 
+     __m128i load() const {
+@@ -414,19 +406,13 @@ struct alignas(16) ExponentCdf {
+         return _mm_cmpgt_epi16(_mm_set1_epi16(static_cast<short>(slot + 1)), boundaries);
+     }
+ 
+-    static uint32_t exponent(__m128i preceding) {
+-        const auto mask = static_cast<uint32_t>(_mm_movemask_epi8(preceding));
+-        // The zero endpoint always precedes the slot.
+-        return std::popcount(mask) / 2 - 1;
+-    }
+-
+     void update(__m128i boundaries, __m128i target) {
+         const __m128i step = _mm_srai_epi16(_mm_sub_epi16(target, boundaries), 5);
+         _mm_store_si128(reinterpret_cast<__m128i*>(values.data()), _mm_add_epi16(boundaries, step));
+     }
+ 
+     void observe(__m128i boundaries, uint32_t symbol) {
+-        const __m128i indices = _mm_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7);
++        const __m128i indices = _mm_setr_epi16(1, 2, 3, 4, 5, 6, 7, 8);
+         const __m128i upper = _mm_cmpgt_epi16(indices, _mm_set1_epi16(static_cast<short>(symbol)));
+         // C_i = x_i + i, so the targets for C_i are the former targets plus i.
+         const __m128i target = _mm_add_epi16(indices, _mm_and_si128(upper, _mm_set1_epi16(4088)));
+@@ -436,7 +422,7 @@ struct alignas(16) ExponentCdf {
+     void observe_decoded(__m128i boundaries, __m128i preceding) {
+         // C_i <= slot exactly when i <= symbol. The remaining lanes take
+         // the upper target without broadcasting the decoded exponent.
+-        const __m128i indices = _mm_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7);
++        const __m128i indices = _mm_setr_epi16(1, 2, 3, 4, 5, 6, 7, 8);
+         const __m128i target = _mm_add_epi16(indices, _mm_andnot_si128(preceding, _mm_set1_epi16(4088)));
+         update(boundaries, target);
+     }
+@@ -462,15 +448,16 @@ uint32_t read_exponent(RansReader& reader, ExponentCdf& cdf) {
+     const uint32_t slot = reader.state & (Scale - 1);
+     const __m128i boundaries = cdf.load();
+     if constexpr (SingleLength) {
+-        const uint32_t first = cdf.values[1];
++        const uint32_t first = cdf.values[0];
+         if (slot < first) {
+-            cdf.update(boundaries, _mm_setr_epi16(0, 4089, 4090, 4091, 4092, 4093, 4094, 4095));
++            cdf.update(boundaries, _mm_setr_epi16(4089, 4090, 4091, 4092, 4093, 4094, 4095, 4096));
+             reader.advance<true>(first, slot);
+             return 0;
+         }
+     }
+     const __m128i preceding = ExponentCdf::preceding_boundaries(boundaries, slot);
+-    const uint32_t symbol = ExponentCdf::exponent(preceding);
++    const auto mask = static_cast<uint32_t>(_mm_movemask_epi8(preceding));
++    const uint32_t symbol = std::countr_zero(~mask) / 2;
+     const auto [start, frequency] = cdf.interval(symbol);
+     cdf.observe_decoded(boundaries, preceding);
+     reader.advance<true>(frequency, slot - start);

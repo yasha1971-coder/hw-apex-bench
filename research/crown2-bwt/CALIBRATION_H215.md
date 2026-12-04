@@ -1,0 +1,11 @@
+# H2.15 — parity at the H2.12 bitstream
+
+The independent H2.14 repeat produced 70.732 MB/s against bsc 0e0 at 87.582 MB/s. Parity needs +23.82% throughput, equivalent to removing 19.24% of whole-decode time. Use the same seven DEV-2 archive identities as H2.12–H2.14, totaling 12,056,427 B, and preserve complete output and damage checks.
+
+Decode-only H2.14 sampling on ace-core CPU0 collected 38,164 samples and 72.483 cycles per original byte. Estimated cycles/B include inverse BWT 16.975, rANS state 15.142, QF list updates 6.283, QF run control 5.850, and CDF lookup plus update 8.057. The rANS normalization test is the hottest annotated source line at 6.299 cycles/B. The aggregate branch-miss count is 1.159 per original byte and is not assigned to a specific branch. A separate untimed count on the same archives found 40,731,792 zero-byte, 10,917,424 one-byte and 78,529 two-byte renormalizations. Profile summary SHA-256 is `970bcadcc708bbf961575199549f7bc50ffbf3f69c60c117c3260fdaa219a68c`.
+
+One decoder variant for categorical QF only. Use a guarded single-byte lookahead and a mask/shift for the zero- or one-byte decision. Retain the checked path at the input boundary and for the two-byte case. Decode a whole counted chunk from one lane at a time to keep one model hot and move chunk bookkeeping out of individual runs. The model updates, emitted bytes, cursor bounds, final rANS state checks, alphabet checks and chunk totals must agree with H2.14. Initialize the whole 16-byte shuffle input by copying the full zero-filled alphabet array into the categorical lane. The original H2.14 lane copied only the populated prefix.
+
+Forecast before code. The expected D change is +3–12% versus H2.14, centered at +7%, with 50% probability for this interval and 5% for D ≥ bsc 0e0. The expected improvement is limited by the byte-lookahead dependency and reduced cross-lane scheduling. Even a 40% cut in the whole rANS-state and run-control buckets would only remove about 11.6% of the profile. Probability of exact archive equality is 99%.
+
+Verify archive SHA-256, full restoration and damage rejection before timing. Use the same one-core ace-core method under OVH-BENCH: A/A <2%, warmup ≥250 ms, measurement ≥1 s per observation, five alternating rounds against H2.14 and bsc 0e0. Score parity using the exact same-run ratio. No Silesia.
