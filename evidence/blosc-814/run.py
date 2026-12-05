@@ -283,12 +283,12 @@ def report(work, out, *, checkpoint=False):
              f"{completeness}{excluded} timed attempts were excluded for load, "
              f"and {waits} attempts waited before timing.", "",
              "Both forecasts refer to LZ4 with the 1 MiB buffer, typesize 2 and clevel 5.", "",
-             f"- P1 (65%): c-blosc2 default / C-Blosc default = {float(default_ratio):.5f}× "
-             f"({float(default_ratio - 1):+.2%}). {'HIT' if p1 else 'MISS'} at the 15% threshold.",
-             f"- P2 (80%): at 256 KiB c-blosc2 / C-Blosc = {float(fixed_ratio):.5f}×, "
-             f"ratios {ratio2} and {ratio1}, chunk lengths {fixed['data']['bytes'][1]} and {fixed['data']['bytes'][0]} B. "
-             f"{'HIT' if p2 else 'MISS'} for the joint condition. Ratio equality uses two decimals. "
-             "The throughput threshold uses the unrounded medians.", "",
+             f"- P1 (65%) required a slowdown of at least 15%. c-blosc2 default / C-Blosc default measured "
+             f"{float(default_ratio):.5f}× ({float(default_ratio - 1):+.2%}). {'HIT' if p1 else 'MISS'}.",
+             f"- P2 (80%) required speed parity and matching ratios at 256 KiB. c-blosc2 / C-Blosc measured "
+             f"{float(fixed_ratio):.5f}×. The ratios were {ratio2} and {ratio1}, with chunks of "
+             f"{fixed['data']['bytes'][1]} and {fixed['data']['bytes'][0]} B. {'HIT' if p2 else 'MISS'}. "
+             "Ratio equality uses two decimals and the throughput threshold uses the unrounded medians.", "",
              "[Full CSV](results.csv) · [Raw receipts](receipts.jsonl) · [Historical and pinned controls](CONTROLS.md) · "
              "[Preregistration](CALIBRATION.md)", "",
              "| MiB | typesize | clevel | Codec | Default | 32 KiB | 64 KiB | 128 KiB | 256 KiB | 512 KiB |",
