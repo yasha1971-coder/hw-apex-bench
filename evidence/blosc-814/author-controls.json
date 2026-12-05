@@ -1,0 +1,52 @@
+{
+  "versions": [
+    "1.11.4",
+    "1.21.7.dev",
+    "4.14.1",
+    "3.3.5 ($Date:: 2026-09-24 #$)",
+    "1.26.4"
+  ],
+  "input_sha256": "47f9064d6b70d65fff3d924a71a80ffa06f275443620beda741f184955acc403",
+  "cases": {
+    "lz4": [
+      {
+        "actual_block": 262144,
+        "bytes": 481483,
+        "ratio": "2.18",
+        "sha256": "17f5b45bbdf2d33ff2295b96ca62bf774733d45dfc9691df67e46846f41fa268"
+      },
+      {
+        "actual_block": 131072,
+        "bytes": 416519,
+        "ratio": "2.52",
+        "sha256": "9f654e55bbeaca27ffab6a6117fc9cefd9c7b5dd81e1bf57da2a98496a884332"
+      },
+      {
+        "actual_block": 262144,
+        "bytes": 481499,
+        "ratio": "2.18",
+        "sha256": "3e4b4885501f6b078fc96dcdbef9b19547462c77dd85b19be60f504fe1210f4e"
+      }
+    ],
+    "blosclz": [
+      {
+        "actual_block": 262144,
+        "bytes": 537201,
+        "ratio": "1.95",
+        "sha256": "07fb79e54bbc54c0058de82f7cdaca30ca1e660bb36390d44911e3b44a09a956"
+      },
+      {
+        "actual_block": 131072,
+        "bytes": 537296,
+        "ratio": "1.95",
+        "sha256": "1b438168206d78437e3d9710b3ea8e31d9997d8a1a1c98b3792dafbcdc794329"
+      },
+      {
+        "actual_block": 262144,
+        "bytes": 537217,
+        "ratio": "1.95",
+        "sha256": "14f78026f452c8ad3f88844139f8c9512c1d94a9fc79d54d18875ab3fc814693"
+      }
+    ]
+  }
+}

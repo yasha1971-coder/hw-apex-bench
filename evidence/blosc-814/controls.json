@@ -1,0 +1,129 @@
+{
+  "passed": false,
+  "issues": [
+    "lz4: expected ratios ['2.18', '2.52', '2.18'] and default blocks 256/128 KiB; observed ['2.18', '2.51', '2.18'] and [262144, 131072], deterministic=True",
+    "blosclz: expected ratios ['1.95', '1.95', '1.95'] and default blocks 256/128 KiB; observed ['1.95', '1.96', '1.96'] and [262144, 131072], deterministic=True"
+  ],
+  "cases": {
+    "lz4": {
+      "default": {
+        "bytes": [
+          481483,
+          418279
+        ],
+        "actual_block": [
+          262144,
+          131072
+        ],
+        "warm_ns": [
+          0,
+          0
+        ],
+        "rounds": [],
+        "restored_equal": true
+      },
+      "fixed": {
+        "bytes": [
+          481483,
+          480657
+        ],
+        "actual_block": [
+          262144,
+          262144
+        ],
+        "warm_ns": [
+          0,
+          0
+        ],
+        "rounds": [],
+        "restored_equal": true
+      },
+      "ratios": [
+        "2.18",
+        "2.51",
+        "2.18"
+      ],
+      "expected_ratios": [
+        "2.18",
+        "2.52",
+        "2.18"
+      ],
+      "repeat_equal": true,
+      "chunk_sha256": [
+        "17f5b45bbdf2d33ff2295b96ca62bf774733d45dfc9691df67e46846f41fa268",
+        "7bb35bf3f10b1edb88b87599bfe32c61bd7aba1c1f19674fe9fde6de4323d39d"
+      ]
+    },
+    "blosclz": {
+      "default": {
+        "bytes": [
+          537201,
+          535282
+        ],
+        "actual_block": [
+          262144,
+          131072
+        ],
+        "warm_ns": [
+          0,
+          0
+        ],
+        "rounds": [],
+        "restored_equal": true
+      },
+      "fixed": {
+        "bytes": [
+          537201,
+          536017
+        ],
+        "actual_block": [
+          262144,
+          262144
+        ],
+        "warm_ns": [
+          0,
+          0
+        ],
+        "rounds": [],
+        "restored_equal": true
+      },
+      "ratios": [
+        "1.95",
+        "1.96",
+        "1.96"
+      ],
+      "expected_ratios": [
+        "1.95",
+        "1.95",
+        "1.95"
+      ],
+      "repeat_equal": true,
+      "chunk_sha256": [
+        "07fb79e54bbc54c0058de82f7cdaca30ca1e660bb36390d44911e3b44a09a956",
+        "3e3975c4003637bd85c02db895213d385df9fdd7ac033864d1582f24953e468e"
+      ]
+    }
+  },
+  "different_input_detected": true,
+  "identity": {
+    "inputs": {
+      "input-1MiB-u1.bin": "10d70e2bd5cd19b266f43af8b9186c7590ed231cd9b6e7b297d92aef69cfe196",
+      "input-1MiB-u2.bin": "47f9064d6b70d65fff3d924a71a80ffa06f275443620beda741f184955acc403",
+      "input-1MiB-u4.bin": "b7dcf53963e3cff0111a5b1bdcce79a26f0155155b6fc297874f4ae80ab6e789",
+      "input-1MiB-u8.bin": "d33cbf01d840f4c6c6475f3f387d0ab81dae9f73957f23e4c7e9c4e66d209eab",
+      "input-4MiB-u1.bin": "247f67653a5e95ca0268538485cac0f3826767bf6520e873edcfc90a8f06a458",
+      "input-4MiB-u2.bin": "981022646e331f975fdee13538c5b9795cb0233810fabd0ac5c8c8f762d80433",
+      "input-4MiB-u4.bin": "21ce6a2f47287a6d8544867f8cf85ced53a19f58e13d498dff12e12173fb8909",
+      "input-4MiB-u8.bin": "5a953322a7f6d2aa447c72dc42c47f814650edd1e139507cb781f2daa7e0c7a6",
+      "input-16MiB-u1.bin": "15afcc7a5ad3f3bddcf52a834ccf7f56b61e070026e72fa184c9f4fca125363a",
+      "input-16MiB-u2.bin": "61593e398fc27137ad989b77ff435eadc9d6f9496faf24c5e2e12c138c21d5da",
+      "input-16MiB-u4.bin": "6367d47d1c0597590ff45ecc4bf6b7855b0e939f2709a0c8cf3e6c2e2365d967",
+      "input-16MiB-u8.bin": "1d1ff2267795cb9ca496c21e08d9bb56db60de1c525673727d71ef57c4bb1842"
+    },
+    "binary": "16535e95aecd465750ea6981e95959be99af74542eada716e1b70e0f9e155eb4",
+    "libraries": [
+      "205fb0bae661e25fecc3c1bf61e4f46c7fad85db6fb48d2de6fbc82bc4e31496",
+      "ad5e19458826afa42c7b6853324e3b61c84cb5eef6a8a720709666519c2ad022"
+    ]
+  }
+}
