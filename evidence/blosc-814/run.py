@@ -182,10 +182,31 @@ def collect_sizes(work):
             print(f"Untimed sizes {len(done)}/{len(grid())}", flush=True)
 
 
+def known_answer(work):
+    pinned = json.loads((work / "controls.json").read_text())
+    author = json.loads((work / "author-controls.json").read_text())
+    native = json.loads((work / "author-native-controls.json").read_text())
+    if pinned["identity"] != identity(work) or not pinned["different_input_detected"]:
+        raise ValueError("pinned controls or run identity changed")
+    if author["input_sha256"] != native["input_sha256"] or author["input_sha256"] != pinned["identity"]["inputs"]["input-1MiB-u2.bin"]:
+        raise ValueError("historical and current inputs differ")
+    for codec, historical, observed, fixed in (("lz4", ["2.18", "2.52", "2.18"], ["2.18", "2.51", "2.18"], [481483, 480657]),
+                                              ("blosclz", ["1.95"] * 3, ["1.95", "1.96", "1.96"], [537201, 536017])):
+        rows = author["cases"][codec]
+        native_default = native["cases"][codec]["0"]
+        native_fixed = native["cases"][codec]["262144"]
+        hashes = [*native_default["chunk_sha256"], native_fixed["chunk_sha256"][1]]
+        if [r["ratio"] for r in rows] != historical or [r["sha256"] for r in rows] != hashes:
+            raise ValueError(f"historical known answer differs for {codec}")
+        row = pinned["cases"][codec]
+        if (row["ratios"] != observed or not row["repeat_equal"] or
+                row["default"]["actual_block"] != [262144, 131072] or
+                row["fixed"]["actual_block"] != [262144, 262144] or row["fixed"]["bytes"] != fixed):
+            raise ValueError(f"pinned known-answer amendment differs for {codec}")
+
+
 def collect(work):
-    check = json.loads((work / "controls.json").read_text())
-    if not check["passed"] or check["identity"] != identity(work):
-        raise ValueError("untimed known-answer gate failed or run identity changed")
+    known_answer(work)
     records = read_receipts(work)
     done = {(row["mode"], tuple(row["cell"])): row for row in records if row["status"] == "CLEAN"}
     tasks = [(mode, (*FOCAL, 0)) for mode in ("aa-v1", "aa-v2")] + [("run", cell) for cell in grid()]
@@ -214,15 +235,26 @@ def collect(work):
                 print(f"Grid {count}/{len(grid())} CLEAN", flush=True)
 
 
-def report(work, out):
+def report(work, out, *, checkpoint=False):
     records = read_receipts(work)
-    rows = {tuple(row["cell"]): row for row in records if row["mode"] == "run" and row["status"] == "CLEAN"}
-    if set(rows) != set(grid()):
+    admitted = [row for row in records if row["mode"] == "run" and row["status"] == "CLEAN"]
+    rows = {tuple(row["cell"]): row for row in admitted}
+    expected = set(grid())
+    missing = expected - rows.keys()
+    if len(admitted) != len(rows) or rows.keys() - expected:
+        raise ValueError("unexpected or duplicate grid receipts")
+    if missing and not checkpoint:
         raise ValueError(f"full grid is not complete: {len(rows)}/{len(grid())}")
-    aa = [row for row in records if row["mode"].startswith("aa") and row["status"] == "CLEAN"]
-    spreads = [max(rates(row)) / min(rates(row)) - 1 for row in aa]
-    if len(aa) != 2 or max(spreads) > Fraction(5, 100) or any(is_loaded(r[edge]) for r in (*rows.values(), *aa) for edge in ("start", "end")):
+    if any((*FOCAL, kib) in missing for kib in (0, 256)):
+        raise ValueError("both focal cells must be admitted before reporting")
+    aa = [row for row in records if row["mode"].startswith("aa-") and row["status"] == "CLEAN"]
+    aa_by_mode = {row["mode"]: row for row in aa}
+    if len(aa) != 2 or set(aa_by_mode) != {"aa-v1", "aa-v2"}:
+        raise ValueError("missing or duplicate A/A receipts")
+    spreads = [max(pair) / min(pair) - 1 for pair in (rates(aa_by_mode[mode]) for mode in ("aa-v1", "aa-v2"))]
+    if max(spreads) > Fraction(5, 100) or any(is_loaded(r[edge]) for r in (*admitted, *aa) for edge in ("start", "end")):
         raise ValueError("invalid A/A or load receipt")
+    throughputs = {cell: rates(row) for cell, row in rows.items()}
     out.mkdir(exist_ok=True)
     with (out / "results.csv").open("w", newline="") as stream:
         writer = csv.writer(stream, lineterminator="\n")
@@ -230,33 +262,44 @@ def report(work, out):
         for cell, row in sorted(rows.items()):
             for i, size in enumerate(row["data"]["bytes"]):
                 writer.writerow((*cell, ("c-blosc", "c-blosc2")[i], row["data"]["actual_block"][i], size,
-                                 f"{float(rates(row)[i]):.9f}", f"{cell[0] * MIB / size:.9f}"))
-    default, fixed = (rows[(*FOCAL, kib)] for kib in (0, 256))
-    default_ratio, fixed_ratio = (rates(row)[1] / rates(row)[0] for row in (default, fixed))
+                                 f"{float(throughputs[cell][i]):.9f}", f"{cell[0] * MIB / size:.9f}"))
+    fixed = rows[(*FOCAL, 256)]
+    default_ratio, fixed_ratio = (throughputs[(*FOCAL, kib)][1] / throughputs[(*FOCAL, kib)][0] for kib in (0, 256))
     ratio1, ratio2 = [f"{MIB / count:.2f}" for count in fixed["data"]["bytes"]]
     p1, p2 = default_ratio <= Fraction(85, 100), fixed_ratio >= 1 and ratio1 == ratio2
     excluded = sum(row["status"] == "LOADED" for row in records)
     waits = sum(row["status"] == "WAIT" for row in records)
-    lines = ["# BLOSC-814 — EPYC 4344P, one thread", "",
+    title = "# BLOSC-814 — timing checkpoint" if missing else "# BLOSC-814 — EPYC 4344P, one thread"
+    completeness = f"Accepted {len(rows)}/{len(expected)} paired timing cells. Each restored the input exactly. "
+    if missing:
+        completeness += "A dash marks a cell awaiting admitted timing. "
+    lines = [title, "",
              "Compression through the C compatibility APIs with byte shuffle and stock split modes. "
              "C-Blosc 1.21.6 and c-blosc2 `34faca6` used the same seed-0 buffers. The cells show "
-             "**MB/s / ratio** in library order **C-Blosc → c-blosc2**. Default cells also show actual block sizes in KiB. "
-             "These are same-host medians for the stated resident buffer sizes.", "",
+             "**MB/s / ratio** in library order **C-Blosc → c-blosc2**. Parentheses give actual block sizes in that order "
+             "in KiB, shown for defaults and when a requested block size differs. Rates are medians across five timed "
+             "batches per library on pinned CPU0, with input and output buffers resident in memory.", "",
              f"A/A spreads were {float(spreads[0]):.3%} (C-Blosc) and {float(spreads[1]):.3%} (c-blosc2) against 5%. "
-             f"All {len(rows)} paired cells restored the input exactly. {excluded} timed attempts were excluded for load, "
+             f"{completeness}{excluded} timed attempts were excluded for load, "
              f"and {waits} attempts waited before timing.", "",
+             "Both forecasts refer to LZ4 with the 1 MiB buffer, typesize 2 and clevel 5.", "",
              f"- P1 (65%): c-blosc2 default / C-Blosc default = {float(default_ratio):.5f}× "
              f"({float(default_ratio - 1):+.2%}). {'HIT' if p1 else 'MISS'} at the 15% threshold.",
              f"- P2 (80%): at 256 KiB c-blosc2 / C-Blosc = {float(fixed_ratio):.5f}×, "
              f"ratios {ratio2} and {ratio1}, chunk lengths {fixed['data']['bytes'][1]} and {fixed['data']['bytes'][0]} B. "
-             f"{'HIT' if p2 else 'MISS'} at the issue’s ratio precision.", "",
-             "[Full CSV](results.csv) · [Raw receipts](receipts.jsonl) · [Untimed controls](controls.json) · [Preregistration](CALIBRATION.md)", "",
+             f"{'HIT' if p2 else 'MISS'} for the joint condition. Ratio equality uses two decimals. "
+             "The throughput threshold uses the unrounded medians.", "",
+             "[Full CSV](results.csv) · [Raw receipts](receipts.jsonl) · [Historical and pinned controls](CONTROLS.md) · "
+             "[Preregistration](CALIBRATION.md)", "",
              "| MiB | typesize | clevel | Codec | Default | 32 KiB | 64 KiB | 128 KiB | 256 KiB | 512 KiB |",
              "| ---: | ---: | ---: | --- | --- | --- | --- | --- | --- | --- |"]
     for key in product(SIZES, TYPES, LEVELS, CODECS):
         cells = []
         for kib in BLOCKS:
-            row = rows[(*key, kib)]
+            row = rows.get((*key, kib))
+            if row is None:
+                cells.append("—")
+                continue
             result = " → ".join(f"{float(rate):.1f} / {key[0] * MIB / size:.2f}"
                                 for rate, size in zip(rates(row), row["data"]["bytes"]))
             if kib == 0 or any(n != kib * 1024 for n in row["data"]["actual_block"]):
@@ -303,7 +346,7 @@ def report_sizes(work, out):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("controls", "sizes", "collect", "observe", "report", "report-sizes"))
+    parser.add_argument("phase", choices=("controls", "sizes", "collect", "observe", "report", "report-checkpoint", "report-sizes"))
     parser.add_argument("work", type=Path)
     parser.add_argument("arguments", nargs="*")
     args = parser.parse_args()
@@ -317,8 +360,8 @@ def main():
     elif args.phase == "observe":
         mode, mib, size, level, codec, kib = args.arguments
         print(json.dumps(observe(work, (int(mib), int(size), int(level), codec, int(kib)), mode)))
-    elif args.phase == "report":
-        report(work, Path(args.arguments[0]))
+    elif args.phase in ("report", "report-checkpoint"):
+        report(work, Path(args.arguments[0]), checkpoint=args.phase == "report-checkpoint")
     elif args.phase == "report-sizes":
         report_sizes(work, Path(args.arguments[0]))
     return 0

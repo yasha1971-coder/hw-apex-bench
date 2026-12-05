@@ -1,13 +1,19 @@
 # BLOSC-814 reproduction
 
-Linux x86-64, GCC, CMake, Git, Python 3, NumPy 1.26.4 and `flock`. The build script pins both libraries and the newer library’s bundled LZ4 and zstd versions. Explicit local source checkouts preserve those versions on CMake 3.22, whose URL fetch route rejected the upstream download option.
+Run on Linux x86-64 with GCC, CMake, Git, Python 3.10–3.12, NumPy 1.26.4, `taskset` and `flock`. The build script pins both libraries and the newer library’s bundled LZ4 and zstd versions. The commands below use the registered CPU0 pin and require access to `/run/lock/ovh-bench.lock`.
 
 ```sh
-mkdir -p "$WORK"
-bash evidence/blosc-814/prepare.sh "$WORK"
-python3 evidence/blosc-814/run.py controls "$WORK"
-python3 evidence/blosc-814/run.py sizes "$WORK"
-python3 evidence/blosc-814/run.py report-sizes "$WORK" "$RESULTS"
+evidence=evidence/blosc-814
+blosc_work=$(mktemp -d)
+bash "$evidence/prepare.sh" "$blosc_work"
+python3 "$evidence/run.py" controls "$blosc_work" || test "$?" -eq 2
+cp "$evidence/author-controls.json" "$evidence/author-native-controls.json" "$blosc_work/"
+python3 "$evidence/run.py" sizes "$blosc_work"
+python3 "$evidence/run.py" collect "$blosc_work"
+python3 "$evidence/run.py" report "$blosc_work" "$blosc_work"
+python3 "$evidence/run.py" report-sizes "$blosc_work" "$blosc_work"
 ```
 
-The original historical controls can also be audited with `author_control.py` in an isolated Python environment containing `numpy==1.26.4`, `blosc==1.11.4` and `blosc2==4.14.1`. The control prints chunk sizes, selected blocks and SHA-256 values without starting a timer. The `collect` phase requires its registered known-answer gate. It wraps every timed cell in the OVH-BENCH lock. The author control, the pinned-platform control and step-by-step provenance are in [RESULTS.md](RESULTS.md).
+The original ratio control returns 2 on the pinned builds because their ratios differ from the historical versions. The `collect` phase checks the exact historical chunk hashes, pinned build and input identity, and the allowed ratio differences defined in the preregistration. It checks A/A first and acquires the shared lock for each timed cell. A repeat invocation skips accepted cells in `receipts.jsonl`.
+
+Reproduce the historical control with `author_control.py` in a separate Python environment with `numpy==1.26.4`, `blosc==1.11.4` and `blosc2==4.14.1`. The script emits chunk bytes, chosen blocks and SHA-256 values without starting a timer. To regenerate the tables from saved evidence, use `$evidence` as the first directory argument to the two report commands. `report-checkpoint` can render admitted cells while the full grid is pending. [Controls](CONTROLS.md) · [Results](RESULTS.md)
