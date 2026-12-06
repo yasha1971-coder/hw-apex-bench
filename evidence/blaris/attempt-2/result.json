@@ -1,0 +1,26 @@
+{
+  "zstd_seekable": {
+    "archive_bytes": 4601533,
+    "decode_ms": 10.155834258,
+    "p50_ms": 0.032942742,
+    "p99_ms": 0.035155565,
+    "decode_MB_s": 1003.6049960121355,
+    "break_even": 309
+  },
+  "lzhb": {
+    "archive_bytes": 7690560,
+    "decode_ms": 66.057305783,
+    "p50_ms": 2.967279404,
+    "p99_ms": 3.172136843,
+    "decode_MB_s": 154.29702860547258,
+    "break_even": 23
+  },
+  "blaris": {
+    "archive_bytes": 7600180,
+    "decode_ms": 16.548253596,
+    "p50_ms": 0.085700303,
+    "p99_ms": 0.132415444,
+    "decode_MB_s": 615.9227583062718,
+    "break_even": 194
+  }
+}

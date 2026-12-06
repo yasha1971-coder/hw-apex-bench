@@ -1,0 +1,4 @@
+blaris-4: build pinned dependencies
+blaris-4: PASS; 4 restores; 4453 native region checks
+Axes: amplification: n/a — no upstream decoded-byte counter, batch: n/a — no upstream multi-range API, break_even: available, c_g: n/a — fixed archive profile with one whole-input stream, decode: available, encode: available, h_alpha: n/a — checkpoints do not define independent decoded blocks, ratio: available, region: available
+Receipt: /home/ubuntu/hw-blaris-hab-20261206/bench/.work/adapter-check/blaris-2be6b6d4c1/check.json

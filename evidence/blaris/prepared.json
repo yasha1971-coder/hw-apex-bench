@@ -1,0 +1,242 @@
+{
+  "worker": "/home/ubuntu/hw-blaris-hab-20261206/prepared/native-measure",
+  "build": {
+    "command": [
+      "gcc",
+      "-O3",
+      "-std=gnu11",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I",
+      "/home/ubuntu/hw-blaris-hab-20261206/bench/harness",
+      "/home/ubuntu/hw-blaris-hab-20261206/prepared/native_measure_warm.c",
+      "-ldl",
+      "-o",
+      "/home/ubuntu/hw-blaris-hab-20261206/prepared/native-measure"
+    ],
+    "source_sha256": "09f8eb4d311a7400b2396bf87d2da7726a0af28c3fa21f5d0b2e8bef129ae36e",
+    "warm_source_sha256": "3bd3c9054aa3ff64c7bcfd185a750f8d9f7779e34a7d97e516a5df3966413e9e",
+    "worker_sha256": "56c15bb1dad4f9b336def81f1bcac5456de014a4d1ef3d7ff8f4beb8fa2799c1",
+    "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0"
+  },
+  "input": "/home/ubuntu/hw-enc-ra-1-lzhb-20261203/.work/dickens.source",
+  "corpus_sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+  "codecs": {
+    "zstd_seekable": {
+      "plan": {
+        "codec": "zstd-seekable",
+        "version": "1.5.7",
+        "adapter": "/home/ubuntu/hw-blaris-hab-20261206/bench/codecs/zstd_seekable.sh",
+        "work": "/home/ubuntu/hw-blaris-hab-20261206/bench/.work/adapter-check/zstd_seekable-9806fdea99",
+        "configuration": {
+          "level": 3,
+          "encoder_threads": 1,
+          "decoder_threads": 1,
+          "granularity": 16384
+        },
+        "qualification_sha256": "94ec99c68108bc452ce5be2bbbd032d29ac08f12de05e3ae96c203ee1cde09f8",
+        "receipt_sha256": "28c605c792533bda26bf4cea9654e8d6ee931592fca2b1db7fb4c6d705bf9164",
+        "tasks": [
+          {
+            "axis": "break_even",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          },
+          {
+            "axis": "decode",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          },
+          {
+            "axis": "ratio",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          },
+          {
+            "axis": "region",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          }
+        ]
+      },
+      "state": {
+        "directory": "/home/ubuntu/hw-blaris-hab-20261206/prepared/zstd_seekable-9806fdea99",
+        "archive": "/home/ubuntu/hw-blaris-hab-20261206/prepared/zstd_seekable-9806fdea99/archive",
+        "sidecar": "",
+        "library": "/home/ubuntu/hw-blaris-hab-20261206/bench/.work/adapter-check/zstd_seekable-9806fdea99/context.so",
+        "artifacts": {
+          "/home/ubuntu/hw-blaris-hab-20261206/prepared/zstd_seekable-9806fdea99/archive": {
+            "bytes": 4601533,
+            "sha256": "ef1332f99ce4a416a19bd8c5243ca5e3b56872545fda51424c9976f352213c50"
+          }
+        },
+        "compress_command": "bash /home/ubuntu/hw-blaris-hab-20261206/bench/codecs/zstd_seekable.sh _call codec_compress /home/ubuntu/hw-enc-ra-1-lzhb-20261203/.work/dickens.source /home/ubuntu/hw-blaris-hab-20261206/prepared/zstd_seekable-9806fdea99/archive 16384"
+      },
+      "ratio": {
+        "ratio": 2.21501095395817,
+        "archive_bytes": 4601533,
+        "archive_artifacts": {
+          "/home/ubuntu/hw-blaris-hab-20261206/prepared/zstd_seekable-9806fdea99/archive": {
+            "bytes": 4601533,
+            "sha256": "ef1332f99ce4a416a19bd8c5243ca5e3b56872545fda51424c9976f352213c50"
+          }
+        },
+        "verified": "byte-exact",
+        "n_samples": 1,
+        "compress_command": "bash /home/ubuntu/hw-blaris-hab-20261206/bench/codecs/zstd_seekable.sh _call codec_compress /home/ubuntu/hw-enc-ra-1-lzhb-20261203/.work/dickens.source /home/ubuntu/hw-blaris-hab-20261206/prepared/zstd_seekable-9806fdea99/archive 16384",
+        "verification_command": "bash /home/ubuntu/hw-blaris-hab-20261206/bench/codecs/zstd_seekable.sh _call codec_decompress /home/ubuntu/hw-blaris-hab-20261206/prepared/zstd_seekable-9806fdea99/archive /home/ubuntu/hw-blaris-hab-20261206/prepared/zstd_seekable-9806fdea99/ratio-restored"
+      }
+    },
+    "lzhb": {
+      "plan": {
+        "codec": "lzhb3-lzp-h8",
+        "version": "09473e216ad8dc32f970e73c0e81caa4d6fe65bc",
+        "adapter": "/home/ubuntu/hw-blaris-hab-20261206/bench/codecs/lzhb.sh",
+        "work": "/home/ubuntu/hw-blaris-hab-20261206/bench/.work/adapter-check/lzhb-34c3b2830b",
+        "configuration": {
+          "variant": "LZHB3",
+          "format": "lzp",
+          "encoder": "suffix array",
+          "height_bound": 8,
+          "encoder_threads": 1,
+          "decoder_threads": 1,
+          "granularity": 16384,
+          "region_context": "upstream PhrasePos lookup with a resident unpacked phrase index",
+          "archive_geometry": "one whole-input stream; granularity is only a harness fixture parameter"
+        },
+        "qualification_sha256": "906a9a6bd72993e8d151440b3bb27cda7f7f71de8c0773d0d94a89a1ad8ae9d5",
+        "receipt_sha256": "a51235d250c7c89869e2d422f49c5db4ec08e1846bbbf36422faf97b6c579c70",
+        "tasks": [
+          {
+            "axis": "break_even",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          },
+          {
+            "axis": "decode",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          },
+          {
+            "axis": "ratio",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          },
+          {
+            "axis": "region",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          }
+        ]
+      },
+      "state": {
+        "directory": "/home/ubuntu/hw-blaris-hab-20261206/prepared/lzhb-34c3b2830b",
+        "archive": "/home/ubuntu/hw-blaris-hab-20261206/prepared/lzhb-34c3b2830b/archive",
+        "sidecar": "",
+        "library": "/home/ubuntu/hw-blaris-hab-20261206/bench/.work/adapter-check/lzhb-34c3b2830b/context.so",
+        "artifacts": {
+          "/home/ubuntu/hw-blaris-hab-20261206/prepared/lzhb-34c3b2830b/archive": {
+            "bytes": 7690560,
+            "sha256": "de9d8e119d860558ec5b3c191ec363194141d7e28f2266cb924d5eb94a36faa2"
+          }
+        },
+        "compress_command": "bash /home/ubuntu/hw-blaris-hab-20261206/bench/codecs/lzhb.sh _call codec_compress /home/ubuntu/hw-enc-ra-1-lzhb-20261203/.work/dickens.source /home/ubuntu/hw-blaris-hab-20261206/prepared/lzhb-34c3b2830b/archive 16384"
+      },
+      "ratio": {
+        "ratio": 1.3253190924978155,
+        "archive_bytes": 7690560,
+        "archive_artifacts": {
+          "/home/ubuntu/hw-blaris-hab-20261206/prepared/lzhb-34c3b2830b/archive": {
+            "bytes": 7690560,
+            "sha256": "de9d8e119d860558ec5b3c191ec363194141d7e28f2266cb924d5eb94a36faa2"
+          }
+        },
+        "verified": "byte-exact",
+        "n_samples": 1,
+        "compress_command": "bash /home/ubuntu/hw-blaris-hab-20261206/bench/codecs/lzhb.sh _call codec_compress /home/ubuntu/hw-enc-ra-1-lzhb-20261203/.work/dickens.source /home/ubuntu/hw-blaris-hab-20261206/prepared/lzhb-34c3b2830b/archive 16384",
+        "verification_command": "bash /home/ubuntu/hw-blaris-hab-20261206/bench/codecs/lzhb.sh _call codec_decompress /home/ubuntu/hw-blaris-hab-20261206/prepared/lzhb-34c3b2830b/archive /home/ubuntu/hw-blaris-hab-20261206/prepared/lzhb-34c3b2830b/ratio-restored"
+      }
+    },
+    "blaris": {
+      "plan": {
+        "codec": "blaris-4",
+        "version": "2ab47fe837fdf1793019a933227a837decae7ef4",
+        "adapter": "/home/ubuntu/hw-blaris-hab-20261206/bench/codecs/blaris.sh",
+        "work": "/home/ubuntu/hw-blaris-hab-20261206/bench/.work/adapter-check/blaris-2be6b6d4c1",
+        "configuration": {
+          "level": 4,
+          "safe_mode": true,
+          "encoder_threads": 1,
+          "decoder_threads": 1,
+          "granularity": 16384,
+          "checkpoint_spread_bytes": 256,
+          "archive_geometry": "one native stream with embedded checkpoints"
+        },
+        "qualification_sha256": "337f5d8e166b600f3fa5a06133b83687a9fefc5cbc18d9fc84469641c956bd9b",
+        "receipt_sha256": "a53f312e68eba5b30c621b92a0a467c27e3394ef9f6178dd6611a3e6da6efdab",
+        "tasks": [
+          {
+            "axis": "break_even",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          },
+          {
+            "axis": "decode",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          },
+          {
+            "axis": "ratio",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          },
+          {
+            "axis": "region",
+            "action": "schedule",
+            "status": "eligible",
+            "reason": null
+          }
+        ]
+      },
+      "state": {
+        "directory": "/home/ubuntu/hw-blaris-hab-20261206/prepared/blaris-2be6b6d4c1",
+        "archive": "/home/ubuntu/hw-blaris-hab-20261206/prepared/blaris-2be6b6d4c1/archive",
+        "sidecar": "",
+        "library": "/home/ubuntu/hw-blaris-hab-20261206/bench/.work/adapter-check/blaris-2be6b6d4c1/context.so",
+        "artifacts": {
+          "/home/ubuntu/hw-blaris-hab-20261206/prepared/blaris-2be6b6d4c1/archive": {
+            "bytes": 7600180,
+            "sha256": "c688b09e7c322d38765c8f470154b72a4b3f851e3a9b17c8b0b885064950d6ef"
+          }
+        },
+        "compress_command": "bash /home/ubuntu/hw-blaris-hab-20261206/bench/codecs/blaris.sh _call codec_compress /home/ubuntu/hw-enc-ra-1-lzhb-20261203/.work/dickens.source /home/ubuntu/hw-blaris-hab-20261206/prepared/blaris-2be6b6d4c1/archive 16384"
+      },
+      "ratio": {
+        "ratio": 1.341079553378999,
+        "archive_bytes": 7600180,
+        "archive_artifacts": {
+          "/home/ubuntu/hw-blaris-hab-20261206/prepared/blaris-2be6b6d4c1/archive": {
+            "bytes": 7600180,
+            "sha256": "c688b09e7c322d38765c8f470154b72a4b3f851e3a9b17c8b0b885064950d6ef"
+          }
+        },
+        "verified": "byte-exact",
+        "n_samples": 1,
+        "compress_command": "bash /home/ubuntu/hw-blaris-hab-20261206/bench/codecs/blaris.sh _call codec_compress /home/ubuntu/hw-enc-ra-1-lzhb-20261203/.work/dickens.source /home/ubuntu/hw-blaris-hab-20261206/prepared/blaris-2be6b6d4c1/archive 16384",
+        "verification_command": "bash /home/ubuntu/hw-blaris-hab-20261206/bench/codecs/blaris.sh _call codec_decompress /home/ubuntu/hw-blaris-hab-20261206/prepared/blaris-2be6b6d4c1/archive /home/ubuntu/hw-blaris-hab-20261206/prepared/blaris-2be6b6d4c1/ratio-restored"
+      }
+    }
+  }
+}

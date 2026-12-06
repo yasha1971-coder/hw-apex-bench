@@ -1,0 +1,27 @@
+{
+  "status": "CLEAN",
+  "start": {
+    "utc": "2026-12-06T18:35:16Z",
+    "loadavg": "0.09 0.19 0.36 1/770 536098",
+    "nproc": 1,
+    "top_foreign_gt10": [],
+    "cpu0_boundary_khz": 2993830
+  },
+  "end": {
+    "utc": "2026-12-06T18:35:17Z",
+    "loadavg": "0.09 0.19 0.36 1/770 536102",
+    "nproc": 1,
+    "top_foreign_gt10": [],
+    "cpu0_boundary_khz": 5075766
+  },
+  "duration_ns": 314556120,
+  "command": [
+    "/home/ubuntu/hw-blaris-hab-20261206/prepared/native-measure",
+    "/home/ubuntu/hw-blaris-hab-20261206/bench/.work/adapter-check/zstd_seekable-9806fdea99/context.so",
+    "/home/ubuntu/hw-blaris-hab-20261206/prepared/zstd_seekable-9806fdea99/archive",
+    "/home/ubuntu/hw-enc-ra-1-lzhb-20261203/.work/dickens.source",
+    "region",
+    ""
+  ],
+  "samples_sha256": "57a2ef67b603bc50c72ee3871da37c4b606f8e89d1771f61630085a10beb2a20"
+}

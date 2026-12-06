@@ -1,0 +1,4 @@
+lzhb3-lzp-h8: build pinned dependencies
+lzhb3-lzp-h8: PASS; 4 restores; 4453 native region checks
+Axes: amplification: n/a — the upstream packed lookup has no decoded-byte counter, batch: n/a — no resident range batch API, break_even: available, c_g: n/a — the upstream encoder has no frame granularity setting, decode: available, encode: available, h_alpha: n/a — the stream has phrases and no independent block geometry, ratio: available, region: available
+Receipt: /home/ubuntu/hw-blaris-hab-20261206/bench/.work/adapter-check/lzhb-34c3b2830b/check.json
