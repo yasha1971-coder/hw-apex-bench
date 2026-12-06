@@ -1,0 +1,17 @@
+path=/home/ubuntu/hw-nbd1-step1-20261206/aceapex-region.so
+name=aceapex-region
+api_version=2
+struct_size=368
+max_thread_model=serialize_all_requests
+thread_model=serialize_all_requests
+errno_is_preserved=0
+magic_config_key=file
+has_description=1
+has_unload=1
+has_config=1
+has_config_complete=1
+has_open=1
+has_close=1
+has_get_size=1
+has_can_write=1
+has_pread=1
