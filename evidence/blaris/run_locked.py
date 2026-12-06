@@ -77,11 +77,19 @@ def prepare(out, original):
     store(out / "prepared.json", {"worker": worker, "build": build, "input": original, "corpus_sha256": SHA, "codecs": codecs})
 
 
+def observed_edge():
+    state = edge()
+    frequency = Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq")
+    if frequency.is_file():
+        state["cpu0_boundary_khz"] = int(frequency.read_text().strip())
+    return state
+
+
 def observe(out, runner, item, phase, label):
     plan, state = item["plan"], item["state"]
     path = out / (label + ".jsonl")
     command = [str(runner.worker), state["library"], state["archive"], str(runner.original), phase, state["sidecar"]]
-    start = edge()
+    start = observed_edge()
     if load_exceeds(start):
         store(path.with_suffix(".json"), {"status": "LOADED", "start": start})
         raise RuntimeError("LOADED")
@@ -89,7 +97,7 @@ def observe(out, runner, item, phase, label):
     with path.open("w") as stdout, path.with_suffix(".stderr").open("w") as stderr:
         execute(command, stdout=stdout, stderr=stderr, timeout=900, env=runner.environment(plan))
     duration = time.monotonic_ns() - started
-    receipt = {"start": start, "end": edge(), "duration_ns": duration, "command": command,
+    receipt = {"start": start, "end": observed_edge(), "duration_ns": duration, "command": command,
                "samples_sha256": digest(path)}
     status = "CLEAN" if admits(receipt) else "LOADED"
     store(path.with_suffix(".json"), {"status": status, **receipt})
