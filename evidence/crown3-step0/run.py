@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+from datetime import datetime
 from hashlib import sha256
 import io
 import json
@@ -30,6 +31,7 @@ ROSTER = {
 }
 PHASES = ("Compression time in us", "Decompression time in us")
 LOCK = "/run/lock/ovh-bench.lock"
+LONG_NS = 300_000_000_000
 
 
 def digest(path):
@@ -53,14 +55,64 @@ def identity(work, corpus):
     return {"size": size, "input_sha256": hashed, "binary_sha256": digest(work / "lzbench/lzbench")}
 
 
+def foreign_top():
+    with subprocess.Popen(["top", "-b", "-d", "0.3", "-n", "2", "-w", "180", "-o", "+%CPU"],
+                          env={**os.environ, "LC_ALL": "C"}, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True) as process:
+        output, error = process.communicate(timeout=10)
+        if process.returncode:
+            raise ValueError(f"boundary top failed: {error}")
+        own = {os.getpid(), os.getppid(), process.pid}
+    lines = output.splitlines()
+    headers = [i for i, line in enumerate(lines) if {"PID", "%CPU", "COMMAND"} <= set(line.split())]
+    if len(headers) != 2:
+        raise ValueError("could not identify the instantaneous top frame")
+    header = lines[headers[-1]].split()
+    pid_col, cpu_col, name_col = (header.index(field) for field in ("PID", "%CPU", "COMMAND"))
+    foreign = []
+    for fields in (line.split() for line in lines[headers[-1] + 1:]):
+        if len(fields) <= max(pid_col, cpu_col, name_col) or not fields[pid_col].isdigit():
+            continue
+        pid, cpu = int(fields[pid_col]), float(fields[cpu_col])
+        if pid not in own and cpu > 10:
+            foreign.append({"pid": pid, "cpu_pct": cpu, "comm": " ".join(fields[name_col:])})
+    return foreign
+
+
 def edge():
-    return {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-            "loadavg": Path("/proc/loadavg").read_text().strip(),
-            "nproc": int(subprocess.check_output(["nproc"], text=True).strip())}
+    sample = {"utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+              "loadavg": Path("/proc/loadavg").read_text().strip(),
+              "nproc": int(subprocess.check_output(["nproc"], text=True).strip())}
+    sample["top_foreign_gt10"] = foreign_top()
+    return sample
 
 
 def load_exceeds(sample):
     return float(sample["loadavg"].split()[0]) > 1.0
+
+
+def long_start_ok(sample):
+    return float(sample["loadavg"].split()[0]) < 0.3 and sample["top_foreign_gt10"] == []
+
+
+def is_long(row):
+    if "duration_ns" in row:
+        return row["duration_ns"] > LONG_NS
+    if "end" not in row:
+        return False
+    first, last = (datetime.strptime(row[key]["utc"], "%Y-%m-%dT%H:%M:%SZ") for key in ("start", "end"))
+    return (last - first).total_seconds() > 300
+
+
+def legacy_long(row):
+    return is_long(row) and any("top_foreign_gt10" not in row[boundary] for boundary in ("start", "end"))
+
+
+def admits(row):
+    start, end = row["start"], row["end"]
+    if is_long(row):
+        return not legacy_long(row) and long_start_ok(start) and end["top_foreign_gt10"] == []
+    return not load_exceeds(start) and not load_exceeds(end)
 
 
 def benchmark(work, corpus, point):
@@ -80,12 +132,13 @@ def benchmark(work, corpus, point):
             "bytes": int(row["Compressed size"]), "us": [int(row[phase]) for phase in PHASES]}
 
 
-def observe(work, corpus, point):
+def observe(work, corpus, point, long_expected=False):
     if os.sched_getaffinity(0) != {0}:
         raise ValueError("observation is not pinned to CPU0")
     start = edge()
-    if load_exceeds(start):
-        return {"status": "WAIT", "start": start}
+    if load_exceeds(start) or (long_expected and not long_start_ok(start)):
+        return {"status": "WAIT", "start": start, "expected_long": long_expected}
+    begun = time.monotonic_ns()
     try:
         warm = benchmark(work, corpus, point)
         measured = benchmark(work, corpus, point)
@@ -93,9 +146,11 @@ def observe(work, corpus, point):
             raise ValueError("warm and measured archive lengths differ")
     except (ValueError, KeyError, subprocess.SubprocessError) as error:
         return {"status": "FAILED", "start": start, "end": edge(), "error": str(error)}
-    end = edge()
-    return {"status": "LOADED" if load_exceeds(end) else "CLEAN",
-            "start": start, "end": end, "warm": warm, "sample": measured}
+    duration = time.monotonic_ns() - begun
+    row = {"start": start, "end": edge(), "duration_ns": duration, "expected_long": long_expected,
+           "warm": warm, "sample": measured}
+    row["status"] = "CLEAN" if admits(row) else "LOADED"
+    return row
 
 
 def records(path):
@@ -114,11 +169,10 @@ def append(path, row):
 def observations(path):
     seen = {}
     for row in records(path):
-        if row["status"] != "CLEAN":
+        if row["status"] != "CLEAN" or legacy_long(row):
             continue
         key = row["lane"], row["round"], row["point"]
-        if key in seen or any(load_exceeds(row[boundary]) or row[boundary]["nproc"] != 1
-                             for boundary in ("start", "end")):
+        if key in seen or not admits(row) or any(row[boundary]["nproc"] != 1 for boundary in ("start", "end")):
             raise ValueError(f"invalid CLEAN receipt for {key}")
         seen[key] = row["sample"]
     return seen
@@ -153,15 +207,22 @@ def collect(work, corpus, expected_binary):
     stamp.write_text(json.dumps(initial, indent=2) + "\n")
     raw = dest / "receipts.jsonl"
     done = observations(raw)
+    long_points = {row["point"] for row in records(raw) if is_long(row)}
+    if corpus == "silesia":
+        long_points.update(f"aceapex_fast,{i}" for i in range(5, 9))
 
     def run(lane, round_id, point):
         key = lane, round_id, point
         while key not in done:
             args = ["flock", LOCK, "taskset", "-c", "0", sys.executable, __file__,
                     "observe", str(work), corpus, point]
+            if point in long_points:
+                args.append("long")
             row = json.loads(subprocess.check_output(args, text=True))
             row.update(lane=lane, round=round_id, point=point)
             append(raw, row)
+            if is_long(row):
+                long_points.add(point)
             if row["status"] == "FAILED":
                 raise ValueError(row["error"])
             if row["status"] != "CLEAN":
@@ -201,7 +262,8 @@ def main():
     args = parser.parse_args()
     work = args.work.resolve()
     if args.phase == "observe":
-        print(json.dumps(observe(work, *args.args)))
+        corpus, point, *hint = args.args
+        print(json.dumps(observe(work, corpus, point, hint == ["long"])))
         return
     expected_binary = args.args[0]
     for corpus in args.args[1:]:
