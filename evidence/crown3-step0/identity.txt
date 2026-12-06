@@ -1,0 +1,9 @@
+Sun Dec  6 11:10:29 UTC 2026
+5.15.0-163-generic
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+                              AMD EPYC 4344P 8-Core Processor
+lzbench 5506d5c8420b65042f3ccb7edc895b4329fb9bb4
+aceapex 862714fcb6a2b8ad4ff7a9d8c239771c914bc8d7
+misa77 8d437fe4222ea83d3cccfd14067d209139ceb679
+ddeeef960f9243e534039024487baffdd92c4fcb256533e72148d7ebc1b06e5b  lzbench/lzbench

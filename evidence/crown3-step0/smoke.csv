@@ -1,0 +1,24 @@
+Compressor name,Compression speed,Decompression speed,Original size,Compressed size,Ratio,Filename
+aceapex dev 862714f fast -1,1120.76,34298.57,1048576,4532,0.43,smoke-input
+aceapex dev 862714f fast -2,533.08,35641.61,1048576,4544,0.43,smoke-input
+aceapex dev 862714f fast -3,637.89,35353.20,1048576,4544,0.43,smoke-input
+aceapex dev 862714f fast -4,1482.55,36115.45,1048576,4544,0.43,smoke-input
+aceapex dev 862714f fast -5,25.10,27842.49,1048576,4544,0.43,smoke-input
+aceapex dev 862714f fast -6,23.98,28014.32,1048576,4544,0.43,smoke-input
+aceapex dev 862714f fast -7,24.64,31363.50,1048576,4544,0.43,smoke-input
+aceapex dev 862714f fast -8,23.59,31153.84,1048576,4544,0.43,smoke-input
+misa77 0.9.0 -1,2116.03,29341.47,1048576,98611,9.40,smoke-input
+misa77 0.9.0 -2,1562.37,38641.51,1048576,98611,9.40,smoke-input
+misa77 0.9.0 -3,620.40,38798.79,1048576,98611,9.40,smoke-input
+misa77 0.9.0 -4,595.59,38827.52,1048576,98611,9.40,smoke-input
+misa77 0.9.0 -5,33.76,34059.05,1048576,98582,9.40,smoke-input
+misa77 0.9.0 -6,3.74,32133.37,1048576,372,0.04,smoke-input
+misa77ec 0.9.0 -11,103.31,20007.56,1048576,4622,0.44,smoke-input
+misa77ec 0.9.0 -12,36.21,21287.86,1048576,4622,0.44,smoke-input
+misa77ec 0.9.0 -13,12.12,14031.53,1048576,4622,0.44,smoke-input
+lz4frame 1.11.0 -1,16565.71,51305.21,1048576,4400,0.42,smoke-input
+lz4frame 1.11.0 -9,9802.43,74309.12,1048576,4400,0.42,smoke-input
+lz4frame 1.11.0 -12,19428.15,74282.80,1048576,4400,0.42,smoke-input
+zxc 1.0.0 -1,36415.21,34513.07,1048576,646,0.06,smoke-input
+zxc 1.0.0 -3,62785.22,37179.59,1048576,646,0.06,smoke-input
+zxc 1.0.0 -5,55480.21,41375.37,1048576,646,0.06,smoke-input
