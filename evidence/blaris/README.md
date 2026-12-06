@@ -15,3 +15,9 @@ flock /run/lock/ovh-bench.lock taskset -c 0 python3 evidence/blaris/run_locked.p
 ```
 
 The preparation step checks the original input and reference archive hashes. The measured output is a native 200-request trace at 16 KiB, with verification outside each timed interval and A/A on the stock zstd-seekable reader. [Protocol](CALIBRATION.md) · [Results](RESULTS.md)
+
+To reproduce the separate heap accounting on Ubuntu/glibc, run the following command against the accepted latency attempt. The probe verifies the archive hashes, all offsets and the returned bytes.
+
+```sh
+flock /run/lock/ovh-bench.lock taskset -c 0 python3 evidence/blaris/measure_memory.py "$PREPARED/prepared.json" "$ATTEMPT" memory.json
+```
