@@ -25,12 +25,18 @@ codec_build() (
   local src="$HB_CHECK_WORK/deps/blaris"
   hb_checkout https://github.com/lis05/blaris.git "$BLARIS_PIN" "$src"
   make -C "$src/cli" -j"$HB_JOBS" CC=gcc
-  gcc -O3 -std=gnu11 -Wall -Wextra -Werror -fPIC -shared +    -I"$HB_ROOT/harness" -I"$src/include" -DBLARIS_LEVEL=4 -DBLARIS_SAFE_MODE=1 +    -DBLARIS_PIN=\""$BLARIS_PIN"\" "$HB_ROOT/codecs/native/blaris.c" +    "$src/src/blaris-decompress.c" -o "$(codec_library)"
+  local flags=(
+    -O3 -std=gnu11 -Wall -Wextra -Werror -fPIC -shared
+    -I"$HB_ROOT/harness" -I"$src/include" -DBLARIS_LEVEL=4 -DBLARIS_SAFE_MODE=1
+    "-DBLARIS_PIN=\"$BLARIS_PIN\""
+  )
+  gcc "${flags[@]}" "$HB_ROOT/codecs/native/blaris.c" "$src/src/blaris-decompress.c" -o "$(codec_library)"
 )
 codec_compress() { "$HB_CHECK_WORK/deps/blaris/cli/blaris" -4 "$1" "$2"; }
 codec_decompress() { "$HB_CHECK_WORK/deps/blaris/cli/blaris" -d -4 "$1" "$2"; }
 codec_encode_command() {
-  python3 -c 'import json,sys; b,i,o=sys.argv[1:]; print(json.dumps({"argv":[b,"-4",i,o],"produced":o}))' +    "$HB_CHECK_WORK/deps/blaris/cli/blaris" "$1" "$2"
+  local cli="$HB_CHECK_WORK/deps/blaris/cli/blaris"
+  python3 -c 'import json,sys; b,i,o=sys.argv[1:]; print(json.dumps({"argv":[b,"-4",i,o],"produced":o}))' "$cli" "$1" "$2"
 }
 
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then return 0; fi
