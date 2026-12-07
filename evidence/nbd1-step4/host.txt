@@ -1,0 +1,11 @@
+2026-12-07T03:54:44Z
+5.15.0-163-generic
+tc utility, iproute2-5.15.0, libbpf 0.5.0
+nbdkit 1.24.1
+libnbd 1.10.5
+SQLite 3.37.2
+CPU(s):                                  16
+Model name:                              AMD EPYC 4344P 8-Core Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+schedutil
