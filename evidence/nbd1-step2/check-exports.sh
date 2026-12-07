@@ -17,7 +17,7 @@ check_export() (
     nbdkit -f -r -U "$dir/nbd.sock" "$@" > "$dir/nbdkit.log" 2>&1 &
     server=$!
     cleanup() {
-        if mountpoint -q "$dir/mount"; then fusermount3 -u "$dir/mount"; fi
+        if mountpoint -q "$dir/mount"; then fusermount3 -u "$dir/mount" || true; fi
         kill "$server" 2>/dev/null || true
         wait "$server" 2>/dev/null || true
     }

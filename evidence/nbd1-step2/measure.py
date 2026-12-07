@@ -217,7 +217,8 @@ def report(work, out):
     ]
     for export in FILES:
         p50, p99, _ = stats[export]
-        lines.append(f"| {TITLES[export]} | {sizes[export]:,} | {us(p50)} | {us(p99)} |".replace(",", " "))
+        size = f"{sizes[export]:,}".replace(",", " ")
+        lines.append(f"| {TITLES[export]} | {size} | {us(p50)} | {us(p99)} |")
     lines += ["", "## Фазы запроса", "",
               "Отдельные наблюдения с таймерами. Серверный интервал — вызов плагина. "
               "В строке NBD/nbdkit и клиент приведена медиана попарной разности "
@@ -244,13 +245,18 @@ def report(work, out):
             if sizes[e] <= TARGET_BYTES and stats[e][0] <= TARGET_NS]
     events = Counter(row["status"] for f in ("receipts.jsonl", "profile.jsonl") for row in step0.ledger(work / f))
     lines += ["", "## Арбитр", "",
+              "Пороги — p50 ≤55 мкс и размер ≤228 564 864 Б. Сравнение до округления.",
               f"p50 уровня 12 с тем же архивом сократился на {improve:.2%}. "
               f"Прогнозы P1 / P2 / P3 — {' / '.join('HIT' if p else 'MISS' for p in (p1, p2, p3))}.",
               "Оба порога прошли " + ", ".join(wins) + "." if wins else "Ни один сжатый вариант не прошёл оба порога.",
               f"A/A p50 / p99 / последовательного чтения — {' / '.join(f'{x:.2%}' for x in spreads)}. "
               f"Исключено LOADED {events['LOADED']}, ожиданий WAIT {events['WAIT']}. "
               "Все экспорты прошли граничные чтения, полный SHA-256 и PRAGMA integrity_check. "
-              "Fast, основной профиль и zstd-seekable отвергли контроль с несовпадающей контрольной суммой.", ""]
+              "Fast, основной профиль и zstd-seekable отвергли контроль с несовпадающей контрольной суммой.", "",
+              "[Прогноз](CALIBRATION.md) · [Числа до округления](results.json) · "
+              "[Замеры](receipts.jsonl.gz) · [Фазы](profile.jsonl.gz) · [Контроль NBD](exports.tsv) · "
+              "[Хэши образов](images.sha256) · [Сборка](build-info.txt) · [Хост](host.txt) · "
+              "[Манифест отчёта](EVIDENCE.sha256)", ""]
     (out / "RESULTS.md").write_text("\n".join(lines), encoding="utf-8")
 
 
