@@ -1,0 +1,9 @@
+{
+  "kernel": "5.15.0-163-generic",
+  "nr_cpu": 1,
+  "device": "252:0",
+  "sqlite": "3.37.2",
+  "nbd": "1.10.5",
+  "nbdkit": "nbdkit 1.24.1",
+  "controllers": "cpuset cpu io memory hugetlb pids rdma misc"
+}

@@ -1,0 +1,9 @@
+{
+  "kernel": "5.15.0-163-generic",
+  "block_backing": "ext4, md RAID1, local NVMe",
+  "qemu_cpu_affinity": [
+    0
+  ],
+  "host_data_fds_readonly": true,
+  "host_data_fds_o_direct": true
+}
