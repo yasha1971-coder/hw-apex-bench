@@ -12,3 +12,11 @@ Nbdkit decodes blocks before sending NBD replies. Normal NBD READ replies delive
 Retain the five original SQL rounds (1000 points, 100 ranges of 4096 rowids, one whole-image aggregation each) and five 5000-read QD16 rounds. Pin all measured helpers to CPU0, warm before each workload, keep archives in the OS cache, alternate export order, use a fresh server and mount per workload and verify all SQL rows and NBD payload bytes. Compare pooled p50/p99, sum across five SQL rounds, and median QD16 MB/s. With five aggregation observations, p99 is their maximum.
 
 Before timing, verify archive/plugin/trace/SQL-fixture SHA-256, full exported SHA-256, the three boundary reads and PRAGMA integrity_check over TCP for all four exports. Run correctness mounts without shaping; repeat boundary reads under every shaped profile. Use the OVH-BENCH lock for timed observations. Check qdisc settings and drops and verify the link cap with a separate bulk raw TCP transfer and RTT probe. A/A uses fast 7, both lanes with identical inputs. Run five pairs in each profile for points, ranges and QD16, plus five full-aggregation A/A pairs on 10 Gbit/s. Apply Step 3 limits: p50, batch totals and throughput ≤5% spread, p99 ≤10%. Apply the same load rules to each workload independently, keep all attempts and reuse valid observations. Loopback on the host stays outside the private namespace.
+
+## Scheduling note, 2026-12-07
+
+Two 100 Mbit/s aggregations started at load1 0.97–0.98 and exceeded the 1.0
+ceiling at the end. Three accepted aggregations started at 0.77–0.80.
+Schedule the remaining 100 Mbit/s aggregates at start load1 ≤0.80.
+Keep the existing xz headroom of 0.30. The acceptance checks, workload,
+archive pins and predictions continue to apply. Keep all earlier receipts.
