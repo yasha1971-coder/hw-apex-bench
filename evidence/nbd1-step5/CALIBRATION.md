@@ -15,3 +15,9 @@ Before each SQL workload start a fresh read-only export and SQLite mount. Drop g
 Replay five original rounds per cap and export. Each round has 1,000 point rowid selects, 100 windows of 4,096 rowids and one full-table aggregation grouped by PULocationID. Keep exact Step 3 query semantics, a 2 MiB SQLite cache, mmap disabled and in-memory temp, and verify all SQL rows against the pinned raw reference. Report pooled p50/p99, median per-round bytes and raw/fast 7 time ratios before rounding. Aggregation p99 is the slowest of five.
 
 Before the grid check pinned file SHA-256, full exported SHA-256, crossing/final reads and PRAGMA integrity_check through local NBD. Confirm configured io.max and delivered read rate with a 256 MiB sequential direct read on the target device at each cap (85–105% of nominal; no warm reads). Run five paired raw A/A rounds on both rates with identical inputs before that rate's grid. Retain the Step 3 limits of 5% for p50 and batch totals, 10% for p99, and stop affected grid on failure. Warm the CPU before each timed workload outside the timed interval. Keep qemu data, control files and VM cache resets isolated from the host.
+
+The preliminary 250 MB/s control read 256 MiB at 262.521 MB/s, just above
+the registered 262.500 MB/s upper bound. Check this rate with a 512 MiB
+direct read to reduce the effect of io.max's temporary burst on the average.
+The 85–105% gate stays in effect. Keep the old failed record and the qualified
+100 MB/s control. This qualification correction occurs before A/A or SQL timing.
