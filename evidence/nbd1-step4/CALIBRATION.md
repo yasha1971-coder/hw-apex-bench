@@ -25,3 +25,14 @@ After two LOADED attempts for the same 100 Mbit/s aggregation, wait for
 start load1 ≤0.45 before retrying it. The fifth fast 7 aggregation exceeded
 1.0 at the end on three attempts with starting load1 0.72–0.75. This is
 headroom for starts. Use the same boundary acceptance on every repeat.
+
+The two unpaired short-admission attempts at the first xz aggregation on
+100 Mbit/s both took about 129 s and ended LOADED (start 0.22/0.28, end
+1.07/1.06, no foreign process above 10% at either boundary). Run the remaining
+xz aggregations at 100 Mbit/s as one consecutive series. Apply the existing
+OVH long-run rule to the entire series if it takes more than five minutes:
+start load1 <0.30 and no foreign process above 10% at either boundary. Retain
+the old short-attempt exclusions. Use a fresh server, mount and SQLite
+connection for each of the five original round IDs. Record query time and TCP
+bytes per round, and record the single admission for the whole series. All
+other results and the experiment forecasts retain their original definitions.
