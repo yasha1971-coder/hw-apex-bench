@@ -1,0 +1,1 @@
+{"point":["SEARCH trips USING INTEGER PRIMARY KEY (rowid=?)"],"range":["SEARCH trips USING INTEGER PRIMARY KEY (rowid>? AND rowid<?)"],"aggregate":["SCAN trips","USE TEMP B-TREE FOR GROUP BY"]}
