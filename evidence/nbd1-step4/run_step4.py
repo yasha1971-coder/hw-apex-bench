@@ -51,6 +51,8 @@ def observe(work, profile, variant, round_id, kind, expected_long):
         return {"status": "WAIT", "start": start}
     if variant == "xz64" and kind == "aggregate" and float(start["loadavg"].split()[0]) > 0.30:
         return {"status": "WAIT", "start": start, "reason": "leave load headroom for xz"}
+    if profile == "100m" and kind == "aggregate" and float(start["loadavg"].split()[0]) > 0.80:
+        return {"status": "WAIT", "start": start, "reason": "leave load headroom for the 100 Mbit/s scan"}
     began = time.monotonic_ns()
     before = tcp.tx_bytes()
     try:
