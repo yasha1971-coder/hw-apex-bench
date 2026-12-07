@@ -51,8 +51,14 @@ def observe(work, profile, variant, round_id, kind, expected_long):
         return {"status": "WAIT", "start": start}
     if variant == "xz64" and kind == "aggregate" and float(start["loadavg"].split()[0]) > 0.30:
         return {"status": "WAIT", "start": start, "reason": "leave load headroom for xz"}
-    if profile == "100m" and kind == "aggregate" and float(start["loadavg"].split()[0]) > 0.80:
-        return {"status": "WAIT", "start": start, "reason": "leave load headroom for the 100 Mbit/s scan"}
+    if profile == "100m" and kind == "aggregate" and variant != "xz64":
+        retries = sum(row["status"] == "LOADED" and row["profile"] == profile and
+                      row["round"] == round_id and row["export"] == variant and row["workload"] == kind
+                      for row in step0.ledger(work / "receipts.jsonl"))
+        start_limit = 0.45 if retries >= 2 else 0.80
+        if float(start["loadavg"].split()[0]) > start_limit:
+            return {"status": "WAIT", "start": start, "start_limit": start_limit,
+                    "reason": "leave load headroom for the 100 Mbit/s scan"}
     began = time.monotonic_ns()
     before = tcp.tx_bytes()
     try:
@@ -81,11 +87,63 @@ def observe(work, profile, variant, round_id, kind, expected_long):
     return row
 
 
-def verified(path):
-    rows = {}
+def observe_xz_series(work, rounds):
+    if os.sched_getaffinity(0) != {0} or len(rounds) < 3 or len(set(rounds)) != len(rounds):
+        raise ValueError("the long xz comparison needs CPU0 and at least three distinct round IDs")
+    namespace = tcp.enable_loopback("100m")
+    tcp.adapt_prior()
+    start = step0.edge()
+    if not step0.long_start_ok(start):
+        return {"status": "WAIT", "start": start, "rounds": rounds}
+    began = time.monotonic_ns()
+    plans = json.loads((work / "plans.json").read_text())
+    expected = json.loads((work / "expected.json").read_text())
+    data = []
+    try:
+        for i in rounds:
+            before = tcp.tx_bytes()
+            values = workload.read_sql(work, "xz64", "aggregate", plans[i]["aggregate"],
+                                       expected[i]["aggregate"])
+            item = {"round": i, "times_ns": values, "tx_bytes": tcp.tx_bytes() - before}
+            data.append(item)
+            step0.append(work / "xz-series-progress.jsonl", item)
+    except Exception as error:
+        return {"status": "FAILED", "start": start, "end": step0.edge(), "rounds": rounds,
+                "error": f"{type(error).__name__}: {error}", "group_results": data}
+    qdisc = tcp.queue_stats()
+    row = {
+        "start": start, "end": step0.edge(), "duration_ns": time.monotonic_ns() - began,
+        "group_results": data, "rounds": rounds, "qdisc_drops": qdisc.get("drops", 0),
+        "qdisc": qdisc["kind"], "namespace": namespace,
+    }
+    if row["qdisc_drops"]:
+        row["status"] = "DROPPED"
+    elif not step0.is_long(row):
+        row.update(status="FAILED", error="the registered long xz series did not exceed five minutes")
+    else:
+        row["status"] = "CLEAN" if step0.admits(row) else "LOADED"
+    return row
+
+
+def logical_clean(path):
     for row in step0.ledger(path):
         if row["status"] != "CLEAN":
             continue
+        if "group_results" not in row:
+            yield row
+            continue
+        ids = [r["round"] for r in row["group_results"]]
+        if (row["lane"], row["profile"], row["export"], row["workload"]) != ("grid", "100m", "xz64", "aggregate"):
+            raise ValueError("unexpected grouped observation")
+        if ids != row["rounds"] or len(ids) < 3 or len(set(ids)) != len(ids) or not step0.is_long(row):
+            raise ValueError("incomplete or short grouped xz observation")
+        for item in row["group_results"]:
+            yield {**row, **item}
+
+
+def verified(path):
+    rows = {}
+    for row in logical_clean(path):
         key = tuple(row[name] for name in ("lane", "profile", "round", "export", "workload"))
         kind = row["workload"]
         if (key in rows or not step0.admits(row) or any(row[b]["nproc"] != 1 for b in ("start", "end")) or
@@ -161,6 +219,21 @@ def collect(work):
             else:
                 time.sleep(20)
 
+    def finish_xz_series(rounds):
+        while True:
+            args = [sys.executable, __file__, "xz-series", str(work), *map(str, rounds)]
+            command = ["flock", step0.LOCK, *tcp.isolated_command(*args, pin=True)]
+            obs = subprocess.run(command, capture_output=True, text=True, check=True)
+            row = json.loads(obs.stdout)
+            row.update(lane="grid", profile="100m", export="xz64", workload="aggregate")
+            step0.append(path, row)
+            print("grid 100m xz64 aggregate series", row["status"], flush=True)
+            if row["status"] in ("FAILED", "DROPPED"):
+                raise ValueError(row.get("error", row["status"]))
+            if row["status"] == "CLEAN":
+                return
+            time.sleep(20)
+
     for profile in tcp.PROFILES:
         for i in range(step0.ROUNDS):
             lanes = ("aa-a", "aa-b") if i % 2 == 0 else ("aa-b", "aa-a")
@@ -181,14 +254,18 @@ def collect(work):
             for variant in (variants if i % 2 == 0 else variants[::-1]):
                 for kind in WORKLOADS:
                     sample("grid", profile, i, variant, kind, defer=kind == "aggregate" and variant == "xz64")
-        for i in range(step0.ROUNDS):
-            sample("grid", profile, i, "xz64", "aggregate")
+        pending = [i for i in range(step0.ROUNDS) if ("grid", profile, i, "xz64", "aggregate") not in samples]
+        if profile == "100m" and len(pending) >= 3:
+            finish_xz_series(pending)
+        else:
+            for i in pending:
+                sample("grid", profile, i, "xz64", "aggregate")
     print("NBD-1 step 4 complete", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("phase", choices=("collect", "observe"))
+    parser.add_argument("phase", choices=("collect", "observe", "xz-series"))
     parser.add_argument("work", type=Path)
     parser.add_argument("args", nargs="*")
     args = parser.parse_args()
@@ -196,6 +273,8 @@ if __name__ == "__main__":
     if args.phase == "observe":
         profile, variant, round_id, kind, *hint = args.args
         print(json.dumps(observe(work, profile, variant, int(round_id), kind, hint == ["long"])))
+    elif args.phase == "xz-series":
+        print(json.dumps(observe_xz_series(work, list(map(int, args.args)))))
     else:
         os.environ["NBD1_HOST_NETNS"] = os.readlink("/proc/self/ns/net")
         collect(work)

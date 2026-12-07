@@ -63,10 +63,13 @@ def render(work):
                   for e in tcp.VARIANTS} for p in tcp.PROFILES}
     ratios = speedups(result)
     status, qd_spreads, deltas = forecasts(result, ratios)
-    events = Counter(r["status"] for r in step0.ledger(ledger))
+    receipts = step0.ledger(ledger)
+    events = Counter(r["status"] for r in receipts)
+    xz_series = [row for row in receipts if row["status"] == "CLEAN" and "group_results" in row]
     payload = {"result": result, "speedup_vs_raw": ratios, "aa": aa, "channel_controls": channels,
                "qd16_tx_spread": qd_spreads, "added_point_p50_ms": deltas,
-               "predictions": status, "events": events, "qd16_reply_payload_bytes": QUEUE_PAYLOAD}
+               "predictions": status, "events": events, "qd16_reply_payload_bytes": QUEUE_PAYLOAD,
+               "xz_long_series": xz_series}
     (work / "results.json").write_text(json.dumps(payload, indent=2) + "\n")
     lines = [
         "# NBD-1, шаг 4", "",
@@ -109,7 +112,13 @@ def render(work):
               f"Отброшено LOADED {events['LOADED']}, ожиданий WAIT {events['WAIT']}. "
               "Четыре TCP-экспорта прошли SHA-256 и PRAGMA integrity_check. Граничные чтения "
               "совпали и под каждым профилем. Сравнены все SQL-строки и все данные QD16. "
-              "В принятых сериях потерь qdisc не было.", "",
+              "В принятых сериях потерь qdisc не было.", ""]
+    for batch in xz_series:
+        lines += [f"Агрегации xz на 100 Мбит/с — {len(batch['rounds'])} отдельных таймеров "
+                  f"в одной серии длительностью {batch['duration_ns']/1e9:.1f} с. "
+                  f"Допуск длительной серии — load1 на старте {batch['start']['loadavg'].split()[0]}, "
+                  "посторонних процессов выше 10% CPU на обеих границах нет.", ""]
+    lines += [
               "[Прогноз](CALIBRATION.md) · [Числа](results.json) · [Отсчёты](receipts.jsonl.gz) · "
               "[Контроль каналов](channel-receipts.jsonl.gz) · [Проверка TCP-образов](controls.tsv) · "
               "[Хэши](EVIDENCE.sha256)", ""]

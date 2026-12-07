@@ -21,3 +21,8 @@ Each timed observation has its own admission receipt and can resume from
 the timed observations. Full image hashing and SQLite integrity checks run
 on unshaped private TCP. The per-profile control rechecks crossing and final
 reads under shaping.
+
+The last xz aggregations at 100 Mbit/s may share a single long-run admission
+receipt. Each round still opens a fresh server and mount and contributes its
+own SQL latency and byte count. The raw receipts distinguish this series from
+independently admitted observations.
