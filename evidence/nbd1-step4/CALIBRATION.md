@@ -20,3 +20,8 @@ ceiling at the end. Three accepted aggregations started at 0.77–0.80.
 Schedule the remaining 100 Mbit/s aggregates at start load1 ≤0.80.
 Keep the existing xz headroom of 0.30. The acceptance checks, workload,
 archive pins and predictions continue to apply. Keep all earlier receipts.
+
+After two LOADED attempts for the same 100 Mbit/s aggregation, wait for
+start load1 ≤0.45 before retrying it. The fifth fast 7 aggregation exceeded
+1.0 at the end on three attempts with starting load1 0.72–0.75. This is
+headroom for starts. Use the same boundary acceptance on every repeat.
