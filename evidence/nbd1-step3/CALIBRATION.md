@@ -11,3 +11,11 @@ Five rounds with precomputed seeded rowids (seed 20261207300 plus round). Per ro
 Separate queue test uses 5,000 4 KiB reads per round, the five concatenated Step 2 traces rotated by round, a single asynchronous libnbd connection and the same one-worker nbdkit settings. Keep up to four or sixteen requests outstanding, replenish on each poll, verify every returned block against the raw bytes after timing. Report median decimal MB/s and depth-16/depth-4. Keep image/archives in OS cache and pin client, nbdkit and nbdfuse to CPU0. Warm the core at least 250 ms before timed work. Alternate export order and reverse the depth order across rounds.
 
 Run boundary reads, full export SHA-256 and PRAGMA integrity_check through NBD on all six variants. A/A is paired fast 7 with the same per-round inputs in both lanes. Stop the grid if A/A fails the Step 2 limits: p50 and batch totals/throughput ≤5%, p99 ≤10%. Apply the same OVH-BENCH lock and Step 2 short/long load admission and retain rejected records. For the final relative line use the SQL p50 ratios for both fast levels against raw and each zstd level, by query class.
+
+## Scheduling note, 2026-12-07
+
+The first xz group took about 31.5 s and crossed the load ceiling in three attempts
+that started at load1 0.76–0.95. Start subsequent xz groups only after load1
+has fallen to 0.20 or below, to leave time for the measurement's own processes.
+The Step 2 acceptance calculation, A/A, existing CLEAN receipts, inputs, and
+predictions continue to apply. Keep all earlier attempts.
