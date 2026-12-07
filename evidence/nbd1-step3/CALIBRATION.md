@@ -27,3 +27,9 @@ four xz tests use the ordinary short-run admission. Each sub-run uses the same
 query or queue arguments, fresh server, warm-up, timers and byte comparison as
 before. Hold the lock only for one sub-run. Combine five CLEAN sub-runs of the
 same round in the summary and retain any already-CLEAN whole round instead.
+
+Two individually admitted xz aggregations still crossed load1 1.0 at the end.
+Schedule the aggregation at load1 ≤0.30. On WAIT or LOADED, continue the rest
+of the round and retry pending aggregations in round order after the grid.
+This only alters scheduling. Every included observation still passes the
+same boundary checks and keeps its original round and workload.
