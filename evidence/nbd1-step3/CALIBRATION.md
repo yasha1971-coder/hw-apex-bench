@@ -19,3 +19,11 @@ that started at load1 0.76–0.95. Start subsequent xz groups only after load1
 has fallen to 0.20 or below, to leave time for the measurement's own processes.
 The Step 2 acceptance calculation, A/A, existing CLEAN receipts, inputs, and
 predictions continue to apply. Keep all earlier attempts.
+
+The low-start wait repeatedly found no window for the combined xz group. For
+further xz rounds, admit each of the three SQL workloads and two queue depths
+separately. The 21 s aggregation starts at load1 ≤0.45 for headroom. The other
+four xz tests use the ordinary short-run admission. Each sub-run uses the same
+query or queue arguments, fresh server, warm-up, timers and byte comparison as
+before. Hold the lock only for one sub-run. Combine five CLEAN sub-runs of the
+same round in the summary and retain any already-CLEAN whole round instead.
