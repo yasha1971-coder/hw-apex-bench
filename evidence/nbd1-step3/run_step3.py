@@ -19,6 +19,12 @@ LABELS = {
     "raw": "raw", "ace7": "ACEAPEX fast 7", "ace8": "ACEAPEX fast 8",
     "zstd3": "zstd-seekable 3", "zstd19": "zstd-seekable 19", "xz64": "xz 64 КиБ",
 }
+QUEUE_PARTS = {f"qd{depth}": depth for depth in DEPTHS}
+
+
+def part_order(round_id):
+    queue = tuple(QUEUE_PARTS)
+    return (*COUNTS, *(queue[::-1] if round_id % 2 else queue))
 
 
 def controls(work):
@@ -34,7 +40,7 @@ def controls(work):
     return {row["export"]: row for row in rows}
 
 
-def observe(work, variant, round_id, long_expected):
+def observe(work, variant, round_id, long_expected, part=None):
     if os.sched_getaffinity(0) != {0}:
         raise ValueError("observer must be pinned to CPU0")
     plans = json.loads((work / "plans.json").read_text())[round_id]
@@ -43,10 +49,14 @@ def observe(work, variant, round_id, long_expected):
     start = step0.edge()
     if step0.load_exceeds(start) or (long_expected and not step0.long_start_ok(start)):
         return {"status": "WAIT", "start": start}
+    if part == "aggregate" and float(start["loadavg"].split()[0]) > 0.30:
+        return {"status": "WAIT", "start": start, "reason": "leave load headroom for the xz aggregation"}
     started = time.monotonic_ns()
     try:
-        sql = {kind: read_sql(work, variant, kind, plans[kind], reference[kind]) for kind in COUNTS}
-        depths = DEPTHS[::-1] if round_id % 2 else DEPTHS
+        kinds = (part,) if part in COUNTS else () if part else COUNTS
+        sql = {kind: read_sql(work, variant, kind, plans[kind], reference[kind]) for kind in kinds}
+        depths = [QUEUE_PARTS[name] for name in part_order(round_id) if name in QUEUE_PARTS and
+                  (part is None or name == part)]
         queue = {str(depth): read_queue(work, variant, offsets, depth) for depth in depths}
     except Exception as error:
         return {"status": "FAILED", "start": start, "end": step0.edge(),
@@ -63,14 +73,34 @@ def verified(path):
         if row["status"] != "CLEAN":
             continue
         key = row["lane"], row["round"], row["export"]
+        part = row.get("part")
+        query_types = set(COUNTS)
+        queue_types = set(map(str, DEPTHS))
+        if part is not None:
+            if row["lane"] != "grid" or row["export"] != "xz64" or part not in part_order(row["round"]):
+                raise ValueError(f"invalid xz sub-run for {key}")
+            key += (part,)
+            query_types = {part} if part in COUNTS else set()
+            queue_types = {str(QUEUE_PARTS[part])} if part in QUEUE_PARTS else set()
         if (key in samples or not step0.admits(row) or
                 any(row[b]["nproc"] != 1 for b in ("start", "end")) or
-                any(len(row["sql_ns"][k]) != count or min(row["sql_ns"][k]) <= 0
-                    for k, count in COUNTS.items()) or
-                any(row["queue_ns"][str(d)] <= 0 for d in DEPTHS)):
+                row["sql_ns"].keys() != query_types or row["queue_ns"].keys() != queue_types or
+                any(len(row["sql_ns"][k]) != COUNTS[k] or min(row["sql_ns"][k]) <= 0 for k in query_types) or
+                any(row["queue_ns"][d] <= 0 for d in queue_types)):
             raise ValueError(f"invalid CLEAN receipt for {key}")
         samples[key] = row
     return samples
+
+
+def merge_xz(samples, parts):
+    for i in range(step0.ROUNDS):
+        key = ("grid", i, "xz64")
+        keys = [(*key, part) for part in part_order(i)]
+        if key in samples or any(k not in parts for k in keys):
+            continue
+        group = [parts[k] for k in keys]
+        samples[key] = {field: {k: v for row in group for k, v in row[field].items()}
+                        for field in ("sql_ns", "queue_ns")}
 
 
 def reduce(rows):
@@ -107,26 +137,37 @@ def collect(work):
         raise ValueError("the Step 2 queue trace differs")
     path = work / "receipts.jsonl"
     samples = verified(path)
+    part_path = work / "xz-receipts.jsonl"
+    parts = verified(part_path)
     long_cases = {r["export"] for r in step0.ledger(path) if step0.is_long(r)}
 
-    def sample(lane, round_id, variant):
+    def sample(lane, round_id, variant, part=None, defer=False):
         key = lane, round_id, variant
-        while key not in samples:
+        sink, seen = (path, samples) if part is None else (part_path, parts)
+        if part:
+            key += (part,)
+        while key not in seen:
             cmd = ["flock", step0.LOCK, "taskset", "-c", "0", sys.executable, __file__,
                    "observe", str(work), variant, str(round_id)]
+            if part:
+                cmd.append(part)
             if variant in long_cases:
                 cmd.append("long")
             done = subprocess.run(cmd, capture_output=True, text=True, check=True)
             row = json.loads(done.stdout)
             row.update(lane=lane, round=round_id, export=variant)
-            step0.append(path, row)
-            print(lane, round_id + 1, variant, row["status"], flush=True)
+            if part:
+                row["part"] = part
+            step0.append(sink, row)
+            print(lane, round_id + 1, variant, part or "all", row["status"], flush=True)
             if row["status"] == "FAILED":
                 raise ValueError(row["error"])
             if step0.is_long(row):
                 long_cases.add(variant)
             if row["status"] == "CLEAN":
-                samples[key] = row
+                seen[key] = row
+            elif defer:
+                return
             else:
                 time.sleep(20)
 
@@ -142,7 +183,15 @@ def collect(work):
     for i in range(step0.ROUNDS):
         order = VARIANTS[i:] + VARIANTS[:i]
         for name in (order[::-1] if i % 2 else order):
-            sample("grid", i, name)
+            if name == "xz64":
+                if ("grid", i, name) not in samples:
+                    for part in part_order(i):
+                        sample("grid", i, name, part, defer=part == "aggregate")
+            else:
+                sample("grid", i, name)
+    for i in range(step0.ROUNDS):
+        if ("grid", i, "xz64") not in samples:
+            sample("grid", i, "xz64", "aggregate")
     print("NBD-1 step 3 complete", flush=True)
 
 
@@ -151,9 +200,11 @@ def tag(value):
 
 
 def write_report(work):
-    checks = controls(work)
+    controls(work)
     path = work / "receipts.jsonl"
     samples = verified(path)
+    part_path = work / "xz-receipts.jsonl"
+    merge_xz(samples, verified(part_path))
     spreads = aa_gate(samples)
     if any(v["fraction"] > v["limit"] for v in spreads.values()):
         raise ValueError("A/A did not pass")
@@ -174,7 +225,7 @@ def write_report(work):
     p3 = all(1 <= results[level]["mb_s"]["16"] / results[level]["mb_s"]["4"] <= 1.25 and
              all(results[level]["mb_s"][str(depth)] > results[zstd]["mb_s"][str(depth)]
                  for depth in DEPTHS for zstd in ("zstd3", "zstd19")) for level in point)
-    events = Counter(r["status"] for r in step0.ledger(path))
+    events = Counter(r["status"] for ledger in (path, part_path) for r in step0.ledger(ledger))
     payload = {"results": results, "ratio_p50": ratios, "aa": spreads, "events": events,
                "predictions": {"P1": tag(p1), "P2": tag(p2), "P3": tag(p3)}}
     (work / "results.json").write_text(json.dumps(payload, indent=2) + "\n")
@@ -191,7 +242,8 @@ def write_report(work):
         "В SQL-колонках указаны p50 / p99 в мс и сумма времени пяти раундов в секундах. "
         "В каждом раунде 1000 точек, 100 диапазонов, одна агрегация. "
         "p99 агрегации — максимум из пяти наблюдений. "
-        "QD4 и QD16 — отдельные чтения 4 КиБ через одну асинхронную сессию libnbd.", "",
+        "QD4 и QD16 — отдельные чтения 4 КиБ через одну асинхронную сессию libnbd. "
+        "Нагрузки xz допускались по отдельности по тому же правилу нагрузки на границах.", "",
         "| Вариант | Точка | Диапазон | Агрегация | Σ SQL, с | QD4, МБ/с | QD16, МБ/с |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
@@ -215,6 +267,7 @@ def write_report(work):
                   "Все экспорты прошли граничные чтения, полный SHA-256 и PRAGMA integrity_check. "
                   "Возвращённые SQL-строки и все данные асинхронного чтения совпали с raw.", "",
                   "[Прогноз](CALIBRATION.md) · [Числа](results.json) · [Отсчёты](receipts.jsonl.gz) · "
+                  "[Отсчёты xz](xz-receipts.jsonl.gz) · "
                   "[Планы запросов](query-plans.json) · [Контроль](controls.tsv) · [Хэши](EVIDENCE.sha256)", ""])
     (work / "RESULTS.md").write_text("\n".join(lines), encoding="utf-8")
 
@@ -228,7 +281,8 @@ if __name__ == "__main__":
     work = args.work.resolve()
     if args.phase == "observe":
         name, round_id, *hint = args.args
-        print(json.dumps(observe(work, name, int(round_id), hint == ["long"])))
+        part = next((p for p in hint if p != "long"), None)
+        print(json.dumps(observe(work, name, int(round_id), "long" in hint, part)))
     elif args.phase == "collect":
         collect(work)
     else:

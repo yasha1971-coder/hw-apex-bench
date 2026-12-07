@@ -16,6 +16,7 @@ python3 "$src/workload.py" "$work"
 python3 "$src/run_step3.py" collect "$work"
 python3 "$src/run_step3.py" report "$work"
 gzip -nc receipts.jsonl > receipts.jsonl.gz
+gzip -nc xz-receipts.jsonl > xz-receipts.jsonl.gz
 gzip -nc expected.json > expected.json.gz
 {
     date -u +%FT%TZ
@@ -26,4 +27,4 @@ gzip -nc expected.json > expected.json.gz
     nbdkit --version
 } > host.txt
 sha256sum RESULTS.md controls.tsv query-plans.json plans.json expected.json.gz results.json \
-    receipts.jsonl.gz host.txt > EVIDENCE.sha256
+    receipts.jsonl.gz xz-receipts.jsonl.gz host.txt > EVIDENCE.sha256
