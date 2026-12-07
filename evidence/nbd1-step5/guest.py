@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import traceback
 
 import nbd
 
@@ -99,7 +100,9 @@ def rbytes(group):
     for line in (group / "io.stat").read_text().splitlines():
         key, *counters = line.split()
         if key == device_key():
-            return int(dict(item.split("=", 1) for item in counters)["rbytes"])
+            values = dict(item.split("=", 1) for item in counters)
+            if "rbytes" in values:
+                return int(values["rbytes"])
     return 0
 
 
@@ -354,6 +357,7 @@ def serve():
                 raise ValueError(action)
             response = {"ok": True, **result}
         except Exception as error:
+            traceback.print_exc()
             response = {"ok": False, "error": f"{type(error).__name__}: {error}"}
         atomic_json(EXCHANGE / f"{token}.json", response)
 
