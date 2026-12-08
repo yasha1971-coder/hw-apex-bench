@@ -257,7 +257,7 @@ class Pilot:
         for n in WORKERS:
             sample = audit[str(n)]
             require(sample["samples"] and 1 <= len(sample["worker_cpu_ns"]) <= n,
-                    f"missing ACEAPEX thread CPU evidence at {n} workers")
+                    f"invalid ACEAPEX thread CPU evidence at budget {n}: {sample}")
         copies = {str(n): [float(run(command("audit", "copy", n), output=subprocess.PIPE, env=self.env))
                            for _ in range(3)] for n in WORKERS}
         return result(rows, attempts, max(rate[4] / rate[1] - 1 for rate in rates.values())) | {

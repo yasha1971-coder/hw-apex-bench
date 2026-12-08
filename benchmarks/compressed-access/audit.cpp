@@ -76,15 +76,23 @@ static void probe(const char* path, int workers) {
     std::memcpy(&original, archive.data() + 12, sizeof(original));
     std::vector<char> output(original);
     std::atomic<bool> done{false};
+    std::atomic<uint64_t> generation{0};
     std::vector<uint64_t> snapshot;
     size_t samples = 0;
     std::thread observer([&] {
         while (!done.load(std::memory_order_relaxed)) {
-            auto sample = active_cpu_ns();
-            sample.erase(sample.begin(), std::upper_bound(sample.begin(), sample.end(), 0));
-            if (sample.size() > snapshot.size() || (sample.size() == snapshot.size() && snapshot < sample))
-                snapshot = std::move(sample);
-            ++samples;
+            const auto phase = generation.load(std::memory_order_acquire);
+            if (phase % 2 == 1) {
+                auto sample = active_cpu_ns();
+                // A directory walk can straddle successive decode pools. Keep only
+                // observations collected within one invocation of the stock API.
+                if (generation.load(std::memory_order_acquire) == phase) {
+                    sample.erase(sample.begin(), std::upper_bound(sample.begin(), sample.end(), 0));
+                    if (sample.size() > snapshot.size() || (sample.size() == snapshot.size() && snapshot < sample))
+                        snapshot = std::move(sample);
+                    ++samples;
+                }
+            }
             std::this_thread::sleep_for(100us);
         }
     });
@@ -93,7 +101,9 @@ static void probe(const char* path, int workers) {
     size_t loops = 0;
     int64_t decoded;
     do {
+        generation.fetch_add(1, std::memory_order_acq_rel);
         decoded = aceapex_decompress_mt(archive.data(), archive.size(), output.data(), output.size(), workers);
+        generation.fetch_add(1, std::memory_order_acq_rel);
         ++loops;
     } while (decoded == static_cast<int64_t>(output.size()) && Clock::now() - begin < 600ms);
     const auto end = Clock::now();
