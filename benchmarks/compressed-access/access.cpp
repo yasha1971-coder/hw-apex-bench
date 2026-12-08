@@ -54,10 +54,10 @@ static void ace_encode(const Bytes& raw) {
     output(archive, size);
 }
 
-static void zstd_encode(const Bytes& raw) {
+static void zstd_encode(const Bytes& raw, unsigned granularity = frame) {
     std::unique_ptr<ZSTD_seekable_CStream, decltype(&ZSTD_seekable_freeCStream)>
         cs(ZSTD_seekable_createCStream(), ZSTD_seekable_freeCStream);
-    require(cs && !ZSTD_isError(ZSTD_seekable_initCStream(cs.get(), 3, 1, frame)), "seekable encoder");
+    require(cs && !ZSTD_isError(ZSTD_seekable_initCStream(cs.get(), 3, 1, granularity)), "seekable encoder");
     Bytes buffer(ZSTD_CStreamOutSize());
     ZSTD_inBuffer in{raw.data(), raw.size(), 0};
     while (in.pos < in.size) {
@@ -146,7 +146,7 @@ int main(int argc, char** argv) {
         const std::string mode = argv[1];
         const auto input = load(argv[2]);
         if (mode == "encode-ace" && argc == 3) ace_encode(input);
-        else if (mode == "encode-zstd" && argc == 3) zstd_encode(input);
+        else if (mode == "encode-zstd" && (argc == 3 || argc == 4)) zstd_encode(input, argc == 4 ? std::stoul(argv[3]) : frame);
         else if (mode == "offsets" && argc == 3) {
             for (const size_t offset : region_offsets(input.size())) std::cout << offset << '\n';
         }
