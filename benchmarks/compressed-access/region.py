@@ -15,7 +15,7 @@ from pathlib import Path
 
 import rapidgzip
 
-CODECS = ("aceapex", "zstd", "bgzf", "rapidgzip")
+CODECS = ("aceapex", "aceapex-interactive", "zstd", "bgzf", "rapidgzip")
 GRANULARITIES = (4096, 16384, 65536)
 MEDIAN = statistics.median
 
@@ -99,13 +99,23 @@ def rapid(archive, index, original, requests, g, request, mode, batches=5):
 
 def prepare(pilot, directory, raw, g):
     directory.mkdir(parents=True, exist_ok=True)
-    ace, zst, bgz, index = (directory / name for name in ("ace", "zst", "bgzf", "bgzf.gzi"))
-    subprocess.run(pilot.command("aceapex", "c", "--in", raw, "--out", ace, "--level", 3, "--threads", 1),
-                   env=pilot.env | {"ACEAPEX_BS": str(g)}, check=True, stdout=subprocess.DEVNULL)
+    paths = archives(directory)
+    for codec, level in (("aceapex", 3), ("aceapex-interactive", 2)):
+        subprocess.run(pilot.command(codec, "c", "--in", raw, "--out", paths[codec][0], "--level", level,
+                                     "--threads", 1), env=pilot.env | {"ACEAPEX_BS": str(g), "LIT_CHUNK": "65536",
+                                                                     "FSE_CHUNK": "4096"},
+                       check=True, stdout=subprocess.DEVNULL)
+    zst, _ = paths["zstd"]
     with zst.open("wb") as output:
         subprocess.run(pilot.command("access", "encode-zstd", raw, g), env=pilot.env, check=True, stdout=output)
-    bgzf_members(raw, bgz, index, g)
-    return {"aceapex": (ace, None), "zstd": (zst, None), "bgzf": (bgz, index), "rapidgzip": (bgz, index)}
+    bgzf_members(raw, *paths["bgzf"], g)
+    return paths
+
+
+def archives(directory):
+    bgzf = (directory / "bgzf", directory / "bgzf.gzi")
+    return {"aceapex": (directory / "ace", None), "aceapex-interactive": (directory / "interactive", None),
+            "zstd": (directory / "zst", None), "bgzf": bgzf, "rapidgzip": bgzf}
 
 
 def work_counts(pilot, codec, raw, archive, index, g, request, trace):
@@ -146,8 +156,9 @@ def cell(pilot, directory, raw, original, g, request, timed, aa, archives=None, 
         if len(ns) != 5 or any(len(batch) != len(requests) for batch in ns) or len(counts) != len(requests):
             raise RuntimeError("region receipt incomplete")
         decoded = [pair[1] for pair in counts]
+        stored = archive.stat().st_size + (index.stat().st_size if index else 0)
         rows.append(dict(codec=codec, g=g, request=request,
-                         bytes=archive.stat().st_size + (index.stat().st_size if index else 0),
+                         bytes=stored, stored_pct=100 * stored / len(original),
                          p50=MEDIAN(MEDIAN(batch) for batch in ns) / 1000,
                          p99=MEDIAN(sorted(batch)[math.ceil(len(batch) * 0.99) - 1] for batch in ns) / 1000,
                          archive_bytes=MEDIAN(pair[0] for pair in counts),

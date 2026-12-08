@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: '23 3 * * *'
   workflow_dispatch:
+    inputs:
+      region_only:
+        description: Validate the region grid without running the other axes
+        type: boolean
+        default: false
   push:
     branches: [codex/region-check, codex/bench-auto-3]
     paths:
@@ -15,7 +20,7 @@ permissions:
 
 env:
   COMPRESSED_ACCESS_PARALLEL: 'false'
-  COMPRESSED_ACCESS_REGION: ${{ github.ref_name != 'main' && 'true' || vars.COMPRESSED_ACCESS_REGION || 'false' }}
+  COMPRESSED_ACCESS_REGION: ${{ (github.ref_name != 'main' || inputs.region_only) && 'true' || vars.COMPRESSED_ACCESS_REGION || 'false' }}
 
 concurrency:
   group: compressed-access-${{ github.ref }}
@@ -40,7 +45,13 @@ jobs:
       - name: Build pinned benchmarks
         run: bash benchmarks/compressed-access/build.sh "$RUNNER_TEMP/cab"
       - name: Check and measure
-        run: '"$RUNNER_TEMP/cab/venv/bin/python" benchmarks/compressed-access/run.py "$RUNNER_TEMP/cab" --runner "${{ matrix.runner }}" --output "$RUNNER_TEMP/receipt.json"'
+        env:
+          REGION_ONLY: ${{ inputs.region_only }}
+        run: |
+          args=()
+          if [[ "$REGION_ONLY" == true ]]; then args+=(--region-only); fi
+          "$RUNNER_TEMP/cab/venv/bin/python" benchmarks/compressed-access/run.py "$RUNNER_TEMP/cab" \
+            --runner "${{ matrix.runner }}" --output "$RUNNER_TEMP/receipt.json" "${args[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: compressed-access-receipt-${{ matrix.runner }}
@@ -51,7 +62,7 @@ jobs:
   publish:
     name: Publish accepted tables
     needs: measure
-    if: github.ref_name == 'main'
+    if: github.ref_name == 'main' && !inputs.region_only
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -71,4 +82,4 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Publish workflow summary
-        run: cat "$RUNNER_TEMP/report/TABLE.md" >> "$GITHUB_STEP_SUMMARY"
+        run: cat "$RUNNER_TEMP/report/SUMMARY.md" >> "$GITHUB_STEP_SUMMARY"

@@ -290,16 +290,18 @@ def main():
     parser.add_argument("--runner", required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--check-only", action="store_true")
+    parser.add_argument("--region-only", action="store_true", help="validate the region grid in isolation")
     args = parser.parse_args()
     pilot = Pilot(args.work.resolve())
     data = pilot.work / "data"
     data.mkdir(exist_ok=True)
     payload = None
-    search_dir = data / "search"
-    search_dir.mkdir()
-    search = Search(pilot, search_dir)
-    search.prepare()
-    enabled = enabled_axes()
+    enabled = ("region",) if args.region_only else enabled_axes()
+    if "search" in enabled:
+        search_dir = data / "search"
+        search_dir.mkdir()
+        search = Search(pilot, search_dir)
+        search.prepare()
     for stage in ("check", "time"):
         timed = stage == "time"
         if timed and args.check_only:

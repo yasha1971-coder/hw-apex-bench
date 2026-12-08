@@ -5,7 +5,7 @@ import json
 from statistics import median
 from pathlib import Path
 
-from region import GRANULARITIES, cell, prepare, work_counts
+from region import GRANULARITIES, archives, cell, prepare, work_counts
 from run import Pilot, aa, fixture, require, sha
 
 HASHES = {
@@ -31,16 +31,14 @@ def run():
     if args.phase == "count":
         receipt = base / "results.json"
         previous = json.loads(receipt.read_text())
-        filenames = {"aceapex": "ace", "zstd": "zst", "bgzf": "bgzf", "rapidgzip": "bgzf"}
         for entry in previous:
             g, request = entry["g"], entry["request"]
             directory = base / f"{entry['corpus']}-{g}"
             trace = directory / f"reads-{g}-{request}.txt"
             for row in entry["rows"]:
                 codec = row["codec"]
-                index = directory / "bgzf.gzi" if codec in {"bgzf", "rapidgzip"} else None
-                work = work_counts(pilot, codec, corpus[entry["corpus"]], directory / filenames[codec], index,
-                                   g, request, trace)
+                archive, index = archives(directory)[codec]
+                work = work_counts(pilot, codec, corpus[entry["corpus"]], archive, index, g, request, trace)
                 require(len(work) == len(entry["offsets"]), "invalid counter receipt")
                 row.update(work=work, archive_bytes=median(r[0] for r in work), decoded_bytes=median(r[1] for r in work))
         (base / "results-audited.json").write_text(json.dumps(previous) + "\n", encoding="ascii")
@@ -54,16 +52,11 @@ def run():
         groups = (16384,) if args.smoke else GRANULARITIES
         for g in groups:
             directory = base / f"{name}-{g}"
-            if args.phase == "check":
-                archives = prepare(pilot, directory, raw, g)
-            else:
-                ace, zstd, bgzf, index = (directory / path for path in ("ace", "zst", "bgzf", "bgzf.gzi"))
-                archives = {"aceapex": (ace, None), "zstd": (zstd, None),
-                            "bgzf": (bgzf, index), "rapidgzip": (bgzf, index)}
+            paths = prepare(pilot, directory, raw, g) if args.phase == "check" else archives(directory)
             lengths = (4096, 16384) if name == "chr1" and g == 16384 else (4096,)
             for request in lengths:
                 measured = cell(pilot, directory, raw, original, g, request, args.phase == "time", aa,
-                                archives=archives, verify=args.phase == "check")
+                                archives=paths, verify=args.phase == "check")
                 if measured is not None:
                     records.append(dict(corpus=name, g=g, request=request, **measured))
                     (base / "results.json").write_text(json.dumps(records) + "\n", encoding="ascii")

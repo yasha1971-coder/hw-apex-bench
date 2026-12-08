@@ -38,9 +38,14 @@ static Bytes load(const char* path) {
 
 struct Work { size_t archive = 0, decoded = 0; };
 static Work* counted = nullptr;
+static bool ace_active = false;
+
+extern "C" void cab_ace_chunk(size_t bytes) {
+    if (counted) counted->archive += bytes;
+}
 
 extern "C" void cab_zstd_decoded(size_t bytes) {
-    if (counted) counted->decoded += bytes;
+    if (counted && !ace_active) counted->decoded += bytes;
 }
 
 extern "C" int cab_region_inflate(z_streamp stream, int flush) {
@@ -129,21 +134,23 @@ static int measure(int argc, char** argv) {
     if (codec == "aceapex" || codec == "aceapex-interactive") {
         constexpr size_t table = 68;
         const bool fast = codec == "aceapex";
-        require(fast || mode != "count", "interactive bridge has no FAST work counters");
         require(archive.size() >= table && little(archive.data() + 8, 4) == (fast ? 3 : 2) &&
                 little(archive.data() + 20, 4) == g && little(archive.data() + 24, 4) == blocks,
                 "ACEAPEX block grid");
         if (fast) require(table + 8 * (blocks + 1) <= archive.size(), "ACEAPEX block table");
         ace.reset(aceapex_dec_open(archive.data(), archive.size()));
         require(bool(ace), "ACEAPEX archive open");
+        ace_active = true;
         read = [&](char* dst, size_t offset, size_t length) {
             if (counted) {
                 for (size_t block = offset / g; block <= (offset + length - 1) / g; ++block) {
                     if (block == previous_ace) continue;
-                    const auto start = little(archive.data() + table + block * 8, 8);
-                    const auto stop = little(archive.data() + table + (block + 1) * 8, 8);
-                    require(start <= stop && stop <= archive.size(), "ACEAPEX invalid block span");
-                    counted->archive += stop - start;
+                    if (fast) {
+                        const auto start = little(archive.data() + table + block * 8, 8);
+                        const auto stop = little(archive.data() + table + (block + 1) * 8, 8);
+                        require(start <= stop && stop <= archive.size(), "ACEAPEX invalid block span");
+                        counted->archive += stop - start;
+                    }
                     counted->decoded += std::min(g, raw.size() - block * g);
                     previous_ace = block;
                 }
