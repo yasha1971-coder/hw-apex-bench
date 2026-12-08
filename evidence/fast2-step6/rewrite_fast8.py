@@ -16,7 +16,9 @@ MINIMUM = 5
 
 
 def main():
-    source_path, stock_path, output_path = map(Path, sys.argv[1:])
+    args = sys.argv[1:]
+    cap_only = args[:1] == ["--cap-only"]
+    source_path, stock_path, output_path = map(Path, args[int(cap_only):])
     source, stock = source_path.read_bytes(), stock_path.read_bytes()
     check(hashlib.sha256(source).hexdigest() == SOURCE_SHA, "silesia SHA-256")
     check(hashlib.sha256(stock).hexdigest() == FAST8_SHA, "stock fast 8 SHA-256")
@@ -24,7 +26,7 @@ def main():
     overhead = 68 + 8 * (nblocks + 1)
     ceiling = len(source) * 426 // 1000
     budget = ceiling - len(stock)
-    removed, cost = choose_merges(stock, budget, MINIMUM)
+    removed, cost = ((), 0) if cap_only else choose_merges(stock, budget, MINIMUM)
 
     output = bytearray(stock[:overhead])
     stock_tokens = total_tokens = maximum = 0
