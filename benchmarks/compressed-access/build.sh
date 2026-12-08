@@ -120,7 +120,7 @@ c++ -O3 -std=c++17 -Iaceapex/src -Iaceapex/c -I"$hts" -I"$prefix/include" \
     "$work/ace-region.o" "$work/build-ace/libaceapex.a" \
     "$work/seek-decode.o" "$work/seek-encode.o" \
     "$prefix/lib/libzstd.a" "$hts/libhts.a" -lz -pthread -o "$bin/access"
-c++ -O3 -std=c++17 -Iaceapex/src "$here/audit.cpp" "$work/build-ace/libaceapex.a" \
+c++ -O3 -std=c++17 -Iaceapex/src -I"$prefix/include" "$here/audit.cpp" "$here/worker_tracking.cpp" \
     "$prefix/lib/libzstd.a" -pthread -o "$bin/audit"
 c++ -O3 -std=c++17 -Ipanvram/csrc -Ipanvram/tools/psearch -I"$prefix/include" "$here/search_session.cpp" \
     "$prefix/lib/libzstd.a" -lz -pthread -o "$bin/search-session"

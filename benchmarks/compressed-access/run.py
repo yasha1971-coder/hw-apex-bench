@@ -252,11 +252,12 @@ class Pilot:
         for row, sample in zip(rows, batches(cases), strict=True):
             row.update(seconds=sample, mb_s=len(original) / MEDIAN(sample) / 1e6)
         rates = {codec: {row["workers"]: row["mb_s"] for row in rows if row["codec"] == codec} for codec in archives}
-        audit = {str(n): json.loads(run(command("audit", "ace", archives["aceapex"], n),
+        audit = {str(n): json.loads(run(command("audit", "ace", archives["aceapex"], raw, n),
                                         output=subprocess.PIPE, env=self.env)) for n in WORKERS}
         for n in WORKERS:
             sample = audit[str(n)]
-            require(sample["samples"] and 1 <= len(sample["worker_cpu_ns"]) <= n,
+            require(sample["samples"] and len(sample["worker_cpu_ns"]) == n
+                    and all(t > 0 for t in sample["worker_cpu_ns"]),
                     f"invalid ACEAPEX thread CPU evidence at budget {n}: {sample}")
         copies = {str(n): [float(run(command("audit", "copy", n), output=subprocess.PIPE, env=self.env))
                            for _ in range(3)] for n in WORKERS}

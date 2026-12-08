@@ -60,7 +60,7 @@ def render(receipts):
     note = ("Region and parallel decoding use the 24 MiB deterministic fixture. Search uses all of UCSC hg38 chr22, with hg19 chr22 "
             "as panvram's reference. Files are warm. Compare rows within a runner and worker count. "
             "The macOS runner has three vCPUs. Axis 2 main timings include process startup, input and output. "
-            "The ACEAPEX audit is a separate in-process decode probe. RAM-copy MB/s counts one-direction useful bytes.")
+            "The ACEAPEX audit is a separately instrumented in-process decode probe. RAM-copy MB/s counts one-direction useful bytes.")
     md.append(note)
     page.append(f"<p>{html.escape(note)}</p>")
     counts = {axis: 0 for axis in AXES}
@@ -136,8 +136,8 @@ def render(receipts):
                                  f"{audit['process_cpu_ms'] / audit['wall_ms']:.2f}",
                                  f"{audit['decode_mb_s']:.1f}", f"{statistics.median(p['copy_mb_s'][workers]):.1f}"])
     table("ACEAPEX worker audit and RAM-copy ceiling",
-          ("Runner", "Budget", "Blocks", "Block KiB", "Simultaneous threads", "Thread CPU sample, ms",
-           "Process CPU / wall", "Decode-only MB/s", "RAM copy MB/s"), verification)
+          ("Runner", "Budget", "Blocks", "Block KiB", "Threads with CPU time", "Thread CPU sample, ms",
+           "Process CPU / wall", "Audit-only D MB/s", "RAM copy MB/s"), verification)
     table("Pinned competitors", ("Tool", "Version or commit"), VERSIONS)
     table("Runner receipts", ("Runner", "OS / architecture", "vCPUs", "24 MiB fixture SHA-256", "chr22 text SHA-256"),
           [(r["runner"], r["platform"], r["cpus"], r["input_sha256"], r["axes"]["search"]["input_sha256"]) for r in receipts])

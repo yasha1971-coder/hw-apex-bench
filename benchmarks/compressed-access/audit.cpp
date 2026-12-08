@@ -13,14 +13,9 @@
 #include <thread>
 #include <vector>
 
-#ifdef __APPLE__
-#include <mach/mach.h>
-#include <pthread.h>
-#else
-#include <filesystem>
-#include <sys/syscall.h>
-#include <unistd.h>
-#endif
+uint64_t thread_cpu_ns();
+void reset_worker_cpu();
+std::vector<uint64_t> spawned_worker_cpu();
 
 using Clock = std::chrono::steady_clock;
 using namespace std::chrono_literals;
@@ -33,40 +28,7 @@ static void require(bool ok, const char* error) {
     if (!ok) throw std::runtime_error(error);
 }
 
-static std::vector<uint64_t> active_cpu_ns() {
-    std::vector<uint64_t> times;
-#ifdef __APPLE__
-    const thread_t self = pthread_mach_thread_np(pthread_self());
-    thread_act_array_t threads;
-    mach_msg_type_number_t count;
-    if (task_threads(mach_task_self(), &threads, &count) != KERN_SUCCESS) return times;
-    for (mach_msg_type_number_t i = 0; i < count; ++i) {
-        thread_basic_info_data_t info{};
-        mach_msg_type_number_t size = THREAD_BASIC_INFO_COUNT;
-        if (threads[i] != self &&
-            thread_info(threads[i], THREAD_BASIC_INFO, reinterpret_cast<thread_info_t>(&info), &size) == KERN_SUCCESS) {
-            const auto& u = info.user_time;
-            const auto& s = info.system_time;
-            times.push_back(uint64_t(u.seconds + s.seconds) * 1000000000 + uint64_t(u.microseconds + s.microseconds) * 1000);
-        }
-        mach_port_deallocate(mach_task_self(), threads[i]);
-    }
-    vm_deallocate(mach_task_self(), reinterpret_cast<vm_address_t>(threads), count * sizeof(thread_t));
-#else
-    const auto self = std::to_string(syscall(SYS_gettid));
-    std::error_code error;
-    for (const auto& task : std::filesystem::directory_iterator("/proc/self/task", error)) {
-        if (task.path().filename() == self) continue;
-        std::ifstream stat(task.path() / "schedstat");
-        uint64_t cpu;
-        if (stat >> cpu) times.push_back(cpu);
-    }
-#endif
-    std::sort(times.begin(), times.end());
-    return times;
-}
-
-static void probe(const char* path, int workers) {
+static void probe(const char* path, const char* expected, int workers) {
     std::ifstream in(path, std::ios::binary | std::ios::ate);
     require(bool(in), "open ACEAPEX archive for audit");
     std::vector<char> archive(static_cast<size_t>(in.tellg()));
@@ -75,43 +37,31 @@ static void probe(const char* path, int workers) {
     uint64_t original;
     std::memcpy(&original, archive.data() + 12, sizeof(original));
     std::vector<char> output(original);
-    std::atomic<bool> done{false};
-    std::atomic<uint64_t> generation{0};
     std::vector<uint64_t> snapshot;
-    size_t samples = 0;
-    std::thread observer([&] {
-        while (!done.load(std::memory_order_relaxed)) {
-            const auto phase = generation.load(std::memory_order_acquire);
-            if (phase % 2 == 1) {
-                auto sample = active_cpu_ns();
-                // A directory walk can straddle successive decode pools. Keep only
-                // observations collected within one invocation of the stock API.
-                if (generation.load(std::memory_order_acquire) == phase) {
-                    sample.erase(sample.begin(), std::upper_bound(sample.begin(), sample.end(), 0));
-                    if (sample.size() > snapshot.size() || (sample.size() == snapshot.size() && snapshot < sample))
-                        snapshot = std::move(sample);
-                    ++samples;
-                }
-            }
-            std::this_thread::sleep_for(100us);
-        }
-    });
     const auto begin = Clock::now();
     const auto cpu = std::clock();
     size_t loops = 0;
     int64_t decoded;
     do {
-        generation.fetch_add(1, std::memory_order_acq_rel);
+        reset_worker_cpu();
+        const auto leader_before = thread_cpu_ns();
         decoded = aceapex_decompress_mt(archive.data(), archive.size(), output.data(), output.size(), workers);
-        generation.fetch_add(1, std::memory_order_acq_rel);
+        auto invocation = spawned_worker_cpu();
+        invocation.push_back(thread_cpu_ns() - leader_before);
+        std::sort(invocation.begin(), invocation.end());
+        if (invocation.size() > snapshot.size() || (invocation.size() == snapshot.size() && snapshot < invocation))
+            snapshot = std::move(invocation);
         ++loops;
     } while (decoded == static_cast<int64_t>(output.size()) && Clock::now() - begin < 600ms);
     const auto end = Clock::now();
     const auto used = std::clock() - cpu;
-    done.store(true, std::memory_order_relaxed);
-    observer.join();
     require(decoded == static_cast<int64_t>(output.size()), "ACEAPEX audit decode");
-    std::cout << "{\"samples\":" << samples << ",\"wall_ms\":" << seconds(end - begin) * 1000
+    std::ifstream raw(expected, std::ios::binary | std::ios::ate);
+    require(bool(raw) && raw.tellg() == static_cast<std::streamoff>(output.size()), "ACEAPEX audit original size");
+    raw.seekg(0);
+    std::vector<char> original_bytes(output.size());
+    require(bool(raw.read(original_bytes.data(), original_bytes.size())) && output == original_bytes, "ACEAPEX audit byte mismatch");
+    std::cout << "{\"samples\":" << loops << ",\"wall_ms\":" << seconds(end - begin) * 1000
               << ",\"process_cpu_ms\":" << 1000.0 * used / CLOCKS_PER_SEC
               << ",\"decode_mb_s\":" << original * loops / seconds(end - begin) / 1e6 << ",\"worker_cpu_ns\":[";
     for (size_t i = 0; i < snapshot.size(); ++i) std::cout << (i ? "," : "") << snapshot[i];
@@ -155,10 +105,10 @@ static void memory_copy(int n) {
 int main(int argc, char** argv) {
     try {
         const std::string mode = argc > 1 ? argv[1] : "";
-        require((mode == "ace" && argc == 4) || (mode == "copy" && argc == 3), "audit ace ARCHIVE N; audit copy N");
+        require((mode == "ace" && argc == 5) || (mode == "copy" && argc == 3), "audit ace ARCHIVE RAW N; audit copy N");
         const int threads = std::stoi(argv[argc - 1]);
         require(threads == 1 || threads == 2 || threads == 4, "invalid worker count");
-        if (mode == "ace") probe(argv[2], threads);
+        if (mode == "ace") probe(argv[2], argv[3], threads);
         else memory_copy(threads);
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
