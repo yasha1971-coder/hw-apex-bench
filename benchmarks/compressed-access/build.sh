@@ -45,6 +45,7 @@ fetch xz tukaani-project/xz a522a226545730551f7e7c2685fab27cf567746c
 fetch bsc IlyaGrebnov/libbsc 4d823bc57ca1ae6d39a74b244646ee545ff0dcea
 fetch kanzi flanglet/kanzi-cpp d9066c662c17031233c482404930d772f209080a
 fetch panvram yasha1971-coder/panvram 83a32a9b6a7fb375fa992404f59da77d9b868940
+fetch encoder yasha1971-coder/aceapex d68995137cd26689b266964828a7cd79a1588293
 
 download htslib-1.22.1.tar.bz2 https://github.com/samtools/htslib/releases/download/1.22.1/htslib-1.22.1.tar.bz2 \
     3dfa6eeb71db719907fe3ef7c72cb2ec9965b20b58036547c858c89b58c342f7
@@ -65,8 +66,6 @@ build zstd zstd/build/cmake -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIB
     -DZSTD_BUILD_SHARED=OFF -DZSTD_BUILD_STATIC=ON -DZSTD_BUILD_TESTS=OFF -DZSTD_BUILD_CONTRIB=OFF
 cmake --install "$work/build-zstd"
 cp "$prefix/bin/zstd" "$bin/zstd"
-ln -sf zstd "$bin/zstdcat"
-cp zstd/programs/zstdgrep "$bin/zstdgrep"
 make -C zstd/contrib/pzstd -j "$jobs" pzstd
 cp zstd/contrib/pzstd/pzstd "$bin/pzstd"
 
@@ -78,8 +77,6 @@ cp "$work/xz-install/bin/xz" "$bin/xz"
 
 if [[ $(uname -s) == Darwin ]]; then
     brew list --versions libomp >/dev/null || brew install libomp
-    brew list --versions grep >/dev/null || brew install grep
-    ln -sf "$(brew --prefix grep)/bin/ggrep" "$bin/grep"
     omp_prefix=$(brew --prefix libomp)
     omp=(-DOpenMP_C_FLAGS="-Xpreprocessor -fopenmp -I$omp_prefix/include"
         -DOpenMP_C_LIB_NAMES=omp
@@ -123,5 +120,10 @@ c++ -O3 -std=c++17 -Iaceapex/src -Iaceapex/c -I"$hts" -I"$prefix/include" \
     "$work/ace-region.o" "$work/build-ace/libaceapex.a" \
     "$work/seek-decode.o" "$work/seek-encode.o" \
     "$prefix/lib/libzstd.a" "$hts/libhts.a" -lz -pthread -o "$bin/access"
-c++ -O3 -std=c++17 -Ipanvram/csrc -I"$prefix/include" panvram/tools/psearch/psearch.cpp \
-    "$prefix/lib/libzstd.a" -lz -pthread -o "$bin/psearch"
+c++ -O3 -std=c++17 -Iaceapex/src "$here/audit.cpp" "$work/build-ace/libaceapex.a" \
+    "$prefix/lib/libzstd.a" -pthread -o "$bin/audit"
+c++ -O3 -std=c++17 -Ipanvram/csrc -Ipanvram/tools/psearch -I"$prefix/include" "$here/search_session.cpp" \
+    "$prefix/lib/libzstd.a" -lz -pthread -o "$bin/search-session"
+c++ -O3 -std=c++17 -Iaceapex/src -Iencoder/research/refrel -I"$prefix/include" \
+    encoder/research/refrel/refrel3v1.cpp "$work/build-ace/libaceapex.a" "$prefix/lib/libzstd.a" \
+    -lz -pthread -o "$bin/refrel3v1"

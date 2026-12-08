@@ -8,13 +8,16 @@ import math
 import os
 import platform
 import random
-import re
 import statistics
 import struct
 import subprocess
 import sys
 import time
 from pathlib import Path
+
+import rapidgzip
+
+from search import Search, benchmark as search_benchmark
 
 
 MEDIAN = statistics.median
@@ -55,6 +58,42 @@ def fixture(path, mib):
 def require(ok, message):
     if not ok:
         raise RuntimeError(message)
+
+
+def gzip_archive(source, target):
+    with source.open("rb") as raw, target.open("wb") as compressed:
+        with gzip.GzipFile(filename="", mode="wb", fileobj=compressed, mtime=0, compresslevel=3) as stream:
+            while chunk := raw.read(1 << 20):
+                stream.write(chunk)
+
+
+def rapidgzip_regions(archive, index, raw, offsets, timed):
+    original = raw.read_bytes()
+    chunk = 64 << 10
+    with rapidgzip.RapidgzipFile(str(archive), parallelization=1, chunk_size=chunk) as reader:
+        reader.import_index(str(index))
+        require(reader.block_offsets_complete(), "rapidgzip incomplete index")
+
+        def batch(measure):
+            times = []
+            for offset in offsets:
+                start = time.perf_counter_ns()
+                reader.seek(offset)
+                decoded = reader.read(4096)
+                elapsed = time.perf_counter_ns() - start
+                require(decoded == original[offset:offset + 4096], "rapidgzip region differs")
+                if measure:
+                    times.append(elapsed)
+            return times
+
+        if not timed:
+            require(reader.read() == original, "rapidgzip indexed round trip differs")
+            batch(False)
+            return None
+        stop = time.perf_counter() + BATCH
+        while time.perf_counter() < stop:
+            batch(False)
+        return [batch(True) for _ in range(5)]
 
 
 def batches(cases):
@@ -126,6 +165,15 @@ class Pilot:
         require(sidecar.stat().st_size > 8, "BGZF sidecar has no offsets")
         for codec, archive in archives.items():
             run(self.command("access", "region", raw, codec, archive, "check"), env=self.env)
+        gz_path = directory / "region.gz"
+        gz_index = directory / "region.gzi"
+        gzip_archive(raw, gz_path)
+        with rapidgzip.RapidgzipFile(str(gz_path), parallelization=1, chunk_size=64 << 10) as reader:
+            reader.block_offsets()
+            reader.export_index(str(gz_index))
+        offsets = list(map(int, run(self.command("access", "offsets", raw), output=subprocess.PIPE, env=self.env).split()))
+        require(len(offsets) == 256 and gz_index.stat().st_size > 0, "rapidgzip index or shared offsets missing")
+        rapidgzip_regions(gz_path, gz_index, raw, offsets, timed=False)
         if not timed:
             return None
 
@@ -138,9 +186,12 @@ class Pilot:
 
         attempts = aa(lambda: tuple([MEDIAN(row) for row in measure("zstd")] for _ in range(2)))
         rows = []
-        for codec, archive in archives.items():
-            sample = measure(codec)
-            rows.append(dict(codec=codec, bytes=archive.stat().st_size + (sidecar.stat().st_size if codec == "bgzf" else 0),
+        sizes = {codec: archive.stat().st_size for codec, archive in archives.items()}
+        sizes["bgzf"] += sidecar.stat().st_size
+        sizes["rapidgzip"] = gz_path.stat().st_size + gz_index.stat().st_size
+        for codec, size in sizes.items():
+            sample = rapidgzip_regions(gz_path, gz_index, raw, offsets, True) if codec == "rapidgzip" else measure(codec)
+            rows.append(dict(codec=codec, bytes=size,
                              p50=MEDIAN(MEDIAN(batch) for batch in sample) / 1000,
                              p99=MEDIAN(sorted(batch)[math.ceil(len(batch) * 0.99) - 1] for batch in sample) / 1000,
                              ns=sample))
@@ -152,11 +203,17 @@ class Pilot:
         archives = {codec: directory / f"single.{codec}" for codec in
                     ("aceapex", "xz", "bgzf", "rapidgzip", "pzstd", "kanzi", "bsc")}
         run(command("access", "encode-ace", raw), output=archives["aceapex"], env=self.env)
+        ace = archives["aceapex"].read_bytes()
+        require(ace[:12] == b"ACEPX2\0\0\x03\0\0\0", "ACEAPEX v3 archive expected")
+        length, granule, blocks = struct.unpack_from("<QII", ace, 12)
+        boundaries = struct.unpack_from(f"<{blocks + 1}Q", ace, 68)
+        require(length == len(original) and granule > 0 and blocks >= max(WORKERS)
+                and blocks == math.ceil(length / granule)
+                and boundaries[0] == 0 and 68 + (blocks + 1) * 8 + boundaries[-1] == len(ace)
+                and all(a < b for a, b in zip(boundaries, boundaries[1:])), "invalid ACEAPEX block index")
         run(command("xz", "-T2", "--block-size=256KiB", "-3", "-c", raw), output=archives["xz"], env=self.env)
         run(command("bgzip", "-@", 1, "-l", 3, "-c", raw), output=archives["bgzf"], env=self.env)
-        with archives["rapidgzip"].open("wb") as handle:
-            with gzip.GzipFile(filename="", mode="wb", fileobj=handle, mtime=0, compresslevel=3) as stream:
-                stream.write(original)
+        gzip_archive(raw, archives["rapidgzip"])
         run(command("pzstd", "-p", 4, "-3", "-c", raw), output=archives["pzstd"], env=self.env)
         run(command("knz", "-c", "-i", raw, "-o", archives["kanzi"], "-l", 3, "-b", "256k", "-j", 1, "-v", 0), env=self.env)
         run(command("bsc", "e", raw, archives["bsc"], "-b1"), env=dict(self.env, OMP_NUM_THREADS="1"))
@@ -195,71 +252,18 @@ class Pilot:
         for row, sample in zip(rows, batches(cases), strict=True):
             row.update(seconds=sample, mb_s=len(original) / MEDIAN(sample) / 1e6)
         rates = {codec: {row["workers"]: row["mb_s"] for row in rows if row["codec"] == codec} for codec in archives}
-        return result(rows, attempts, max(rate[4] / rate[1] - 1 for rate in rates.values()))
+        audit = {str(n): json.loads(run(command("audit", "ace", archives["aceapex"], n),
+                                        output=subprocess.PIPE, env=self.env)) for n in WORKERS}
+        for n in WORKERS:
+            sample = audit[str(n)]
+            require(sample["samples"] and 1 <= len(sample["worker_cpu_ns"]) <= n,
+                    f"missing ACEAPEX thread CPU evidence at {n} workers")
+        copies = {str(n): [float(run(command("audit", "copy", n), output=subprocess.PIPE, env=self.env))
+                           for _ in range(3)] for n in WORKERS}
+        return result(rows, attempts, max(rate[4] / rate[1] - 1 for rate in rates.values())) | {
+            "ace_blocks": blocks, "ace_block_bytes": granule, "ace_audit": audit, "copy_mb_s": copies,
+        }
 
-    def search(self, directory, timed):
-        pan = self.sources / "panvram"
-        run([sys.executable, str(pan / "tests/synth.py"), str(directory)], env=self.env)
-        names = ("synthA", "synthB")
-        ref = directory / "synth_ref.fa"
-        names_file = directory / "names"
-        names_file.write_text("\n".join(names) + "\n")
-        contigs = [[b"".join(record.splitlines()[1:]).upper() for record in
-                    (directory / (name + ".fa")).read_bytes().split(b">")[1:]] for name in names]
-        needle = next(seq[i:i + 23] for seq in contigs[0] for i in range(100, len(seq) - 23)
-                      if not set(seq[i:i + 23]) - set(b"ACGT"))
-        absent = b"A" * 23
-        reverse = lambda word: word.translate(bytes.maketrans(b"ACGT", b"TGCA"))[::-1]
-        patterns = (needle, absent)
-        orientations = {p: (i, 0) for i, p in enumerate(patterns)}
-        orientations.update({reverse(p): (i, 1) for i, p in enumerate(patterns)})
-        tests = directory / "patterns.tsv"
-        tests.write_bytes(b"id\tclass\tpattern\n0\tpresent\t" + needle + b"\n1\tabsent\t" + absent + b"\n")
-        rx = re.compile(b"(?=(" + b"|".join(orientations) + b"))")
-        expected = [sorted((i, m.start(), *orientations[m[1]]) for i, line in enumerate(seq) for m in rx.finditer(line))
-                    for seq in contigs]
-        require(any(expected) and all(hit[2] == 0 for hits in expected for hit in hits), "positive/negative search controls")
-        require(all(len({(c, p, s) for c, _, p, s in hits}) == len(hits) for hits in expected),
-                "fixture must have at most one hit per contig and strand")
-
-        original = directory / "contigs.txt"
-        original.write_bytes(b"\n".join(contigs[0] + contigs[1]) + b"\n")
-        zst = directory / "contigs.zst"
-        run(self.command("zstd", "-3", "-c", original), output=zst, env=self.env)
-        require(run(self.command("zstd", "-dc", zst), output=subprocess.PIPE, env=self.env) == original.read_bytes(),
-                "search archive differs")
-        needles = directory / "needles"
-        needles.write_bytes(b"\n".join(orientations) + b"\n")
-        rg = self.command("rg", "--color=never", "-F", "-n", "-o", "-f", needles, original)
-        zstdgrep = self.command("zstdgrep", "-F", "-h", "-n", "-o", "-f", needles, zst)
-        psearch = self.command("psearch", "run", ref, pan / "tests/data", names_file, tests, "parse", 1)
-        per_assembly = directory / "hits.tsv"
-        differential = psearch.copy()
-        differential[-2] = "parse,v1"
-        run(differential, output=subprocess.DEVNULL, env=dict(self.env, PSEARCH_PER_ASM=str(per_assembly)))
-        expected_digest = [(len(hits), sha(b"".join(struct.pack("<IQIB", *hit) for hit in hits))) for hits in expected]
-        for line, name, (count, digest) in zip(per_assembly.read_text().splitlines(), names, expected_digest, strict=True):
-            require(line.split("\t") == [name, f"parse {count} {digest}", f"v1 {count} {digest}"],
-                    f"panvram coordinates differ: {name}")
-        flat_contigs = contigs[0] + contigs[1]
-        flat_expected = expected[0] + [(c + len(contigs[0]), pos, p, s) for c, pos, p, s in expected[1]]
-        for case in (rg, zstdgrep):
-            got = []
-            for line in run(case, output=subprocess.PIPE, env=self.env).splitlines():
-                lineno, word = line.split(b":", 1)
-                c = int(lineno) - 1
-                got.append((c, flat_contigs[c].find(word), *orientations[word]))
-            require(sorted(got) == sorted(flat_expected), f"{Path(case[0]).name} coordinates differ")
-        if not timed:
-            return None
-        paths = [("panvram parse", psearch, ref.stat().st_size + sum((pan / "tests/data" / f"{name}.q16k.rr3").stat().st_size for name in names)),
-                 ("ripgrep", rg, original.stat().st_size), ("zstdgrep", zstdgrep, zst.stat().st_size)]
-        attempts = aa(lambda: batches([(zstdgrep, self.env)] * 2))
-        rows = [dict(codec=codec, bytes=size, seconds=sample, ms=MEDIAN(sample) * 1000)
-                for (codec, _, size), sample in zip(paths, batches([(cmd, self.env) for _, cmd, _ in paths]), strict=True)]
-        times = [row["ms"] for row in rows]
-        return result(rows, attempts, max(times) / min(times) - 1) | {
-            "input_sha256": sha(original.read_bytes()), "hits": len(flat_expected)}
 
 
 def main():
@@ -273,6 +277,10 @@ def main():
     data = pilot.work / "data"
     data.mkdir(exist_ok=True)
     payload = None
+    search_dir = data / "search"
+    search_dir.mkdir()
+    search = Search(pilot, search_dir)
+    search.prepare()
     for stage in ("check", "time"):
         timed = stage == "time"
         if timed and args.check_only:
@@ -287,13 +295,11 @@ def main():
             if axis == "parallel":
                 axes[axis] = pilot.parallel(directory, raw, original, timed)
             elif axis == "search":
-                axes[axis] = pilot.search(directory, timed)
+                axes[axis] = search_benchmark(search, timed, aa, result)
             else:
                 axes[axis] = pilot.region(directory, raw, timed)
         payload = dict(runner=args.runner, platform=platform.platform(), machine=platform.machine(),
-                       cpus=os.cpu_count(), mode=stage, input_bytes=len(original), input_sha256=sha(original),
-                       grep=run(["grep", "--version"], output=subprocess.PIPE, env=pilot.env).decode().splitlines()[0],
-                       axes=axes)
+                       cpus=os.cpu_count(), mode=stage, input_bytes=len(original), input_sha256=sha(original), axes=axes)
     args.output.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")
 
 

@@ -3,6 +3,7 @@
 import argparse
 import html
 import json
+import statistics
 from pathlib import Path
 
 
@@ -10,12 +11,13 @@ RUNNERS = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15")
 AXES = {
     "region": ("1 · Persistent 4 KiB reads", (("p50", "p50 µs"), ("p99", "p99 µs"))),
     "parallel": ("2 · Parallel single-archive decompression", (("mb_s", "D MB/s"),)),
-    "search": ("4 · Exact 23-mer search", (("ms", "ms per cohort"),)),
+    "search": ("4 · Exact 23-mer search", (("total100_ms", "Setup + 100, ms"),)),
 }
 VERSIONS = (
     ("ACEAPEX", "90ebb29ca7f100802cec5ca57e5e2868d6c1aac6"),
     ("panvram psearch", "83a32a9b6a7fb375fa992404f59da77d9b868940"),
-    ("zstd, zstd-seekable, zstdgrep, pzstd", "1.5.7 / f8745da6ff1ad1e7bab384bd1f9d742439278e99"),
+    ("zstd, zstd-seekable, pzstd", "1.5.7 / f8745da6ff1ad1e7bab384bd1f9d742439278e99"),
+    ("refrel3 v1 encoder", "d68995137cd26689b266964828a7cd79a1588293"),
     ("xz", "5.8.1 / a522a226545730551f7e7c2685fab27cf567746c"),
     ("htslib/BGZF", "1.22.1"),
     ("rapidgzip", "0.16.2"),
@@ -55,18 +57,32 @@ def html_table(headers, rows):
 def render(receipts):
     md = ["# Compressed Access Benchmark"]
     page = ["<h1>Compressed Access Benchmark</h1>"]
-    note = ("Results use deterministic synthetic inputs and warm files. Compare rows within a runner and worker count. "
-            "Four workers on the three-vCPU macOS runner request four workers on three vCPUs. "
-            "The axis 4 panvram footprint includes the reference. Axis 2 timings include process startup, input and output.")
+    note = ("Region and parallel decoding use the 24 MiB deterministic fixture. Search uses all of UCSC hg38 chr22, with hg19 chr22 "
+            "as panvram's reference. Files are warm. Compare rows within a runner and worker count. "
+            "The macOS runner has three vCPUs. Axis 2 main timings include process startup, input and output. "
+            "The ACEAPEX audit is a separate in-process decode probe. RAM-copy MB/s counts one-direction useful bytes.")
     md.append(note)
     page.append(f"<p>{html.escape(note)}</p>")
-    forecast = (
-        ["1", "≥15% p50 spread on at least one runner", "85%", any(r["axes"]["region"]["accepted"] for r in receipts)],
-        ["2", "≥15% scaling from one to four workers on at least one Linux runner", "75%",
-         any(r["axes"]["parallel"]["accepted"] for r in receipts if r["runner"].startswith("ubuntu"))],
-        ["4", "≥15% exact-search time spread on at least one runner", "90%", any(r["axes"]["search"]["accepted"] for r in receipts)],
+    counts = {axis: 0 for axis in AXES}
+    for receipt in receipts:
+        axes = receipt["axes"]
+        region = {r["codec"]: r["p50"] for r in axes["region"]["rows"]}
+        counts["region"] += region["rapidgzip"] > region["zstd"]
+        p = axes["parallel"]
+        rates = {r["workers"]: r["mb_s"] for r in p["rows"] if r["codec"] == "aceapex"}
+        counts["parallel"] += (len(p["ace_audit"]["4"]["worker_cpu_ns"]) == 4 and rates[4] / rates[1] < 1.5
+                               and statistics.median(p["copy_mb_s"]["4"]) > rates[4])
+        s = {r["codec"]: r for r in axes["search"]["rows"]}
+        raw_is_first = s["rg (raw)"]["queries_ms"]["100"] == min(r["queries_ms"]["100"] for r in s.values())
+        counts["search"] += (raw_is_first and s["panvram parse"]["total100_ms"] <
+                             max(s[c]["total100_ms"] for c in ("zstdcat | rg", "xzcat | rg")))
+    forecasts = (
+        ("1", "region", "rapidgzip p50 above zstd-seekable on at least two runners", "85%"),
+        ("2", "parallel", "Four ACEAPEX threads active, 4/1 below 1.5×, and faster RAM copy on at least two runners", "85%"),
+        ("4", "search", "Panvram beats a streaming pipeline and raw rg leads at 100 queries on at least two runners", "70%"),
     )
-    forecast_rows = [[*row[:3], "HIT" if row[3] else "MISS"] for row in forecast]
+    forecast_rows = [[number, forecast, probability, f"{'HIT' if counts[axis] >= 2 else 'MISS'} ({counts[axis]}/3)"]
+                     for number, axis, forecast, probability in forecasts]
     gates = []
     for receipt in receipts:
         for axis, label in zip(AXES, ("1", "2", "4"), strict=True):
@@ -78,7 +94,7 @@ def render(receipts):
         md.extend(["## " + title, markdown_table(headers, rows)])
         page.extend(["<h2>" + html.escape(title) + "</h2>", html_table(headers, [(row, row) for row in rows])])
 
-    table("Forecast vs. first accepted run", ("Axis", "Forecast", "Probability", "Fact"), forecast_rows)
+    table("Forecast vs. revision run", ("Axis", "Forecast", "Probability", "Fact"), forecast_rows)
     table("A/A and pilot screen", ("Runner", "Axis", "A/A gap", "Measured difference", "Outcome"), gates)
     for axis, (title, fields) in AXES.items():
         md.append(f"## {title}")
@@ -91,17 +107,40 @@ def render(receipts):
             for workers in ((1, 2, 4) if axis == "parallel" else (None,)):
                 selection = [row for row in outcome["rows"] if row.get("workers") == workers]
                 label = runner if workers is None else f"{runner} · {workers} worker{'s' if workers != 1 else ''}"
-                headers = ["Codec", "Stored bytes", *(label for _, label in fields), "Pareto"]
+                row_fields = fields
+                if axis == "parallel":
+                    baseline = {r["codec"]: r["mb_s"] for r in outcome["rows"] if r["workers"] == 1}
+                    row_fields = (*fields, ("scaling", "× vs. one worker"))
+                    selection = [r | {"scaling": r["mb_s"] / baseline[r["codec"]]} for r in selection]
+                elif axis == "search":
+                    row_fields = (("setup_ms", "Load / index, ms"), ("q1", "1 query, ms"), ("q10", "10 queries, ms"),
+                                  ("q100", "100 queries, ms"), *fields)
+                    selection = [r | {f"q{k}": v for k, v in r["queries_ms"].items()} for r in selection]
+                headers = ["Codec", *(label for _, label in row_fields), "Stored bytes", "Pareto"]
                 rows = []
                 for row, pareto in zip(selection, rank(selection, fields), strict=True):
-                    keys = [row["codec"], row["bytes"], *(row[key] for key, _ in fields), int(pareto)]
-                    display = [row["codec"], f"{row['bytes']:,}", *(f"{row[key]:.3f}" for key, _ in fields), "Yes" if pareto else ""]
+                    codec = "zstd-seekable" if axis == "region" and row["codec"] == "zstd" else row["codec"]
+                    keys = [codec, *(row[key] for key, _ in row_fields), row["bytes"], int(pareto)]
+                    display = [codec, *(f"{row[key]:.3f}" for key, _ in row_fields), f"{row['bytes']:,}", "Yes" if pareto else ""]
                     rows.append((display, keys))
                 md.extend([f"### {label}", markdown_table(headers, [display for display, _ in rows])])
                 page.extend([f"<h3>{html.escape(label)}</h3>", html_table(headers, rows)])
+    verification = []
+    for receipt in receipts:
+        p = receipt["axes"]["parallel"]
+        for workers in ("1", "2", "4"):
+            audit = p["ace_audit"][workers]
+            cpu = audit["worker_cpu_ns"]
+            verification.append([receipt["runner"], workers, p["ace_blocks"], p["ace_block_bytes"] // 1024,
+                                 len(cpu), ", ".join(f"{ns / 1e6:.3f}" for ns in cpu),
+                                 f"{audit['process_cpu_ms'] / audit['wall_ms']:.2f}",
+                                 f"{audit['decode_mb_s']:.1f}", f"{statistics.median(p['copy_mb_s'][workers]):.1f}"])
+    table("ACEAPEX worker audit and RAM-copy ceiling",
+          ("Runner", "Budget", "Blocks", "Block KiB", "Simultaneous threads", "Thread CPU sample, ms",
+           "Process CPU / wall", "Decode-only MB/s", "RAM copy MB/s"), verification)
     table("Pinned competitors", ("Tool", "Version or commit"), VERSIONS)
-    table("Runner receipts", ("Runner", "OS / architecture", "vCPUs", "grep backend", "24 MiB fixture SHA-256"),
-          [(r["runner"], r["platform"], r["cpus"], r["grep"], r["input_sha256"]) for r in receipts])
+    table("Runner receipts", ("Runner", "OS / architecture", "vCPUs", "24 MiB fixture SHA-256", "chr22 text SHA-256"),
+          [(r["runner"], r["platform"], r["cpus"], r["input_sha256"], r["axes"]["search"]["input_sha256"]) for r in receipts])
     return "\n\n".join(md) + "\n", "\n".join(page)
 
 
@@ -147,6 +186,8 @@ def main():
                       key=lambda row: RUNNERS.index(row["runner"]))
     if tuple(r["runner"] for r in receipts) != RUNNERS or len({r["input_sha256"] for r in receipts}) != 1:
         raise ValueError("Missing runner or inconsistent benchmark input")
+    if len({r["axes"]["search"]["input_sha256"] for r in receipts}) != 1:
+        raise ValueError("Inconsistent chr22 input")
     for receipt in receipts:
         if receipt["mode"] != "time" or set(receipt["axes"]) != set(AXES):
             raise ValueError("Missing timing or axis receipt")

@@ -74,8 +74,16 @@ static void zstd_encode(const Bytes& raw) {
     }
 }
 
+static std::vector<size_t> region_offsets(size_t size) {
+    require(size >= 2 * frame, "region input too small");
+    std::mt19937_64 rng(702);
+    std::vector<size_t> offsets{0, frame - 2, size - window};
+    while (offsets.size() < 256) offsets.push_back(rng() % (size - window + 1));
+    return offsets;
+}
+
 static void region(const std::string& codec, const Bytes& raw, const char* path, bool timed) {
-    require(raw.size() >= 2 * frame, "region input too small");
+    const auto offsets = region_offsets(raw.size());
     const auto archive = codec == "bgzf" ? Bytes{} : load(path);
     std::unique_ptr<aceapex_dec, decltype(&aceapex_dec_close)> ace(nullptr, aceapex_dec_close);
     std::unique_ptr<ZSTD_seekable, decltype(&ZSTD_seekable_free)> seek(nullptr, ZSTD_seekable_free);
@@ -104,9 +112,6 @@ static void region(const std::string& codec, const Bytes& raw, const char* path,
     }
 
     std::array<char, window> buffer{};
-    std::mt19937_64 rng(702);
-    std::vector<size_t> offsets{0, frame - 2, raw.size() - window};
-    while (offsets.size() < 256) offsets.push_back(rng() % (raw.size() - window + 1));
     auto batch = [&](bool measure) {
         std::vector<double> ns;
         for (const auto offset : offsets) {
@@ -142,6 +147,9 @@ int main(int argc, char** argv) {
         const auto input = load(argv[2]);
         if (mode == "encode-ace" && argc == 3) ace_encode(input);
         else if (mode == "encode-zstd" && argc == 3) zstd_encode(input);
+        else if (mode == "offsets" && argc == 3) {
+            for (const size_t offset : region_offsets(input.size())) std::cout << offset << '\n';
+        }
         else if (mode == "decode-ace" && argc == 5) {
             Bytes decoded(std::stoull(argv[3]));
             const auto n = aceapex_decompress_mt(input.data(), input.size(), decoded.data(), decoded.size(), std::stoi(argv[4]));

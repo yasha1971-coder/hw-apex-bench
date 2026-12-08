@@ -36,7 +36,7 @@ jobs:
       - name: Build pinned benchmarks
         run: bash benchmarks/compressed-access/build.sh "$RUNNER_TEMP/cab"
       - name: Check and measure
-        run: python3 benchmarks/compressed-access/run.py "$RUNNER_TEMP/cab" --runner '${{ matrix.runner }}' --output "$RUNNER_TEMP/receipt.json"
+        run: '"$RUNNER_TEMP/cab/venv/bin/python" benchmarks/compressed-access/run.py "$RUNNER_TEMP/cab" --runner "${{ matrix.runner }}" --output "$RUNNER_TEMP/receipt.json"'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: compressed-access-receipt-${{ matrix.runner }}
