@@ -1,0 +1,12 @@
+Linux 5.15.0-163-generic
+CPU(s):                                  16
+Model name:                              AMD EPYC 4344P 8-Core Processor
+CPU family:                              25
+Model:                                   97
+Thread(s) per core:                      2
+perf version 5.15.193
+config:0-7,32-35
+0,8
+schedutil
+harness fast2-perf sha256:
+56970c8c582e22a168a62d06f229cc97a72eb7507d959e2227b5447dcb936138
