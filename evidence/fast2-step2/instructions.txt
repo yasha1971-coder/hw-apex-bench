@@ -1,0 +1,20 @@
+ c1b:	42 0f 18 0c 06       	prefetcht0 (%rsi,%r8,1)
+ 3ae:	c4 42 f8 f5 ef       	bzhi   %rax,%r15,%r13
+ 3b8:	62 f1 7f c9 6f 01    	vmovdqu8 (%rcx),%zmm0{%k1}{z}
+ 3c5:	62 f1 7f 49 7f 03    	vmovdqu8 %zmm0,(%rbx){%k1}
+ 3e6:	c4 c2 f8 f5 d7       	bzhi   %rax,%r15,%rdx
+ 3f0:	62 d1 7f c9 6f 04 24 	vmovdqu8 (%r12),%zmm0{%k1}{z}
+ 3f7:	62 f1 7f 49 7f 03    	vmovdqu8 %zmm0,(%rbx){%k1}
+ 613:	c4 c2 e8 f5 f7       	bzhi   %rdx,%r15,%rsi
+ 61d:	62 d1 7f c9 6f 44 24 	vmovdqu8 0x40(%r12),%zmm0{%k1}{z}
+ 625:	62 f1 7f 49 7f 43 01 	vmovdqu8 %zmm0,0x40(%rbx){%k1}
+ a38:	c4 e2 f0 f5 c3       	bzhi   %rcx,%rbx,%rax
+ a4a:	62 f1 7f c9 6f 00    	vmovdqu8 (%rax),%zmm0{%k1}{z}
+ a53:	62 d1 7f 49 7f 06    	vmovdqu8 %zmm0,(%r14){%k1}
+ a85:	c4 e2 a8 f5 c3       	bzhi   %r10,%rbx,%rax
+ a8f:	62 f1 7f c9 6f 02    	vmovdqu8 (%rdx),%zmm0{%k1}{z}
+ a95:	62 d1 7f 49 7f 06    	vmovdqu8 %zmm0,(%r14){%k1}
+ cae:	0f 18 0c 38          	prefetcht0 (%rax,%rdi,1)
+ d0b:	c4 e2 f8 f5 c1       	bzhi   %rax,%rcx,%rax
+ d15:	62 f1 7f c9 6f 42 01 	vmovdqu8 0x40(%rdx),%zmm0{%k1}{z}
+ d1c:	62 d1 7f 49 7f 46 01 	vmovdqu8 %zmm0,0x40(%r14){%k1}

@@ -1,0 +1,6 @@
+stock	byte-equal
+control	byte-equal
+masked	byte-equal
+prefetch	byte-equal
+both	byte-equal
+misa	byte-equal
