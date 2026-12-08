@@ -1,0 +1,6 @@
+Linux 5.15.0-163-generic x86_64 GNU/Linux
+Model name:                              AMD EPYC 4344P 8-Core Processor
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Python 3.10.12
+perf version 5.15.193
+acedec reference: step 4 stock path; optimal parser: g++ -std=c++17 -O3 -Wall -Wextra -Werror
