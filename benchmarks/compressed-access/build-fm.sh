@@ -15,8 +15,13 @@ fi
 [[ $(git -C "$src" rev-parse HEAD) == "$pin" ]]
 git -C "$src" submodule update --init --depth=1
 [[ $(git -C "$src/external/libdivsufsort" rev-parse HEAD) == 0f24acd8de208464769c782119dacf158647f7ed ]]
+compiler=()
+if [[ $(uname -s) == Darwin ]]; then
+    # SDSL 2.1.1 detects Clang from its executable name on Apple platforms.
+    compiler=(-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++)
+fi
 cmake -S "$src" -B "$work/build-sdsl" -DCMAKE_BUILD_TYPE=Release \
-    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX="$work/sdsl-install"
+    -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX="$work/sdsl-install" "${compiler[@]}"
 cmake --build "$work/build-sdsl" --parallel "${BUILD_JOBS:-3}" --target sdsl divsufsort divsufsort64
 if [[ ! -e "$work/build-sdsl/lib/libsdsl.a" ]]; then
     printf 'SDSL static library missing\n' >&2
