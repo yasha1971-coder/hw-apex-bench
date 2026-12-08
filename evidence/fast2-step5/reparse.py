@@ -15,10 +15,10 @@ SOURCE_SHA = "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
 POINTS = {"cap32": (True, False), "merge": (False, True), "both": (True, True)}
 
 
-def choose_merges(data, budget):
+def choose_merges(data, budget, minimum=8):
     buckets = [array("I") for _ in range(9)]
     index = 0
-    for _, _, _, tokens in blocks(data):
+    for _, _, _, tokens in blocks(data, minimum):
         for i in range(len(tokens) - 1):
             ll, match, _, _ = tokens[i]
             next_ll = tokens[i + 1][0]
@@ -44,8 +44,8 @@ def extension_bytes(output, value):
     output.append(last)
 
 
-def write_token(control, extensions, ll, ml, dist):
-    code = 63 if ml > 64 else ml - 8
+def write_token(control, extensions, ll, ml, dist, minimum=8):
+    code = 63 if ml > 64 else ml - minimum
     control.extend(struct.pack("<I", min(ll, 63) | (code << 6) | ((dist - 64) << 12)))
     if ll >= 63:
         extension_bytes(extensions, ll - 63)
@@ -53,7 +53,7 @@ def write_token(control, extensions, ll, ml, dist):
         extension_bytes(extensions, ml - 65)
 
 
-def rewrite_block(source, tokens, index, removed, cap):
+def rewrite_block(source, tokens, index, removed, cap, minimum=8):
     control, extensions, literals = bytearray(), bytearray(), bytearray()
     position = pending = maximum_match = 0
     for i, (ll, ml, dist, _) in enumerate(tokens):
@@ -67,17 +67,17 @@ def rewrite_block(source, tokens, index, removed, cap):
         if cap and ml > 32:
             full, rest = divmod(ml, 32)
             pieces = [32] * full
-            if 0 < rest < 8:
-                pieces[-1] -= 8 - rest
-                pieces.append(8)
+            if 0 < rest < minimum:
+                pieces[-1] -= minimum - rest
+                pieces.append(minimum)
             elif rest:
                 pieces.append(rest)
             for chunk in pieces:
-                write_token(control, extensions, ll, chunk, dist)
+                write_token(control, extensions, ll, chunk, dist, minimum)
                 ll = 0
                 maximum_match = max(maximum_match, chunk)
         else:
-            write_token(control, extensions, ll, ml, dist)
+            write_token(control, extensions, ll, ml, dist, minimum)
             maximum_match = max(maximum_match, ml)
 
     tail = len(source) - position

@@ -14,11 +14,11 @@ from count import check, extension
 FAST7_SHA = "deb9db8652e1ad231be9823b14548723c32203ad60760695068abc1b0c582930"
 
 
-def blocks(data):
+def blocks(data, expected_minimum=8):
     check(data[:12] == b"ACEPX2\0\0\x03\0\0\0", "expected stock fast v3")
     original, block_size, nblocks = struct.unpack_from("<QII", data, 12)
     profile, minimum, payload = struct.unpack_from("<IIQ", data, 36)
-    check(profile == 1 and minimum == 8 and 0 < block_size <= 1 << 20, "fast 7 parameters")
+    check(profile == 1 and minimum == expected_minimum and 0 < block_size <= 1 << 20, "fast v3 parameters")
     check(nblocks == (original + block_size - 1) // block_size, "block count")
     offsets = struct.unpack_from(f"<{nblocks + 1}Q", data, 68)
     body = 68 + 8 * (nblocks + 1)

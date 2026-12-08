@@ -43,7 +43,7 @@ def observe(options, stage, point, number, label, counters=""):
         time.sleep(10)
 
 
-def main(options):
+def main(options, points=POINTS):
     if options.mode in ("aa", "all"):
         for index in range(5):
             for label in ("AB" if index % 2 == 0 else "BA"):
@@ -54,11 +54,12 @@ def main(options):
         raise RuntimeError("A/A exceeded 2%")
     if options.mode in ("speed", "all"):
         for index in range(5):
-            order = POINTS[index:] + POINTS[:index]
+            shift = index % len(points)
+            order = points[shift:] + points[:shift]
             for point in (order[::-1] if index % 2 else order):
                 observe(options, "speed", point, index + 1, point)
     if options.mode in ("perf", "all"):
-        for point in POINTS:
+        for point in points:
             observe(options, "perf", point, 1, COUNTERS, COUNTERS)
 
 
@@ -71,4 +72,6 @@ if __name__ == "__main__":
         parser.add_argument("mode", choices=("aa", "speed", "perf", "all"))
         for name in ("binary", "source", "archives", "log"):
             parser.add_argument(name, type=Path)
-        main(parser.parse_args())
+        parser.add_argument("--points", nargs="+", default=POINTS, help="archive suffixes in the speed/perf sweep")
+        options = parser.parse_args()
+        main(options, options.points)
