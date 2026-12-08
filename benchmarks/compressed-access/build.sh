@@ -92,6 +92,9 @@ cc -O3 -Iaceapex/c -I"$prefix/include" \
     -c aceapex/c/aceapex_decode.c -o "$work/ace-region.o"
 bash "$here/build-region.sh" "$work"
 if [[ ${COMPRESSED_ACCESS_REGION:-false} == true ]]; then
+    fetch aceapex-interactive yasha1971-coder/aceapex ce6b6740c7aae8a01720d615ae024c181b7d52b6
+    build ace-interactive aceapex-interactive -DCMAKE_PREFIX_PATH="$prefix"
+    cp "$work/build-ace-interactive/aceapex" "$bin/aceapex-interactive"
     bash "$here/build-rapid-counter.sh" "$work"
 fi
 if [[ ${COMPRESSED_ACCESS_FM:-false} == true ]]; then
