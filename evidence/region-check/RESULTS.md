@@ -1,5 +1,7 @@
 # REGION-CHECK · 2026-12-08 UTC
 
+The [archive footprint and Pareto update](DENSITY_PARETO.md) compares both ACEAPEX profiles and includes all stored index bytes.
+
 On the original chr1 request trace at g = read = 16 KiB, using the same current in-memory reader, ACEAPEX interactive took 33.623 / 54.072 µs (p50/p99) and ACEAPEX fast 3 took 2.595 / 4.579 µs. The p50 fell 12.96× with the profile change. The retained zstd-seekable archive took 40.421 / 42.951 and 40.386 / 44.323 µs in its two A/A arms (0.09%). HW-REGION-1 reported 32.711 / 54.592 and 41.668 / 47.389 µs for interactive and zstd on this trace. Interactive and fast use different compressed representations. The ratio between ACEAPEX and zstd therefore varies with profile, input and request shape.
 
 In the original BENCH-AUTO-2 setup, ACEAPEX and zstd already both used g = 64 KiB. The rerun on ace-core gave 3.747 / 31.840 µs p50 (8.50×), compared with 4.38 / 47.73 µs (10.90×) on the GitHub x86 runner. Its BGZF writer used 65,280-byte members. Its rapidgzip path used a single gzip stream with a 64 KiB reader chunk setting, which did not set independent archive members. The corrected runner generates and validates equal-sized independent members, shares the same offsets and uses RAM for every reader.
