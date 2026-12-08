@@ -16,6 +16,7 @@ permissions:
 env:
   COMPRESSED_ACCESS_PARALLEL: 'false'
   COMPRESSED_ACCESS_REGION: ${{ github.ref_name != 'main' && 'true' || vars.COMPRESSED_ACCESS_REGION || 'false' }}
+  COMPRESSED_ACCESS_FM: 'true'
 
 concurrency:
   group: compressed-access-${{ github.ref }}

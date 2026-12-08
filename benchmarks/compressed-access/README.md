@@ -14,4 +14,6 @@ Use Python 3.12, a current CMake, a C/C++ toolchain, make, zlib development file
 
 The experimental parallel axis stays off with `COMPRESSED_ACCESS_PARALLEL=false`. Setting the flag to `true` enables its dependency build, measurements and report sections. Its accepted pilot is recorded in [the revision report](../../evidence/bench-auto-2/REVISION.md).
 
+BENCH-AUTO-3 enables `COMPRESSED_ACCESS_FM=true` for SDSL-lite 2.1.1, a GPL-3.0-or-later FM-index built as a separate executable from pinned sources. Its Huffman-shaped wavelet tree uses RRR bitvectors and SA/ISA sampling rates of 32/64. Build time, loading the finished index, 1/10/100 queries and 4 KiB extract time are reported separately. The arbiter verifies all hit coordinates, all extract ranges and the complete chr22 restoration from the saved index alone. See the [FM-index calibration](FM_CALIBRATION.md).
+
 See the [original calibration](CALIBRATION.md) and the [revision calibration](REVISION_CALIBRATION.md).

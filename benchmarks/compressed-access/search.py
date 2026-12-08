@@ -2,6 +2,7 @@
 
 import gzip
 import hashlib
+import os
 import random
 import statistics
 import subprocess
@@ -89,6 +90,39 @@ class Search:
         self.keys, self.expected = queries(self.target)
         if len(self.keys) != 100 or sum(not hits for hits in self.expected) != 10:
             self.fail("search controls")
+        self.fm_enabled = os.environ.get("COMPRESSED_ACCESS_FM") == "true"
+        if self.fm_enabled:
+            self.fm_index = self.directory / "chr22.fm"
+            build_start = time.perf_counter_ns()
+            self.run("fm-index", "build", self.raw, self.fm_index)
+            self.fm_build_ms = (time.perf_counter_ns() - build_start) / 1e6
+            if self.run("fm-index", "restore", self.fm_index) != self.raw.read_bytes():
+                self.fail("FM-index full extract differs")
+            self.fm(100)
+
+    def fm(self, count):
+        request = 4096
+        sites = (0, 16382, len(self.target) - request)
+        commands = [b"Q " + key for key in self.keys[:count]]
+        commands.extend(f"E {site} {request}".encode() for site in sites)
+        output = self.run("fm-index", "session", self.fm_index, input_bytes=b"\n".join(commands) + b"\n")
+        setup, *rows = output.splitlines()
+        if len(rows) != count + len(sites):
+            self.fail("FM-index incomplete receipt")
+        times = []
+        for row, expected in zip(rows[:count], self.expected[:count], strict=True):
+            kind, elapsed, *hits = row.split(b"\t")
+            if kind != b"Q":
+                self.fail("FM-index expected a query receipt")
+            self.verify([tuple(map(int, hit.split(b":"))) for hit in hits], expected)
+            times.append(float(elapsed))
+        extract_times = []
+        for row, offset in zip(rows[count:], sites, strict=True):
+            kind, elapsed, encoded = row.split(b"\t")
+            if kind != b"E" or bytes.fromhex(encoded.decode()) != self.target[offset:offset + request]:
+                self.fail("FM-index extract differs")
+            extract_times.append(float(elapsed))
+        return float(setup), times, extract_times
 
     @staticmethod
     def fail(reason):
@@ -139,12 +173,16 @@ class Search:
     def measure(self, label, count):
         if label == "panvram":
             return self.pan(count)
+        if label == "fm":
+            return self.fm(count)[:2]
         return 0, [self.grep(label, key, hits) for key, hits in
                    zip(self.keys[:count], self.expected[:count], strict=True)]
 
 
 def benchmark(search, timed, aa, result):
     modes = ("panvram", "zstd", "xz", "raw")
+    if search.fm_enabled:
+        modes += ("fm",)
     for label in modes:
         start = time.perf_counter()
         search.measure(label, 10)
@@ -161,15 +199,24 @@ def benchmark(search, timed, aa, result):
         return samples
 
     attempts = aa(aa_batch)
+    fm_extract = []
     batches = {label: [] for label in modes}
     for i in range(5):
         order = modes[i % len(modes):] + modes[:i % len(modes)]
         for label in order[::-1] if i % 2 else order:
-            batches[label].append(search.measure(label, 100))
+            if label == "fm":
+                setup, times, extracted = search.fm(100)
+                batches[label].append((setup, times))
+                fm_extract.extend(extracted)
+            else:
+                batches[label].append(search.measure(label, 100))
     sizes = {"panvram": search.ref.stat().st_size + search.rr3.stat().st_size,
              "raw": search.raw.stat().st_size}
     sizes.update({codec: path.stat().st_size for codec, path in search.streams.items()})
     names = {"panvram": "panvram parse", "zstd": "zstdcat | rg", "xz": "xzcat | rg", "raw": "rg (raw)"}
+    if search.fm_enabled:
+        names["fm"] = "SDSL FM-index"
+        sizes["fm"] = search.fm_index.stat().st_size
     rows = []
     for label in modes:
         samples = batches[label]
@@ -177,6 +224,9 @@ def benchmark(search, timed, aa, result):
         setup = statistics.median(start for start, _ in samples)
         rows.append(dict(codec=names[label], bytes=sizes[label], setup_ms=setup, queries_ms=series,
                          total100_ms=statistics.median(s + sum(t) for s, t in samples), batches=samples))
+        if label == "fm":
+            rows[-1].update(build_ms=search.fm_build_ms, extract4k_ms=statistics.median(fm_extract),
+                            extract_samples_ms=fm_extract)
     times = [row["total100_ms"] for row in rows]
     return result(rows, attempts, max(times) / min(times) - 1) | {
         "input_sha256": hashlib.sha256(search.raw.read_bytes()).hexdigest(),
