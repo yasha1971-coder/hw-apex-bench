@@ -42,8 +42,6 @@ build() {
 fetch zstd facebook/zstd f8745da6ff1ad1e7bab384bd1f9d742439278e99
 fetch aceapex yasha1971-coder/aceapex 90ebb29ca7f100802cec5ca57e5e2868d6c1aac6
 fetch xz tukaani-project/xz a522a226545730551f7e7c2685fab27cf567746c
-fetch bsc IlyaGrebnov/libbsc 4d823bc57ca1ae6d39a74b244646ee545ff0dcea
-fetch kanzi flanglet/kanzi-cpp d9066c662c17031233c482404930d772f209080a
 fetch panvram yasha1971-coder/panvram 83a32a9b6a7fb375fa992404f59da77d9b868940
 fetch encoder yasha1971-coder/aceapex d68995137cd26689b266964828a7cd79a1588293
 
@@ -66,35 +64,12 @@ build zstd zstd/build/cmake -DCMAKE_INSTALL_PREFIX="$prefix" -DCMAKE_INSTALL_LIB
     -DZSTD_BUILD_SHARED=OFF -DZSTD_BUILD_STATIC=ON -DZSTD_BUILD_TESTS=OFF -DZSTD_BUILD_CONTRIB=OFF
 cmake --install "$work/build-zstd"
 cp "$prefix/bin/zstd" "$bin/zstd"
-make -C zstd/contrib/pzstd -j "$jobs" pzstd
-cp zstd/contrib/pzstd/pzstd "$bin/pzstd"
 
 build ace aceapex -DCMAKE_PREFIX_PATH="$prefix" -DACEAPEX_BWT=OFF
 cp "$work/build-ace/aceapex" "$bin/aceapex"
 build xz xz -DBUILD_TESTING=OFF -DBUILD_SHARED_LIBS=OFF -DCMAKE_INSTALL_PREFIX="$work/xz-install"
 cmake --install "$work/build-xz"
 cp "$work/xz-install/bin/xz" "$bin/xz"
-
-if [[ $(uname -s) == Darwin ]]; then
-    brew list --versions libomp >/dev/null || brew install libomp
-    omp_prefix=$(brew --prefix libomp)
-    omp=(-DOpenMP_C_FLAGS="-Xpreprocessor -fopenmp -I$omp_prefix/include"
-        -DOpenMP_C_LIB_NAMES=omp
-        -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp -I$omp_prefix/include"
-        -DOpenMP_CXX_LIB_NAMES=omp "-DOpenMP_omp_LIBRARY=$omp_prefix/lib/libomp.dylib")
-else
-    omp=(-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++)
-fi
-build bsc bsc -DBSC_ENABLE_OPENMP=ON "${omp[@]}"
-cp "$work/build-bsc/bsc" "$bin/bsc"
-if [[ $(uname -s) == Darwin ]]; then
-    otool -L "$bin/bsc" | grep libomp
-else
-    ldd "$bin/bsc" | grep -E 'libgomp|libomp'
-fi
-cmake -S kanzi -B "$work/build-kanzi" -DCMAKE_BUILD_TYPE=Release
-cmake --build "$work/build-kanzi" --parallel "$jobs" --target kanzi_static
-cp "$work/build-kanzi/kanzi_static" "$bin/knz"
 
 (
     cd "$hts"
@@ -120,10 +95,39 @@ c++ -O3 -std=c++17 -Iaceapex/src -Iaceapex/c -I"$hts" -I"$prefix/include" \
     "$work/ace-region.o" "$work/build-ace/libaceapex.a" \
     "$work/seek-decode.o" "$work/seek-encode.o" \
     "$prefix/lib/libzstd.a" "$hts/libhts.a" -lz -pthread -o "$bin/access"
-c++ -O3 -std=c++17 -Iaceapex/src -I"$prefix/include" "$here/audit.cpp" "$here/worker_tracking.cpp" \
-    "$prefix/lib/libzstd.a" -pthread -o "$bin/audit"
 c++ -O3 -std=c++17 -Ipanvram/csrc -Ipanvram/tools/psearch -I"$prefix/include" "$here/search_session.cpp" \
     "$prefix/lib/libzstd.a" -lz -pthread -o "$bin/search-session"
 c++ -O3 -std=c++17 -Iaceapex/src -Iencoder/research/refrel -I"$prefix/include" \
     encoder/research/refrel/refrel3v1.cpp "$work/build-ace/libaceapex.a" "$prefix/lib/libzstd.a" \
     -lz -pthread -o "$bin/refrel3v1"
+
+if [[ ${COMPRESSED_ACCESS_PARALLEL:-false} == true ]]; then
+    fetch bsc IlyaGrebnov/libbsc 4d823bc57ca1ae6d39a74b244646ee545ff0dcea
+    fetch kanzi flanglet/kanzi-cpp d9066c662c17031233c482404930d772f209080a
+    make -C zstd/contrib/pzstd -j "$jobs" pzstd
+    cp zstd/contrib/pzstd/pzstd "$bin/pzstd"
+
+    if [[ $(uname -s) == Darwin ]]; then
+        brew list --versions libomp >/dev/null || brew install libomp
+        omp_prefix=$(brew --prefix libomp)
+        omp=(-DOpenMP_C_FLAGS="-Xpreprocessor -fopenmp -I$omp_prefix/include"
+            -DOpenMP_C_LIB_NAMES=omp
+            -DOpenMP_CXX_FLAGS="-Xpreprocessor -fopenmp -I$omp_prefix/include"
+            -DOpenMP_CXX_LIB_NAMES=omp "-DOpenMP_omp_LIBRARY=$omp_prefix/lib/libomp.dylib")
+    else
+        omp=(-DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++)
+    fi
+    build bsc bsc -DBSC_ENABLE_OPENMP=ON "${omp[@]}"
+    cp "$work/build-bsc/bsc" "$bin/bsc"
+    if [[ $(uname -s) == Darwin ]]; then
+        otool -L "$bin/bsc" | grep libomp
+    else
+        ldd "$bin/bsc" | grep -E 'libgomp|libomp'
+    fi
+    cmake -S kanzi -B "$work/build-kanzi" -DCMAKE_BUILD_TYPE=Release
+    cmake --build "$work/build-kanzi" --parallel "$jobs" --target kanzi_static
+    cp "$work/build-kanzi/kanzi_static" "$bin/knz"
+
+    c++ -O3 -std=c++17 -Iaceapex/src -I"$prefix/include" "$here/audit.cpp" "$here/worker_tracking.cpp" \
+        "$prefix/lib/libzstd.a" -pthread -o "$bin/audit"
+fi

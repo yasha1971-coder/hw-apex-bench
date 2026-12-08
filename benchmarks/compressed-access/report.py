@@ -3,6 +3,7 @@
 import argparse
 import html
 import json
+import os
 import statistics
 from pathlib import Path
 
@@ -16,14 +17,17 @@ AXES = {
 VERSIONS = (
     ("ACEAPEX", "90ebb29ca7f100802cec5ca57e5e2868d6c1aac6"),
     ("panvram psearch", "83a32a9b6a7fb375fa992404f59da77d9b868940"),
-    ("zstd, zstd-seekable, pzstd", "1.5.7 / f8745da6ff1ad1e7bab384bd1f9d742439278e99"),
+    ("zstd, zstd-seekable", "1.5.7 / f8745da6ff1ad1e7bab384bd1f9d742439278e99"),
     ("refrel3 v1 encoder", "d68995137cd26689b266964828a7cd79a1588293"),
     ("xz", "5.8.1 / a522a226545730551f7e7c2685fab27cf567746c"),
     ("htslib/BGZF", "1.22.1"),
     ("rapidgzip", "0.16.2"),
+    ("ripgrep", "15.1.0"),
+)
+PARALLEL_VERSIONS = (
+    ("pzstd", "1.5.7 / f8745da6ff1ad1e7bab384bd1f9d742439278e99"),
     ("Kanzi C++", "2.5.0 / d9066c662c17031233c482404930d772f209080a"),
     ("bsc", "3.4.0 / 4d823bc57ca1ae6d39a74b244646ee545ff0dcea"),
-    ("ripgrep", "15.1.0"),
 )
 
 
@@ -39,7 +43,7 @@ def rank(rows, fields):
 
 def markdown_table(headers, rows):
     def line(items):
-        return "| " + " | ".join(map(str, items)) + " |"
+        return "| " + " | ".join(str(item).replace("|", "\\|") for item in items) + " |"
     return "\n".join([line(headers), line(["---"] * len(headers)), *(line(row) for row in rows)])
 
 
@@ -57,10 +61,13 @@ def html_table(headers, rows):
 def render(receipts):
     md = ["# Compressed Access Benchmark"]
     page = ["<h1>Compressed Access Benchmark</h1>"]
-    note = ("Region and parallel decoding use the 24 MiB deterministic fixture. Search uses all of UCSC hg38 chr22, with hg19 chr22 "
-            "as panvram's reference. Files are warm. Compare rows within a runner and worker count. "
-            "The macOS runner has three vCPUs. Axis 2 main timings include process startup, input and output. "
-            "The ACEAPEX audit is a separately instrumented in-process decode probe. RAM-copy MB/s counts one-direction useful bytes.")
+    active_axes = receipts[0]["axes"]
+    parallel = "parallel" in active_axes
+    note = ("Region reads use the 24 MiB deterministic fixture. Search uses all of UCSC hg38 chr22, with hg19 chr22 "
+            "as panvram's reference. Files are warm. Compare rows within a runner.")
+    if parallel:
+        note += (" Parallel decoding uses the same fixture. Axis 2 main timings include process startup, input and output. "
+                 "The macOS runner has three vCPUs. RAM-copy MB/s counts one-direction useful bytes.")
     md.append(note)
     page.append(f"<p>{html.escape(note)}</p>")
     counts = {axis: 0 for axis in AXES}
@@ -68,10 +75,11 @@ def render(receipts):
         axes = receipt["axes"]
         region = {r["codec"]: r["p50"] for r in axes["region"]["rows"]}
         counts["region"] += region["rapidgzip"] > region["zstd"]
-        p = axes["parallel"]
-        rates = {r["workers"]: r["mb_s"] for r in p["rows"] if r["codec"] == "aceapex"}
-        counts["parallel"] += (len(p["ace_audit"]["4"]["worker_cpu_ns"]) == 4 and rates[4] / rates[1] < 1.5
-                               and statistics.median(p["copy_mb_s"]["4"]) > rates[4])
+        if parallel:
+            p = axes["parallel"]
+            rates = {r["workers"]: r["mb_s"] for r in p["rows"] if r["codec"] == "aceapex"}
+            counts["parallel"] += (len(p["ace_audit"]["4"]["worker_cpu_ns"]) == 4 and rates[4] / rates[1] < 1.5
+                                   and statistics.median(p["copy_mb_s"]["4"]) > rates[4])
         s = {r["codec"]: r for r in axes["search"]["rows"]}
         raw_is_first = s["rg (raw)"]["queries_ms"]["100"] == min(r["queries_ms"]["100"] for r in s.values())
         counts["search"] += (raw_is_first and s["panvram parse"]["total100_ms"] <
@@ -82,10 +90,12 @@ def render(receipts):
         ("4", "search", "Panvram beats a streaming pipeline and raw rg leads at 100 queries on at least two runners", "70%"),
     )
     forecast_rows = [[number, forecast, probability, f"{'HIT' if counts[axis] >= 2 else 'MISS'} ({counts[axis]}/3)"]
-                     for number, axis, forecast, probability in forecasts]
+                     for number, axis, forecast, probability in forecasts if axis in active_axes]
     gates = []
     for receipt in receipts:
-        for axis, label in zip(AXES, ("1", "2", "4"), strict=True):
+        for label, axis, _, _ in forecasts:
+            if axis not in active_axes:
+                continue
             outcome = receipt["axes"][axis]
             gates.append([receipt["runner"], label, f"{outcome['aa'][-1]['gap']:.2%}",
                           f"{outcome['effect']:+.2%}", "Published" if outcome["accepted"] else "Screened out"])
@@ -94,9 +104,11 @@ def render(receipts):
         md.extend(["## " + title, markdown_table(headers, rows)])
         page.extend(["<h2>" + html.escape(title) + "</h2>", html_table(headers, [(row, row) for row in rows])])
 
-    table("Forecast vs. revision run", ("Axis", "Forecast", "Probability", "Fact"), forecast_rows)
+    table("Forecast vs. run", ("Axis", "Forecast", "Probability", "Fact"), forecast_rows)
     table("A/A and pilot screen", ("Runner", "Axis", "A/A gap", "Measured difference", "Outcome"), gates)
     for axis, (title, fields) in AXES.items():
+        if axis not in active_axes:
+            continue
         md.append(f"## {title}")
         page.append(f"<h2>{html.escape(title)}</h2>")
         for receipt in receipts:
@@ -125,20 +137,21 @@ def render(receipts):
                     rows.append((display, keys))
                 md.extend([f"### {label}", markdown_table(headers, [display for display, _ in rows])])
                 page.extend([f"<h3>{html.escape(label)}</h3>", html_table(headers, rows)])
-    verification = []
-    for receipt in receipts:
-        p = receipt["axes"]["parallel"]
-        for workers in ("1", "2", "4"):
-            audit = p["ace_audit"][workers]
-            cpu = audit["worker_cpu_ns"]
-            verification.append([receipt["runner"], workers, p["ace_blocks"], p["ace_block_bytes"] // 1024,
-                                 len(cpu), ", ".join(f"{ns / 1e6:.3f}" for ns in cpu),
-                                 f"{audit['process_cpu_ms'] / audit['wall_ms']:.2f}",
-                                 f"{audit['decode_mb_s']:.1f}", f"{statistics.median(p['copy_mb_s'][workers]):.1f}"])
-    table("ACEAPEX worker audit and RAM-copy ceiling",
-          ("Runner", "Budget", "Blocks", "Block KiB", "Threads with CPU time", "Thread CPU sample, ms",
-           "Process CPU / wall", "Audit-only D MB/s", "RAM copy MB/s"), verification)
-    table("Pinned competitors", ("Tool", "Version or commit"), VERSIONS)
+    if parallel:
+        verification = []
+        for receipt in receipts:
+            p = receipt["axes"]["parallel"]
+            for workers in ("1", "2", "4"):
+                audit = p["ace_audit"][workers]
+                cpu = audit["worker_cpu_ns"]
+                verification.append([receipt["runner"], workers, p["ace_blocks"], p["ace_block_bytes"] // 1024,
+                                     len(cpu), ", ".join(f"{ns / 1e6:.3f}" for ns in cpu),
+                                     f"{audit['process_cpu_ms'] / audit['wall_ms']:.2f}",
+                                     f"{audit['decode_mb_s']:.1f}", f"{statistics.median(p['copy_mb_s'][workers]):.1f}"])
+        table("ACEAPEX worker audit and RAM-copy ceiling",
+              ("Runner", "Budget", "Blocks", "Block KiB", "Threads with CPU time", "Thread CPU sample, ms",
+               "Process CPU / wall", "Audit-only D MB/s", "RAM copy MB/s"), verification)
+    table("Pinned competitors", ("Tool", "Version or commit"), VERSIONS + (PARALLEL_VERSIONS if parallel else ()))
     table("Runner receipts", ("Runner", "OS / architecture", "vCPUs", "24 MiB fixture SHA-256", "chr22 text SHA-256"),
           [(r["runner"], r["platform"], r["cpus"], r["input_sha256"], r["axes"]["search"]["input_sha256"]) for r in receipts])
     return "\n\n".join(md) + "\n", "\n".join(page)
@@ -188,9 +201,12 @@ def main():
         raise ValueError("Missing runner or inconsistent benchmark input")
     if len({r["axes"]["search"]["input_sha256"] for r in receipts}) != 1:
         raise ValueError("Inconsistent chr22 input")
+    expected_axes = set(AXES)
+    if os.environ.get("COMPRESSED_ACCESS_PARALLEL") != "true":
+        expected_axes.remove("parallel")
     for receipt in receipts:
-        if receipt["mode"] != "time" or set(receipt["axes"]) != set(AXES):
-            raise ValueError("Missing timing or axis receipt")
+        if receipt["mode"] != "time" or set(receipt["axes"]) != expected_axes:
+            raise ValueError("Receipt axes differ from the enabled benchmark axes")
         for axis in receipt["axes"].values():
             gap = axis["aa"][-1]["gap"]
             if not 0 <= gap <= 0.05 or axis["accepted"] != (axis["effect"] >= 0.15 and axis["effect"] > gap):

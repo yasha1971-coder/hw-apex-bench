@@ -282,6 +282,7 @@ def main():
     search_dir.mkdir()
     search = Search(pilot, search_dir)
     search.prepare()
+    enabled = AXES if os.environ.get("COMPRESSED_ACCESS_PARALLEL") == "true" else ("region", "search")
     for stage in ("check", "time"):
         timed = stage == "time"
         if timed and args.check_only:
@@ -291,7 +292,7 @@ def main():
         raw = directory / "fixture"
         original = fixture(raw, 24 if timed else 4)
         axes = {}
-        for axis in AXES:
+        for axis in enabled:
             print(f"{stage} {axis}", flush=True)
             if axis == "parallel":
                 axes[axis] = pilot.parallel(directory, raw, original, timed)

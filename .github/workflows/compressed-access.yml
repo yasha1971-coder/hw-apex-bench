@@ -13,6 +13,9 @@ on:
 permissions:
   contents: read
 
+env:
+  COMPRESSED_ACCESS_PARALLEL: 'false'
+
 concurrency:
   group: compressed-access-${{ github.ref }}
   cancel-in-progress: false
