@@ -44,3 +44,19 @@ Warm up ≥250 ms, time ≥1 s per observation, and compare full output
 before and after each. Five alternating stock A/A self-pairs (≤2% difference)
 before five rotated/reversed rounds and a decode-only perf observation per
 case. Preserve all admission outcomes and check stored bytes and hashes.
+
+## A/A recovery, before the second attempt
+
+The first stock A/A gave 9,213.401 vs 9,634.380 MB/s (4.4671%, FAIL) in
+five alternating pairs. Four load-rejected attempts were also recorded.
+No comparative speed or perf observation was started. Idle boundary
+frequency samples and load do not identify the cause of the two speed
+clusters. Keep the failed series in evidence.
+
+For the second attempt, allocate compressed input and the whole output with
+2 MiB virtual alignment and request process-local transparent huge pages for
+both. Page placement is a possible source of variation. Record actual backing
+page bytes at setup and keep the source verification oracle outside timing.
+Use these same buffers for all three cases. The host settings, pins, input,
+archive layout, repetition count, timing, +10% gate and prior predictions
+are unchanged. Begin a new A/A before attempting the speed sweep.
