@@ -18,7 +18,8 @@ git -C "$src" submodule update --init --depth=1
 compiler=()
 if [[ $(uname -s) == Darwin ]]; then
     # SDSL 2.1.1 detects Clang from its executable name on Apple platforms.
-    compiler=(-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++)
+    compiler=(-DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+              "-DCMAKE_PROJECT_INCLUDE=$here/sdsl-apple.cmake")
 fi
 cmake -S "$src" -B "$work/build-sdsl" -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_INSTALL_PREFIX="$work/sdsl-install" "${compiler[@]}"
