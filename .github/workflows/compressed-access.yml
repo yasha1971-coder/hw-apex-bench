@@ -5,7 +5,7 @@ on:
     - cron: '23 3 * * *'
   workflow_dispatch:
   push:
-    branches: [codex/bench-auto-2]
+    branches: [codex/region-check, codex/bench-auto-3]
     paths:
       - '.github/workflows/compressed-access.yml'
       - 'benchmarks/compressed-access/**'
@@ -15,6 +15,7 @@ permissions:
 
 env:
   COMPRESSED_ACCESS_PARALLEL: 'false'
+  COMPRESSED_ACCESS_REGION: ${{ github.ref_name != 'main' && 'true' || vars.COMPRESSED_ACCESS_REGION || 'false' }}
 
 concurrency:
   group: compressed-access-${{ github.ref }}
@@ -50,6 +51,7 @@ jobs:
   publish:
     name: Publish accepted tables
     needs: measure
+    if: github.ref_name == 'main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

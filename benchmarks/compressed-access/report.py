@@ -63,8 +63,13 @@ def render(receipts):
     page = ["<h1>Compressed Access Benchmark</h1>"]
     active_axes = receipts[0]["axes"]
     parallel = "parallel" in active_axes
-    note = ("Region reads use the 24 MiB deterministic fixture. Search uses all of UCSC hg38 chr22, with hg19 chr22 "
-            "as panvram's reference. Files are warm. Compare rows within a runner.")
+    note = ("Search uses all of UCSC hg38 chr22, with hg19 chr22 as panvram's reference. Files are warm. "
+            "Compare rows within a runner.")
+    if "region" in active_axes:
+        note += (" Region uses 4 KiB requests on the deterministic 24 MiB fixture, equal independent block sizes, "
+                 "one open reader and the compressed archive in RAM. Compressed bytes use the reader boundary, "
+                 "or block payload spans for ACEAPEX's direct pointers. Decoded bytes include decoder output before "
+                 "clipping and any extra decoded blocks fetched by the reader.")
     if parallel:
         note += (" Parallel decoding uses the same fixture. Axis 2 main timings include process startup, input and output. "
                  "The macOS runner has three vCPUs. RAM-copy MB/s counts one-direction useful bytes.")
@@ -73,8 +78,9 @@ def render(receipts):
     counts = {axis: 0 for axis in AXES}
     for receipt in receipts:
         axes = receipt["axes"]
-        region = {r["codec"]: r["p50"] for r in axes["region"]["rows"]}
-        counts["region"] += region["rapidgzip"] > region["zstd"]
+        if "region" in axes:
+            region = {r["codec"]: r["p50"] for r in axes["region"]["rows"] if r["g"] == 65536}
+            counts["region"] += region["rapidgzip"] > region["zstd"]
         if parallel:
             p = axes["parallel"]
             rates = {r["workers"]: r["mb_s"] for r in p["rows"] if r["codec"] == "aceapex"}
@@ -85,7 +91,7 @@ def render(receipts):
         counts["search"] += (raw_is_first and s["panvram parse"]["total100_ms"] <
                              max(s[c]["total100_ms"] for c in ("zstdcat | rg", "xzcat | rg")))
     forecasts = (
-        ("1", "region", "rapidgzip p50 above zstd-seekable on at least two runners", "85%"),
+        ("1", "region", "At 64 KiB, rapidgzip p50 above zstd-seekable on at least two runners", "85%"),
         ("2", "parallel", "Four ACEAPEX threads active, 4/1 below 1.5×, and faster RAM copy on at least two runners", "85%"),
         ("4", "search", "Panvram beats a streaming pipeline and raw rg leads at 100 queries on at least two runners", "70%"),
     )
@@ -116,14 +122,24 @@ def render(receipts):
             outcome = receipt["axes"][axis]
             if not outcome["accepted"]:
                 continue
-            for workers in ((1, 2, 4) if axis == "parallel" else (None,)):
-                selection = [row for row in outcome["rows"] if row.get("workers") == workers]
-                label = runner if workers is None else f"{runner} · {workers} worker{'s' if workers != 1 else ''}"
+            groups = {"parallel": (1, 2, 4), "region": (4096, 16384, 65536), "search": (None,)}
+            for group in groups[axis]:
+                label = runner
+                selection = outcome["rows"]
                 row_fields = fields
                 if axis == "parallel":
+                    selection = [row for row in selection if row["workers"] == group]
+                    label += f" · {group} worker{'s' if group != 1 else ''}"
                     baseline = {r["codec"]: r["mb_s"] for r in outcome["rows"] if r["workers"] == 1}
                     row_fields = (*fields, ("scaling", "× vs. one worker"))
                     selection = [r | {"scaling": r["mb_s"] / baseline[r["codec"]]} for r in selection]
+                elif axis == "region":
+                    selection = [row for row in selection if row["g"] == group]
+                    label += f" · g={group // 1024} KiB"
+                    row_fields = (*fields, ("archive_bytes", "Median compressed B/read"),
+                                  ("decoded_bytes", "Median decoded B/read"), ("amplification", "Decoded/request"))
+                    selection = [r | {"amplification": None if r["decoded_bytes"] is None else
+                                      r["decoded_bytes"] / r["request"]} for r in selection]
                 elif axis == "search":
                     row_fields = (("setup_ms", "Load / index, ms"), ("q1", "1 query, ms"), ("q10", "10 queries, ms"),
                                   ("q100", "100 queries, ms"), *fields)
@@ -132,8 +148,10 @@ def render(receipts):
                 rows = []
                 for row, pareto in zip(selection, rank(selection, fields), strict=True):
                     codec = "zstd-seekable" if axis == "region" and row["codec"] == "zstd" else row["codec"]
-                    keys = [codec, *(row[key] for key, _ in row_fields), row["bytes"], int(pareto)]
-                    display = [codec, *(f"{row[key]:.3f}" for key, _ in row_fields), f"{row['bytes']:,}", "Yes" if pareto else ""]
+                    keys = [codec, *(row[key] if row[key] is not None else "" for key, _ in row_fields),
+                            row["bytes"], int(pareto)]
+                    display = [codec, *(f"{row[key]:.3f}" if row[key] is not None else "n/a" for key, _ in row_fields),
+                               f"{row['bytes']:,}", "Yes" if pareto else ""]
                     rows.append((display, keys))
                 md.extend([f"### {label}", markdown_table(headers, [display for display, _ in rows])])
                 page.extend([f"<h3>{html.escape(label)}</h3>", html_table(headers, rows)])
@@ -204,6 +222,8 @@ def main():
     expected_axes = set(AXES)
     if os.environ.get("COMPRESSED_ACCESS_PARALLEL") != "true":
         expected_axes.remove("parallel")
+    if os.environ.get("COMPRESSED_ACCESS_REGION") != "true":
+        expected_axes.remove("region")
     for receipt in receipts:
         if receipt["mode"] != "time" or set(receipt["axes"]) != expected_axes:
             raise ValueError("Receipt axes differ from the enabled benchmark axes")
@@ -211,6 +231,24 @@ def main():
             gap = axis["aa"][-1]["gap"]
             if not 0 <= gap <= 0.05 or axis["accepted"] != (axis["effect"] >= 0.15 and axis["effect"] > gap):
                 raise ValueError("A/A or screen receipt failed validation")
+        if "region" in receipt["axes"]:
+            region = receipt["axes"]["region"]
+            grid = {4096, 16384, 65536}
+            codecs = {"aceapex", "zstd", "bgzf", "rapidgzip"}
+            pairs = [(row["g"], row["codec"]) for row in region["rows"]]
+            if len(pairs) != 12 or set(pairs) != {(g, c) for g in grid for c in codecs} or any(
+                row["request"] != 4096 or len(row["work"]) != 256 or any(
+                    len(pair) != 2 or any(not isinstance(n, int) or n < 0 for n in pair) for pair in row["work"]
+                ) or row["archive_bytes"] != statistics.median(pair[0] for pair in row["work"])
+                or row["decoded_bytes"] != statistics.median(pair[1] for pair in row["work"])
+                for row in region["rows"]
+            ):
+                raise ValueError("Region receipt lacks the matched 4/16/64 KiB grid")
+            cells = region["cells"]
+            if len(cells) != 3 or {cell["g"] for cell in cells} != grid or any(
+                not 0 <= cell["aa"][-1]["gap"] <= 0.05 or len(cell["offsets"]) != 256 for cell in cells
+            ) or any(cell["offsets"] != cells[0]["offsets"] for cell in cells[1:]):
+                raise ValueError("Region receipt lacks shared offsets or a passing A/A")
     md, page = render(receipts)
     args.output.mkdir()
     (args.output / "TABLE.md").write_text(md, encoding="utf-8")

@@ -17,6 +17,7 @@ from pathlib import Path
 
 import rapidgzip
 
+from region import GRANULARITIES, cell as region_cell
 from search import Search, benchmark as search_benchmark
 
 
@@ -26,6 +27,11 @@ SCREEN = 0.15
 AA_LIMIT = 0.05
 BATCH = 0.25
 AXES = ("region", "parallel", "search")
+
+
+def enabled_axes():
+    flags = {"parallel": "COMPRESSED_ACCESS_PARALLEL", "region": "COMPRESSED_ACCESS_REGION"}
+    return tuple(axis for axis in AXES if axis not in flags or os.environ.get(flags[axis]) == "true")
 
 
 def run(command, *, output=None, env=None):
@@ -149,7 +155,7 @@ class Pilot:
     def command(self, tool, *args):
         return [str(self.bin / tool), *(str(arg) for arg in args)]
 
-    def region(self, directory, raw, timed):
+    def legacy_region(self, directory, raw, timed):
         archives = {codec: directory / f"region.{codec}" for codec in ("aceapex", "zstd", "bgzf")}
         run(self.command("aceapex", "c", "--in", raw, "--out", archives["aceapex"], "--level", 3, "--threads", 1),
             output=subprocess.DEVNULL,
@@ -197,6 +203,17 @@ class Pilot:
                              ns=sample))
         extremes = [row["p50"] for row in rows]
         return result(rows, attempts, max(extremes) / min(extremes) - 1)
+
+    def region(self, directory, raw, original, timed):
+        cells = [region_cell(self, directory / f"region-{g}", raw, original, g, 4096, timed, aa)
+                 for g in GRANULARITIES]
+        if not timed:
+            return None
+        rows = [row for cell in cells for row in cell["rows"]]
+        worst = max(cells, key=lambda cell: cell["aa"][-1]["gap"])
+        effect = max(max(p50) / min(p50) - 1 for p50 in ([r["p50"] for r in c["rows"]] for c in cells))
+        return result(rows, worst["aa"], effect) | {"cells": [dict(g=g, aa=c["aa"], offsets=c["offsets"])
+                                                              for g, c in zip(GRANULARITIES, cells, strict=True)]}
 
     def parallel(self, directory, raw, original, timed):
         command = self.command
@@ -282,7 +299,7 @@ def main():
     search_dir.mkdir()
     search = Search(pilot, search_dir)
     search.prepare()
-    enabled = AXES if os.environ.get("COMPRESSED_ACCESS_PARALLEL") == "true" else ("region", "search")
+    enabled = enabled_axes()
     for stage in ("check", "time"):
         timed = stage == "time"
         if timed and args.check_only:
@@ -299,7 +316,7 @@ def main():
             elif axis == "search":
                 axes[axis] = search_benchmark(search, timed, aa, result)
             else:
-                axes[axis] = pilot.region(directory, raw, timed)
+                axes[axis] = pilot.region(directory, raw, original, timed)
         payload = dict(runner=args.runner, platform=platform.platform(), machine=platform.machine(),
                        cpus=os.cpu_count(), mode=stage, input_bytes=len(original), input_sha256=sha(original), axes=axes)
     args.output.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")

@@ -90,11 +90,10 @@ cc -O3 -Iaceapex/c -I"$prefix/include" \
     -Daceapex_decompress=resident_decompress -Daceapex_decompress_ex=resident_decompress_ex \
     -Daceapex_decompress_region=resident_decompress_region -Daceapex_decompress_ranges=resident_decompress_ranges \
     -c aceapex/c/aceapex_decode.c -o "$work/ace-region.o"
-c++ -O3 -std=c++17 -Iaceapex/src -Iaceapex/c -I"$hts" -I"$prefix/include" \
-    -I"$PWD/zstd/contrib/seekable_format" "$here/access.cpp" \
-    "$work/ace-region.o" "$work/build-ace/libaceapex.a" \
-    "$work/seek-decode.o" "$work/seek-encode.o" \
-    "$prefix/lib/libzstd.a" "$hts/libhts.a" -lz -pthread -o "$bin/access"
+bash "$here/build-region.sh" "$work"
+if [[ ${COMPRESSED_ACCESS_REGION:-false} == true ]]; then
+    bash "$here/build-rapid-counter.sh" "$work"
+fi
 c++ -O3 -std=c++17 -Ipanvram/csrc -Ipanvram/tools/psearch -I"$prefix/include" "$here/search_session.cpp" \
     "$prefix/lib/libzstd.a" -lz -pthread -o "$bin/search-session"
 c++ -O3 -std=c++17 -Iaceapex/src -Iencoder/research/refrel -I"$prefix/include" \
