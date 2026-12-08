@@ -33,9 +33,11 @@ ln -sfn -- "$step1/archives/silesia-ace8" "$work/archives/silesia-stock"
 ln -sfn -- "$step1/archives/silesia-misa3" "$work/archives/silesia-misa"
 ln -sfn -- "$step5/archives/silesia-both" "$work/archives/silesia-fast7-both"
 
-PYTHONDONTWRITEBYTECODE=1 python3 "$here/rewrite_fast8.py" +    "$source" "$work/archives/silesia-stock" "$work/archives/silesia-fast8-both" >"$work/encoder-stats.json"
+PYTHONDONTWRITEBYTECODE=1 python3 "$here/rewrite_fast8.py" \
+    "$source" "$work/archives/silesia-stock" "$work/archives/silesia-fast8-both" >"$work/encoder-stats.json"
 
-g++ -O3 -DNDEBUG -std=c++17 -I"$prior/aceapex/src" "$here/../fast2-step5/verify_v3.cpp" +    "$prior/build-ace/libaceapex.a" -lzstd -pthread -o "$work/verify_v3"
+g++ -O3 -DNDEBUG -std=c++17 -I"$prior/aceapex/src" "$here/../fast2-step5/verify_v3.cpp" \
+    "$prior/build-ace/libaceapex.a" -lzstd -pthread -o "$work/verify_v3"
 "$work/verify_v3" "$source" "$work/archives/"silesia-{stock,fast7-both,fast8-both} >"$work/roundtrip.tsv"
 "$step4/bench" measure "$source" "$work/archives/silesia-misa" misa 0 >>"$work/roundtrip.tsv"
 (
