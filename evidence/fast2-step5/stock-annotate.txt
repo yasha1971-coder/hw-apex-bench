@@ -1,0 +1,1374 @@
+ Samples |	Source code & Disassembly of bench for instructions:u (15472 samples, percent: local hits)
+----------------------------------------------------------------------------------------------------------
+         :
+         :
+         :
+         : 3     Disassembly of section .text:
+         :
+         : 5     0000000000010300 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]>:
+         : 6     axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]:
+       0 :   10300:  endbr64
+       0 :   10304:  push   %r15
+       0 :   10306:  mov    %rdi,%rax
+       0 :   10309:  push   %r14
+       0 :   1030b:  push   %r13
+       0 :   1030d:  push   %r12
+       0 :   1030f:  push   %rbp
+       0 :   10310:  mov    %rdx,%rbp
+       0 :   10313:  push   %rbx
+       0 :   10314:  sub    $0x78,%rsp
+       0 :   10318:  mov    %ecx,0xc(%rsp)
+       0 :   1031c:  cmp    $0xc,%r8d
+       0 :   10320:  je     10cb0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x9b0>
+       0 :   10326:  mov    %r8d,%r12d
+       0 :   10329:  ja     10640 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x340>
+       0 :   1032f:  cmp    $0x5,%r8d
+       0 :   10333:  je     10980 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x680>
+       0 :   10339:  cmp    $0x8,%r8d
+       0 :   1033d:  jne    10668 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x368>
+       0 :   10343:  cmp    $0x4b,%rsi
+       0 :   10347:  jbe    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1034d:  mov    (%rdi),%edx
+       0 :   1034f:  mov    0x8(%rdi),%edi
+       0 :   10352:  lea    0xc(,%rdx,4),%r11
+       0 :   1035a:  mov    %edx,0x18(%rsp)
+       0 :   1035e:  mov    %rdx,%rbx
+       0 :   10361:  mov    0x4(%rax),%edx
+       0 :   10364:  mov    %edi,0x48(%rsp)
+       0 :   10368:  lea    0x40(%r11,%rdx,1),%rcx
+       0 :   1036d:  cmp    %rcx,%rsi
+       0 :   10370:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10376:  lea    0xc(%rax),%rdi
+       0 :   1037a:  lea    (%rax,%r11,1),%r13
+       0 :   1037e:  lea    -0x40(%rax,%rsi,1),%rax
+       0 :   10383:  lea    0x0(%r13,%rdx,1),%r15
+       0 :   10388:  mov    %rdi,0x30(%rsp)
+       0 :   1038d:  mov    %rax,0x20(%rsp)
+       0 :   10392:  mov    0xc(%rsp),%eax
+       0 :   10396:  mov    %r15,0x50(%rsp)
+       0 :   1039b:  add    %rbp,%rax
+       0 :   1039e:  test   %ebx,%ebx
+       0 :   103a0:  mov    %rbp,%rbx
+       0 :   103a3:  mov    %rax,0x28(%rsp)
+       0 :   103a8:  je     10c72 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x972>
+       0 :   103ae:  movl   $0x0,0x10(%rsp)
+       0 :   103b6:  mov    %r15,%r14
+       0 :   103b9:  mov    %rbp,%rdi
+       0 :   103bc:  mov    %r13,%r15
+       0 :   103bf:  mov    %rbp,0x38(%rsp)
+       0 :   103c4:  mov    0x28(%rsp),%r8
+      11 :   103c9:  mov    0x18(%rsp),%r10d
+      17 :   103ce:  movabs $0xcccccccccccccccd,%rax
+      11 :   103d8:  sub    0x10(%rsp),%r10d
+      19 :   103dd:  sub    %rdi,%r8
+       0 :   103e0:  mul    %r8
+       5 :   103e3:  movabs $0x8421084210842109,%rax
+       8 :   103ed:  mov    %rdx,%rsi
+       9 :   103f0:  mov    0x20(%rsp),%rdx
+      12 :   103f5:  shr    $0x7,%rsi
+      38 :   103f9:  sub    %r14,%rdx
+       9 :   103fc:  shr    %rdx
+       1 :   103ff:  mul    %rdx
+       4 :   10402:  shr    $0x4,%rdx
+      34 :   10406:  lea    0x1(%rdx),%rax
+      21 :   1040a:  mov    %r10d,%edx
+      14 :   1040d:  cmp    %rdx,%rsi
+       0 :   10410:  jae    11200 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xf00>
+       0 :   10416:  cmp    %rax,%rsi
+      27 :   10419:  jbe    11242 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xf42>
+       0 :   1041f:  mov    %eax,%r10d
+       4 :   10422:  mov    0x10(%rsp),%r8d
+       3 :   10427:  mov    0x30(%rsp),%r9
+       3 :   1042c:  mov    0x38(%rsp),%r11
+       0 :   10431:  add    %r8d,%r10d
+       9 :   10434:  mov    %r8d,%eax
+      51 :   10437:  mov    (%r9,%rax,4),%eax
+     201 :   1043b:  mov    %eax,%edx
+     294 :   1043d:  mov    %eax,%esi
+     670 :   1043f:  shr    $0xc,%eax
+     264 :   10442:  shr    $0x6,%esi
+     171 :   10445:  and    $0x3f,%edx
+      11 :   10448:  add    $0x40,%eax
+      52 :   1044b:  and    $0x3f,%esi
+      17 :   1044e:  cmp    $0x3f,%edx
+      60 :   10451:  je     104f2 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1f2>
+       0 :   10457:  cmp    $0x3f,%esi
+     347 :   1045a:  je     104f2 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1f2>
+       0 :   10460:  vmovdqu (%r14),%xmm6
+     731 :   10465:  vmovdqu %xmm6,(%rdi)
+     395 :   10469:  vmovdqu 0x10(%r14),%xmm7
+     328 :   1046f:  vmovdqu %xmm7,0x10(%rdi)
+     742 :   10474:  cmp    $0x20,%edx
+      18 :   10477:  ja     11180 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xe80>
+       0 :   1047d:  add    %rdx,%rdi
+      71 :   10480:  add    %rdx,%r14
+       3 :   10483:  mov    %rdi,%rdx
+     559 :   10486:  sub    %r11,%rdx
+     169 :   10489:  cmp    %rax,%rdx
+      35 :   1048c:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10492:  mov    %rdi,%rbx
+     163 :   10495:  add    $0x8,%esi
+     309 :   10498:  mov    $0x20,%edx
+     246 :   1049d:  sub    %rax,%rbx
+      17 :   104a0:  vmovdqu (%rbx),%xmm6
+    2795 :   104a4:  vmovdqu %xmm6,(%rdi)
+     761 :   104a8:  vmovdqu 0x10(%rbx),%xmm7
+    1001 :   104ad:  vmovdqu %xmm7,0x10(%rdi)
+    1091 :   104b2:  cmp    $0x20,%esi
+      66 :   104b5:  jbe    104e2 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1e2>
+       0 :   104b7:  nopw   0x0(%rax,%rax,1)
+     135 :   104c0:  mov    %edx,%eax
+      42 :   104c2:  add    $0x20,%edx
+      40 :   104c5:  lea    (%rdi,%rax,1),%rcx
+       0 :   104c9:  add    %rbx,%rax
+       5 :   104cc:  vmovdqu (%rax),%xmm0
+     152 :   104d0:  vmovdqu %xmm0,(%rcx)
+     118 :   104d4:  vmovdqu 0x10(%rax),%xmm1
+     144 :   104d9:  vmovdqu %xmm1,0x10(%rcx)
+      94 :   104de:  cmp    %edx,%esi
+       2 :   104e0:  ja     104c0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1c0>
+       0 :   104e2:  add    $0x1,%r8d
+     198 :   104e6:  add    %rsi,%rdi
+       2 :   104e9:  cmp    %r10d,%r8d
+       9 :   104ec:  jne    10434 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x134>
+       0 :   104f2:  cmp    %r14,0x20(%rsp)
+     222 :   104f7:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   104fd:  cmp    %r8d,0x18(%rsp)
+      20 :   10502:  jbe    10634 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x334>
+       0 :   10508:  mov    0x30(%rsp),%rbx
+       2 :   1050d:  mov    %r8d,%eax
+       1 :   10510:  mov    (%rbx,%rax,4),%r12d
+      70 :   10514:  mov    %r12d,%eax
+       4 :   10517:  mov    %r12d,%edx
+       3 :   1051a:  shr    $0xc,%r12d
+      54 :   1051e:  shr    $0x6,%eax
+      10 :   10521:  and    $0x3f,%edx
+       0 :   10524:  add    $0x40,%r12d
+      18 :   10528:  and    $0x3f,%eax
+       1 :   1052b:  mov    %eax,%ebp
+       2 :   1052d:  lea    0x1(%r8),%eax
+       2 :   10531:  mov    %eax,0x10(%rsp)
+       4 :   10535:  cmp    $0x3f,%edx
+       0 :   10538:  je     116c9 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x13c9>
+       2 :   1053e:  mov    0x20(%rsp),%rax
+      54 :   10543:  mov    %edx,%r13d
+       2 :   10546:  sub    %r14,%rax
+       2 :   10549:  cmp    %r13,%rax
+       0 :   1054c:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10552:  mov    0x28(%rsp),%rax
+      14 :   10557:  sub    %rdi,%rax
+       1 :   1055a:  cmp    %rax,%r13
+       7 :   1055d:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10563:  lea    0x20(%r13),%rsi
+      19 :   10567:  cmp    %rsi,%rax
+       0 :   1056a:  jae    114d8 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x11d8>
+       0 :   10570:  mov    %r13,%rdx
+       0 :   10573:  mov    %r14,%rsi
+       0 :   10576:  call   4320 <memcpy@plt>
+       0 :   1057b:  mov    %rax,%rdi
+      18 :   1057e:  lea    (%rdi,%r13,1),%rbx
+      17 :   10582:  mov    %r12d,%edi
+      13 :   10585:  add    %r13,%r14
+       0 :   10588:  mov    %rbx,%rax
+       5 :   1058b:  sub    0x38(%rsp),%rax
+      33 :   10590:  mov    %rdi,%rsi
+       7 :   10593:  cmp    %rdi,%rax
+       9 :   10596:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1059c:  lea    0x8(%rbp),%r13d
+       6 :   105a0:  cmp    $0x3f,%ebp
+       1 :   105a3:  je     117ab <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x14ab>
+       1 :   105a9:  mov    0x28(%rsp),%rax
+      22 :   105ae:  mov    %r13d,%edi
+       0 :   105b1:  mov    %rdi,0x40(%rsp)
+       2 :   105b6:  sub    %rbx,%rax
+      10 :   105b9:  cmp    %rdi,%rax
+       2 :   105bc:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       1 :   105c2:  lea    0x20(%rdi),%rdx
+       1 :   105c6:  xor    %ebp,%ebp
+      19 :   105c8:  cmp    %rdx,%rax
+       0 :   105cb:  jae    113a8 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x10a8>
+       0 :   105d1:  mov    %r15,0x58(%rsp)
+       0 :   105d6:  mov    %rbx,%r15
+       0 :   105d9:  mov    %r14,0x60(%rsp)
+       0 :   105de:  mov    %ebp,%r14d
+       0 :   105e1:  mov    %rsi,%rbp
+       0 :   105e4:  nopl   0x0(%rax)
+       0 :   105e8:  mov    %r13d,%ebx
+       0 :   105eb:  mov    %r14d,%esi
+       0 :   105ee:  sub    %r14d,%ebx
+       0 :   105f1:  lea    (%r15,%rsi,1),%rdi
+       0 :   105f5:  cmp    %r12d,%ebx
+       0 :   105f8:  cmova  %r12d,%ebx
+       0 :   105fc:  sub    %rbp,%rsi
+       0 :   105ff:  add    %r15,%rsi
+       0 :   10602:  mov    %ebx,%edx
+       0 :   10604:  add    %ebx,%r14d
+       0 :   10607:  call   4320 <memcpy@plt>
+       0 :   1060c:  cmp    %r14d,%r13d
+       0 :   1060f:  ja     105e8 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x2e8>
+       0 :   10611:  mov    %r15,%rbx
+       0 :   10614:  mov    0x60(%rsp),%r14
+       0 :   10619:  mov    0x58(%rsp),%r15
+      24 :   1061e:  mov    0x40(%rsp),%rdi
+      29 :   10623:  add    %rbx,%rdi
+       5 :   10626:  mov    0x10(%rsp),%ebx
+       3 :   1062a:  cmp    %ebx,0x18(%rsp)
+      16 :   1062e:  ja     103c4 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xc4>
+       0 :   10634:  mov    %r14,%r15
+       0 :   10637:  mov    %rdi,%rbx
+       0 :   1063a:  jmp    10c72 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x972>
+       0 :   1063f:  nop
+       0 :   10640:  cmp    $0x10,%r8d
+       0 :   10644:  jne    10668 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x368>
+       0 :   10646:  cmp    $0x4b,%rsi
+       0 :   1064a:  ja     10f20 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xc20>
+       0 :   10650:  xor    %eax,%eax
+       0 :   10652:  add    $0x78,%rsp
+       0 :   10656:  pop    %rbx
+       1 :   10657:  pop    %rbp
+       0 :   10658:  pop    %r12
+       1 :   1065a:  pop    %r13
+       0 :   1065c:  pop    %r14
+       0 :   1065e:  pop    %r15
+       0 :   10660:  ret
+       0 :   10661:  nopl   0x0(%rax)
+       0 :   10668:  cmp    $0x4b,%rsi
+       0 :   1066c:  jbe    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1066e:  mov    (%rax),%edx
+       0 :   10670:  mov    0x8(%rax),%edi
+       0 :   10673:  lea    0xc(,%rdx,4),%r11
+       0 :   1067b:  mov    %edx,0x18(%rsp)
+       0 :   1067f:  mov    %rdx,%rbx
+       0 :   10682:  mov    0x4(%rax),%edx
+       0 :   10685:  mov    %edi,0x50(%rsp)
+       0 :   10689:  lea    0x40(%r11,%rdx,1),%rcx
+       0 :   1068e:  cmp    %rcx,%rsi
+       0 :   10691:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10693:  add    %rax,%r11
+       0 :   10696:  lea    0xc(%rax),%rcx
+       0 :   1069a:  lea    -0x40(%rax,%rsi,1),%rax
+       0 :   1069f:  mov    %rax,0x20(%rsp)
+       0 :   106a4:  mov    0xc(%rsp),%eax
+       0 :   106a8:  lea    (%r11,%rdx,1),%r15
+       0 :   106ac:  mov    %rcx,0x30(%rsp)
+       0 :   106b1:  add    %rbp,%rax
+       0 :   106b4:  test   %ebx,%ebx
+       0 :   106b6:  mov    %r15,0x58(%rsp)
+       0 :   106bb:  mov    %rbp,%rbx
+       0 :   106be:  mov    %rax,0x28(%rsp)
+       0 :   106c3:  je     10962 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x662>
+       0 :   106c9:  movl   $0x0,0x10(%rsp)
+       0 :   106d1:  mov    %rbp,%rdi
+       0 :   106d4:  mov    %rbp,0x38(%rsp)
+       0 :   106d9:  mov    %r12d,0x40(%rsp)
+       0 :   106de:  mov    %r15,%r12
+       0 :   106e1:  mov    %r11,%r15
+       0 :   106e4:  mov    0x28(%rsp),%r8
+       0 :   106e9:  mov    0x18(%rsp),%r10d
+       0 :   106ee:  movabs $0xcccccccccccccccd,%rax
+       0 :   106f8:  sub    0x10(%rsp),%r10d
+       0 :   106fd:  sub    %rdi,%r8
+       0 :   10700:  mul    %r8
+       0 :   10703:  movabs $0x8421084210842109,%rax
+       0 :   1070d:  mov    %rdx,%rsi
+       0 :   10710:  mov    0x20(%rsp),%rdx
+       0 :   10715:  shr    $0x7,%rsi
+       0 :   10719:  sub    %r12,%rdx
+       0 :   1071c:  shr    %rdx
+       0 :   1071f:  mul    %rdx
+       0 :   10722:  shr    $0x4,%rdx
+       0 :   10726:  lea    0x1(%rdx),%rax
+       0 :   1072a:  mov    %r10d,%edx
+       0 :   1072d:  cmp    %rdx,%rsi
+       0 :   10730:  jae    111f0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xef0>
+       0 :   10736:  cmp    %rax,%rsi
+       0 :   10739:  jbe    1120e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xf0e>
+       0 :   1073f:  mov    %eax,%r10d
+       0 :   10742:  mov    0x10(%rsp),%r8d
+       0 :   10747:  mov    0x30(%rsp),%r9
+       0 :   1074c:  mov    0x38(%rsp),%r11
+       0 :   10751:  mov    0x40(%rsp),%ebx
+       0 :   10755:  add    %r8d,%r10d
+       0 :   10758:  mov    %r8d,%eax
+       0 :   1075b:  mov    (%r9,%rax,4),%eax
+       0 :   1075f:  mov    %eax,%edx
+       0 :   10761:  mov    %eax,%esi
+       0 :   10763:  shr    $0xc,%eax
+       0 :   10766:  shr    $0x6,%esi
+       0 :   10769:  and    $0x3f,%edx
+       0 :   1076c:  add    $0x40,%eax
+       0 :   1076f:  and    $0x3f,%esi
+       0 :   10772:  cmp    $0x3f,%edx
+       0 :   10775:  je     10812 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x512>
+       0 :   1077b:  cmp    $0x3f,%esi
+       0 :   1077e:  je     10812 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x512>
+       0 :   10784:  vmovdqu (%r12),%xmm6
+       0 :   1078a:  vmovdqu %xmm6,(%rdi)
+       0 :   1078e:  vmovdqu 0x10(%r12),%xmm7
+       0 :   10795:  vmovdqu %xmm7,0x10(%rdi)
+       0 :   1079a:  cmp    $0x20,%edx
+       0 :   1079d:  ja     111a0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xea0>
+       0 :   107a3:  add    %rdx,%rdi
+       0 :   107a6:  add    %rdx,%r12
+       0 :   107a9:  mov    %rdi,%rdx
+       0 :   107ac:  sub    %r11,%rdx
+       0 :   107af:  cmp    %rax,%rdx
+       0 :   107b2:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   107b8:  mov    %rdi,%rbp
+       0 :   107bb:  add    %ebx,%esi
+       0 :   107bd:  mov    $0x20,%edx
+       0 :   107c2:  sub    %rax,%rbp
+       0 :   107c5:  vmovdqu 0x0(%rbp),%xmm6
+       0 :   107ca:  vmovdqu %xmm6,(%rdi)
+       0 :   107ce:  vmovdqu 0x10(%rbp),%xmm7
+       0 :   107d3:  vmovdqu %xmm7,0x10(%rdi)
+       0 :   107d8:  cmp    $0x20,%esi
+       0 :   107db:  jbe    10802 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x502>
+       0 :   107dd:  nopl   (%rax)
+       0 :   107e0:  mov    %edx,%eax
+       0 :   107e2:  add    $0x20,%edx
+       0 :   107e5:  lea    (%rdi,%rax,1),%rcx
+       0 :   107e9:  add    %rbp,%rax
+       0 :   107ec:  vmovdqu (%rax),%xmm4
+       0 :   107f0:  vmovdqu %xmm4,(%rcx)
+       0 :   107f4:  vmovdqu 0x10(%rax),%xmm5
+       0 :   107f9:  vmovdqu %xmm5,0x10(%rcx)
+       0 :   107fe:  cmp    %edx,%esi
+       0 :   10800:  ja     107e0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x4e0>
+       0 :   10802:  add    $0x1,%r8d
+       0 :   10806:  add    %rsi,%rdi
+       0 :   10809:  cmp    %r10d,%r8d
+       0 :   1080c:  jne    10758 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x458>
+       0 :   10812:  cmp    %r12,0x20(%rsp)
+       0 :   10817:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1081d:  cmp    %r8d,0x18(%rsp)
+       0 :   10822:  jbe    1095c <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x65c>
+       0 :   10828:  mov    0x30(%rsp),%rbx
+       0 :   1082d:  mov    %r8d,%eax
+       0 :   10830:  mov    (%rbx,%rax,4),%r13d
+       0 :   10834:  mov    %r13d,%eax
+       0 :   10837:  mov    %r13d,%edx
+       0 :   1083a:  shr    $0xc,%r13d
+       0 :   1083e:  shr    $0x6,%eax
+       0 :   10841:  and    $0x3f,%edx
+       0 :   10844:  add    $0x40,%r13d
+       0 :   10848:  and    $0x3f,%eax
+       0 :   1084b:  mov    %eax,%ebp
+       0 :   1084d:  lea    0x1(%r8),%eax
+       0 :   10851:  mov    %eax,0x10(%rsp)
+       0 :   10855:  cmp    $0x3f,%edx
+       0 :   10858:  je     11701 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1401>
+       0 :   1085e:  mov    0x20(%rsp),%rax
+       0 :   10863:  mov    %edx,%r14d
+       0 :   10866:  sub    %r12,%rax
+       0 :   10869:  cmp    %r14,%rax
+       0 :   1086c:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10872:  mov    0x28(%rsp),%rax
+       0 :   10877:  sub    %rdi,%rax
+       0 :   1087a:  cmp    %rax,%r14
+       0 :   1087d:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10883:  lea    0x20(%r14),%rsi
+       0 :   10887:  cmp    %rsi,%rax
+       0 :   1088a:  jae    11448 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1148>
+       0 :   10890:  mov    %r14,%rdx
+       0 :   10893:  mov    %r12,%rsi
+       0 :   10896:  call   4320 <memcpy@plt>
+       0 :   1089b:  mov    %rax,%rdi
+       0 :   1089e:  lea    (%rdi,%r14,1),%rbx
+       0 :   108a2:  mov    %r13d,%ecx
+       0 :   108a5:  add    %r14,%r12
+       0 :   108a8:  mov    %rbx,%rax
+       0 :   108ab:  sub    0x38(%rsp),%rax
+       0 :   108b0:  mov    %rcx,%rsi
+       0 :   108b3:  cmp    %rcx,%rax
+       0 :   108b6:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   108bc:  mov    0x40(%rsp),%eax
+       0 :   108c0:  lea    (%rax,%rbp,1),%r14d
+       0 :   108c4:  cmp    $0x3f,%ebp
+       0 :   108c7:  je     117e3 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x14e3>
+       0 :   108cd:  mov    0x28(%rsp),%rax
+       0 :   108d2:  mov    %r14d,%edi
+       0 :   108d5:  mov    %rdi,0x48(%rsp)
+       0 :   108da:  sub    %rbx,%rax
+       0 :   108dd:  cmp    %rdi,%rax
+       0 :   108e0:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   108e6:  lea    0x20(%rdi),%rdx
+       0 :   108ea:  cmp    %rdx,%rax
+       0 :   108ed:  jae    113f8 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x10f8>
+       0 :   108f3:  xor    %ebp,%ebp
+       0 :   108f5:  test   %r14d,%r14d
+       0 :   108f8:  je     10946 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x646>
+       0 :   108fa:  mov    %r15,0x60(%rsp)
+       0 :   108ff:  mov    %rbx,%r15
+       0 :   10902:  mov    %r12,0x68(%rsp)
+       0 :   10907:  mov    %ebp,%r12d
+       0 :   1090a:  mov    %rsi,%rbp
+       0 :   1090d:  nopl   (%rax)
+       0 :   10910:  mov    %r14d,%ebx
+       0 :   10913:  mov    %r12d,%esi
+       0 :   10916:  sub    %r12d,%ebx
+       0 :   10919:  lea    (%r15,%rsi,1),%rdi
+       0 :   1091d:  cmp    %r13d,%ebx
+       0 :   10920:  cmova  %r13d,%ebx
+       0 :   10924:  sub    %rbp,%rsi
+       0 :   10927:  add    %r15,%rsi
+       0 :   1092a:  mov    %ebx,%edx
+       0 :   1092c:  add    %ebx,%r12d
+       0 :   1092f:  call   4320 <memcpy@plt>
+       0 :   10934:  cmp    %r12d,%r14d
+       0 :   10937:  ja     10910 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x610>
+       0 :   10939:  mov    %r15,%rbx
+       0 :   1093c:  mov    0x68(%rsp),%r12
+       0 :   10941:  mov    0x60(%rsp),%r15
+       0 :   10946:  mov    0x48(%rsp),%rdi
+       0 :   1094b:  add    %rbx,%rdi
+       0 :   1094e:  mov    0x10(%rsp),%ebx
+       0 :   10952:  cmp    %ebx,0x18(%rsp)
+       0 :   10956:  ja     106e4 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x3e4>
+       0 :   1095c:  mov    %r12,%r15
+       0 :   1095f:  mov    %rdi,%rbx
+       0 :   10962:  mov    0x20(%rsp),%rdx
+       0 :   10967:  mov    0x50(%rsp),%eax
+       0 :   1096b:  sub    %r15,%rdx
+       0 :   1096e:  cmp    %rax,%rdx
+       0 :   10971:  jne    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10977:  jmp    10c87 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x987>
+       0 :   1097c:  nopl   0x0(%rax)
+       0 :   10980:  cmp    $0x4b,%rsi
+       0 :   10984:  jbe    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1098a:  mov    (%rdi),%edx
+       0 :   1098c:  mov    0x8(%rdi),%edi
+       0 :   1098f:  lea    0xc(,%rdx,4),%r11
+       0 :   10997:  mov    %edx,0x18(%rsp)
+       0 :   1099b:  mov    %rdx,%rbx
+       0 :   1099e:  mov    0x4(%rax),%edx
+       0 :   109a1:  mov    %edi,0x48(%rsp)
+       0 :   109a5:  lea    0x40(%r11,%rdx,1),%rcx
+       0 :   109aa:  cmp    %rcx,%rsi
+       0 :   109ad:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   109b3:  lea    0xc(%rax),%rdi
+       0 :   109b7:  lea    (%rax,%r11,1),%r13
+       0 :   109bb:  lea    -0x40(%rax,%rsi,1),%rax
+       0 :   109c0:  lea    0x0(%r13,%rdx,1),%r15
+       0 :   109c5:  mov    %rdi,0x30(%rsp)
+       0 :   109ca:  mov    %rax,0x20(%rsp)
+       0 :   109cf:  mov    0xc(%rsp),%eax
+       0 :   109d3:  mov    %r15,0x50(%rsp)
+       0 :   109d8:  add    %rbp,%rax
+       0 :   109db:  test   %ebx,%ebx
+       0 :   109dd:  mov    %rbp,%rbx
+       0 :   109e0:  mov    %rax,0x28(%rsp)
+       0 :   109e5:  je     10c72 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x972>
+       0 :   109eb:  movl   $0x0,0x10(%rsp)
+       0 :   109f3:  mov    %r15,%r14
+       0 :   109f6:  mov    %rbp,%rdi
+       0 :   109f9:  mov    %r13,%r15
+       0 :   109fc:  mov    %rbp,0x38(%rsp)
+       0 :   10a01:  mov    0x28(%rsp),%r8
+       0 :   10a06:  mov    0x18(%rsp),%r10d
+       0 :   10a0b:  movabs $0xcccccccccccccccd,%rax
+       0 :   10a15:  sub    0x10(%rsp),%r10d
+       0 :   10a1a:  sub    %rdi,%r8
+       0 :   10a1d:  mul    %r8
+       0 :   10a20:  movabs $0x8421084210842109,%rax
+       0 :   10a2a:  mov    %rdx,%rsi
+       0 :   10a2d:  mov    0x20(%rsp),%rdx
+       0 :   10a32:  shr    $0x7,%rsi
+       0 :   10a36:  sub    %r14,%rdx
+       0 :   10a39:  shr    %rdx
+       0 :   10a3c:  mul    %rdx
+       0 :   10a3f:  shr    $0x4,%rdx
+       0 :   10a43:  lea    0x1(%rdx),%rax
+       0 :   10a47:  mov    %r10d,%edx
+       0 :   10a4a:  cmp    %rdx,%rsi
+       0 :   10a4d:  jae    111e0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xee0>
+       0 :   10a53:  cmp    %rax,%rsi
+       0 :   10a56:  jbe    11228 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xf28>
+       0 :   10a5c:  mov    %eax,%r10d
+       0 :   10a5f:  mov    0x10(%rsp),%r8d
+       0 :   10a64:  mov    0x30(%rsp),%r9
+       0 :   10a69:  mov    0x38(%rsp),%r11
+       0 :   10a6e:  add    %r8d,%r10d
+       0 :   10a71:  mov    %r8d,%eax
+       0 :   10a74:  mov    (%r9,%rax,4),%eax
+       0 :   10a78:  mov    %eax,%edx
+       0 :   10a7a:  mov    %eax,%esi
+       0 :   10a7c:  shr    $0xc,%eax
+       0 :   10a7f:  shr    $0x6,%esi
+       0 :   10a82:  and    $0x3f,%edx
+       0 :   10a85:  add    $0x40,%eax
+       0 :   10a88:  and    $0x3f,%esi
+       0 :   10a8b:  cmp    $0x3f,%edx
+       0 :   10a8e:  je     10b2a <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x82a>
+       0 :   10a94:  cmp    $0x3f,%esi
+       0 :   10a97:  je     10b2a <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x82a>
+       0 :   10a9d:  vmovdqu (%r14),%xmm6
+       0 :   10aa2:  vmovdqu %xmm6,(%rdi)
+       0 :   10aa6:  vmovdqu 0x10(%r14),%xmm7
+       0 :   10aac:  vmovdqu %xmm7,0x10(%rdi)
+       0 :   10ab1:  cmp    $0x20,%edx
+       0 :   10ab4:  ja     111c0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xec0>
+       0 :   10aba:  add    %rdx,%rdi
+       0 :   10abd:  add    %rdx,%r14
+       0 :   10ac0:  mov    %rdi,%rdx
+       0 :   10ac3:  sub    %r11,%rdx
+       0 :   10ac6:  cmp    %rax,%rdx
+       0 :   10ac9:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10acf:  mov    %rdi,%rbx
+       0 :   10ad2:  add    $0x5,%esi
+       0 :   10ad5:  mov    $0x20,%edx
+       0 :   10ada:  sub    %rax,%rbx
+       0 :   10add:  vmovdqu (%rbx),%xmm6
+       0 :   10ae1:  vmovdqu %xmm6,(%rdi)
+       0 :   10ae5:  vmovdqu 0x10(%rbx),%xmm7
+       0 :   10aea:  vmovdqu %xmm7,0x10(%rdi)
+       0 :   10aef:  cmp    $0x20,%esi
+       0 :   10af2:  jbe    10b1a <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x81a>
+       0 :   10af4:  nopl   0x0(%rax)
+       0 :   10af8:  mov    %edx,%eax
+       0 :   10afa:  add    $0x20,%edx
+       0 :   10afd:  lea    (%rdi,%rax,1),%rcx
+       0 :   10b01:  add    %rbx,%rax
+       0 :   10b04:  vmovdqu (%rax),%xmm2
+       0 :   10b08:  vmovdqu %xmm2,(%rcx)
+       0 :   10b0c:  vmovdqu 0x10(%rax),%xmm3
+       0 :   10b11:  vmovdqu %xmm3,0x10(%rcx)
+       0 :   10b16:  cmp    %edx,%esi
+       0 :   10b18:  ja     10af8 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x7f8>
+       0 :   10b1a:  add    $0x1,%r8d
+       0 :   10b1e:  add    %rsi,%rdi
+       0 :   10b21:  cmp    %r10d,%r8d
+       0 :   10b24:  jne    10a71 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x771>
+       0 :   10b2a:  cmp    %r14,0x20(%rsp)
+       0 :   10b2f:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10b35:  cmp    0x18(%rsp),%r8d
+       0 :   10b3a:  jae    10c6c <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x96c>
+       0 :   10b40:  mov    0x30(%rsp),%rbx
+       0 :   10b45:  mov    %r8d,%eax
+       0 :   10b48:  mov    (%rbx,%rax,4),%r12d
+       0 :   10b4c:  mov    %r12d,%eax
+       0 :   10b4f:  mov    %r12d,%edx
+       0 :   10b52:  shr    $0xc,%r12d
+       0 :   10b56:  shr    $0x6,%eax
+       0 :   10b59:  and    $0x3f,%edx
+       0 :   10b5c:  add    $0x40,%r12d
+       0 :   10b60:  and    $0x3f,%eax
+       0 :   10b63:  mov    %eax,%ebp
+       0 :   10b65:  lea    0x1(%r8),%eax
+       0 :   10b69:  mov    %eax,0x10(%rsp)
+       0 :   10b6d:  cmp    $0x3f,%edx
+       0 :   10b70:  je     11694 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1394>
+       0 :   10b76:  mov    0x20(%rsp),%rax
+       0 :   10b7b:  mov    %edx,%r13d
+       0 :   10b7e:  sub    %r14,%rax
+       0 :   10b81:  cmp    %r13,%rax
+       0 :   10b84:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10b8a:  mov    0x28(%rsp),%rax
+       0 :   10b8f:  sub    %rdi,%rax
+       0 :   10b92:  cmp    %rax,%r13
+       0 :   10b95:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10b9b:  lea    0x20(%r13),%rsi
+       0 :   10b9f:  cmp    %rsi,%rax
+       0 :   10ba2:  jae    11568 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1268>
+       0 :   10ba8:  mov    %r13,%rdx
+       0 :   10bab:  mov    %r14,%rsi
+       0 :   10bae:  call   4320 <memcpy@plt>
+       0 :   10bb3:  mov    %rax,%rdi
+       0 :   10bb6:  lea    (%rdi,%r13,1),%rbx
+       0 :   10bba:  mov    %r12d,%ecx
+       0 :   10bbd:  add    %r13,%r14
+       0 :   10bc0:  mov    %rbx,%rax
+       0 :   10bc3:  sub    0x38(%rsp),%rax
+       0 :   10bc8:  mov    %rcx,%rsi
+       0 :   10bcb:  cmp    %rcx,%rax
+       0 :   10bce:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10bd4:  lea    0x5(%rbp),%r13d
+       0 :   10bd8:  cmp    $0x3f,%ebp
+       0 :   10bdb:  je     11739 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1439>
+       0 :   10be1:  mov    0x28(%rsp),%rax
+       0 :   10be6:  mov    %r13d,%edi
+       0 :   10be9:  mov    %rdi,0x40(%rsp)
+       0 :   10bee:  sub    %rbx,%rax
+       0 :   10bf1:  cmp    %rdi,%rax
+       0 :   10bf4:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10bfa:  lea    0x20(%rdi),%rdx
+       0 :   10bfe:  xor    %ebp,%ebp
+       0 :   10c00:  cmp    %rdx,%rax
+       0 :   10c03:  jae    11358 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1058>
+       0 :   10c09:  mov    %r15,0x58(%rsp)
+       0 :   10c0e:  mov    %ebp,%r15d
+       0 :   10c11:  mov    %rsi,%rbp
+       0 :   10c14:  mov    %r14,0x60(%rsp)
+       0 :   10c19:  mov    %rbx,%r14
+       0 :   10c1c:  nopl   0x0(%rax)
+       0 :   10c20:  mov    %r13d,%ebx
+       0 :   10c23:  mov    %r15d,%esi
+       0 :   10c26:  sub    %r15d,%ebx
+       0 :   10c29:  lea    (%r14,%rsi,1),%rdi
+       0 :   10c2d:  cmp    %r12d,%ebx
+       0 :   10c30:  cmova  %r12d,%ebx
+       0 :   10c34:  sub    %rbp,%rsi
+       0 :   10c37:  add    %r14,%rsi
+       0 :   10c3a:  mov    %ebx,%edx
+       0 :   10c3c:  add    %ebx,%r15d
+       0 :   10c3f:  call   4320 <memcpy@plt>
+       0 :   10c44:  cmp    %r15d,%r13d
+       0 :   10c47:  ja     10c20 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x920>
+       0 :   10c49:  mov    %r14,%rbx
+       0 :   10c4c:  mov    0x58(%rsp),%r15
+       0 :   10c51:  mov    0x60(%rsp),%r14
+       0 :   10c56:  mov    0x40(%rsp),%rdi
+       0 :   10c5b:  add    %rbx,%rdi
+       0 :   10c5e:  mov    0x10(%rsp),%ebx
+       0 :   10c62:  cmp    %ebx,0x18(%rsp)
+       0 :   10c66:  ja     10a01 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x701>
+       0 :   10c6c:  mov    %rdi,%rbx
+       0 :   10c6f:  mov    %r14,%r15
+       0 :   10c72:  mov    0x20(%rsp),%rdx
+       0 :   10c77:  mov    0x48(%rsp),%eax
+       0 :   10c7b:  sub    %r15,%rdx
+       0 :   10c7e:  cmp    %rax,%rdx
+       0 :   10c81:  jne    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10c87:  mov    0x28(%rsp),%rax
+       0 :   10c8c:  sub    %rbx,%rax
+       0 :   10c8f:  cmp    %rax,%rdx
+       0 :   10c92:  jne    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10c98:  mov    %r15,%rsi
+       0 :   10c9b:  mov    %rbx,%rdi
+       0 :   10c9e:  call   4320 <memcpy@plt>
+       0 :   10ca3:  mov    0xc(%rsp),%eax
+       0 :   10ca7:  jmp    10652 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x352>
+       0 :   10cac:  nopl   0x0(%rax)
+       0 :   10cb0:  cmp    $0x4b,%rsi
+       0 :   10cb4:  jbe    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10cba:  mov    (%rdi),%ecx
+       0 :   10cbc:  mov    0x8(%rdi),%ebx
+       0 :   10cbf:  lea    0xc(,%rcx,4),%r11
+       0 :   10cc7:  mov    %rcx,%rdx
+       0 :   10cca:  mov    0x4(%rdi),%ecx
+       0 :   10ccd:  mov    %ebx,0x40(%rsp)
+       0 :   10cd1:  lea    0x40(%r11,%rcx,1),%rdi
+       0 :   10cd6:  cmp    %rdi,%rsi
+       0 :   10cd9:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10cdf:  add    %rax,%r11
+       0 :   10ce2:  lea    -0x40(%rax,%rsi,1),%rbx
+       0 :   10ce7:  lea    0xc(%rax),%r9
+       0 :   10ceb:  lea    (%r11,%rcx,1),%r13
+       0 :   10cef:  mov    0xc(%rsp),%ecx
+       0 :   10cf3:  mov    %rbx,0x20(%rsp)
+       0 :   10cf8:  mov    %r13,0x48(%rsp)
+       0 :   10cfd:  mov    %rcx,%rbx
+       0 :   10d00:  lea    0x0(%rbp,%rcx,1),%rdi
+       0 :   10d05:  lea    -0x9f(%rdi),%rcx
+       0 :   10d0c:  cmp    $0x9f,%ebx
+       0 :   10d12:  mov    %rdi,0x30(%rsp)
+       0 :   10d17:  cmovbe %rbp,%rcx
+       0 :   10d1b:  mov    %rcx,0x10(%rsp)
+       0 :   10d20:  test   %edx,%edx
+       0 :   10d22:  je     11657 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1357>
+       0 :   10d28:  sub    $0x1,%edx
+       0 :   10d2b:  mov    %rbp,0x18(%rsp)
+       0 :   10d30:  mov    %rbp,%rbx
+       0 :   10d33:  mov    %r11,%rbp
+       0 :   10d36:  lea    0x10(%rax,%rdx,4),%rax
+       0 :   10d3b:  mov    %rax,0x28(%rsp)
+       0 :   10d40:  jmp    10ddf <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xadf>
+       0 :   10d45:  nopl   (%rax)
+       0 :   10d48:  vmovdqu 0x0(%r13),%xmm7
+       0 :   10d4e:  vmovdqu %xmm7,(%rbx)
+       0 :   10d52:  vmovdqu 0x10(%r13),%xmm6
+       0 :   10d58:  vmovdqu %xmm6,0x10(%rbx)
+       0 :   10d5d:  vmovdqu 0x20(%r13),%xmm7
+       0 :   10d63:  vmovdqu %xmm7,0x20(%rbx)
+       0 :   10d68:  cmp    $0x30,%eax
+       0 :   10d6b:  ja     1126c <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xf6c>
+       0 :   10d71:  add    %rax,%rbx
+       0 :   10d74:  add    %rax,%r13
+       0 :   10d77:  mov    %rbx,%rax
+       0 :   10d7a:  sub    0x18(%rsp),%rax
+       0 :   10d7f:  cmp    %r12,%rax
+       0 :   10d82:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10d88:  mov    %rbx,%rax
+       0 :   10d8b:  add    $0xc,%r15d
+       0 :   10d8f:  sub    %r12,%rax
+       0 :   10d92:  vmovdqu (%rax),%xmm4
+       0 :   10d96:  vmovdqu %xmm4,(%rbx)
+       0 :   10d9a:  vmovdqu 0x10(%rax),%xmm5
+       0 :   10d9f:  vmovdqu %xmm5,0x10(%rbx)
+       0 :   10da4:  vmovdqu 0x20(%rax),%xmm6
+       0 :   10da9:  vmovdqu %xmm6,0x20(%rbx)
+       0 :   10dae:  vmovdqu 0x30(%rax),%xmm7
+       0 :   10db3:  vmovdqu %xmm7,0x30(%rbx)
+       0 :   10db8:  cmp    $0x40,%r15d
+       0 :   10dbc:  ja     11295 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xf95>
+       0 :   10dc2:  add    %r15,%rbx
+       0 :   10dc5:  cmp    %r13,0x20(%rsp)
+       0 :   10dca:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10dd0:  add    $0x4,%r9
+       0 :   10dd4:  cmp    %r9,0x28(%rsp)
+       0 :   10dd9:  je     1165a <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x135a>
+       0 :   10ddf:  mov    (%r9),%r12d
+       0 :   10de2:  mov    %r12d,%r15d
+       0 :   10de5:  mov    %r12d,%eax
+       0 :   10de8:  shr    $0xc,%r12d
+       0 :   10dec:  shr    $0x6,%r15d
+       0 :   10df0:  and    $0x3f,%eax
+       0 :   10df3:  add    $0x40,%r12d
+       0 :   10df7:  and    $0x3f,%r15d
+       0 :   10dfb:  cmp    0x10(%rsp),%rbx
+       0 :   10e00:  jae    11527 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1227>
+       0 :   10e06:  cmp    $0x3f,%eax
+       0 :   10e09:  je     11530 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1230>
+       0 :   10e0f:  cmp    $0x3f,%r15d
+       0 :   10e13:  jne    10d48 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xa48>
+       0 :   10e19:  mov    0x20(%rsp),%rdx
+       0 :   10e1e:  mov    %eax,%r14d
+       0 :   10e21:  sub    %r13,%rdx
+       0 :   10e24:  cmp    %r14,%rdx
+       0 :   10e27:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10e2d:  mov    0x30(%rsp),%rdx
+       0 :   10e32:  sub    %rbx,%rdx
+       0 :   10e35:  cmp    %rdx,%r14
+       0 :   10e38:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10e3e:  lea    0x20(%r14),%rcx
+       0 :   10e42:  cmp    %rcx,%rdx
+       0 :   10e45:  jae    11607 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1307>
+       0 :   10e4b:  mov    %r14,%rdx
+       0 :   10e4e:  mov    %r13,%rsi
+       0 :   10e51:  mov    %rbx,%rdi
+       0 :   10e54:  mov    %r9,0x38(%rsp)
+       0 :   10e59:  call   4320 <memcpy@plt>
+       0 :   10e5e:  mov    0x38(%rsp),%r9
+       0 :   10e63:  add    %r14,%rbx
+       0 :   10e66:  mov    %r12d,%ecx
+       0 :   10e69:  add    %r14,%r13
+       0 :   10e6c:  mov    %rbx,%rax
+       0 :   10e6f:  sub    0x18(%rsp),%rax
+       0 :   10e74:  mov    %rcx,%r11
+       0 :   10e77:  cmp    %rcx,%rax
+       0 :   10e7a:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10e80:  lea    0xc(%r15),%r14d
+       0 :   10e84:  cmp    $0x3f,%r15d
+       0 :   10e88:  je     1181b <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x151b>
+       0 :   10e8e:  mov    0x30(%rsp),%rax
+       0 :   10e93:  mov    %r14d,%edi
+       0 :   10e96:  mov    %rdi,0x38(%rsp)
+       0 :   10e9b:  sub    %rbx,%rax
+       0 :   10e9e:  cmp    %rdi,%rax
+       0 :   10ea1:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10ea7:  lea    0x20(%rdi),%rdx
+       0 :   10eab:  xor    %r15d,%r15d
+       0 :   10eae:  cmp    %rdx,%rax
+       0 :   10eb1:  jae    11300 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1000>
+       0 :   10eb7:  mov    %r13,0x58(%rsp)
+       0 :   10ebc:  mov    %r9,0x60(%rsp)
+       0 :   10ec1:  mov    %rbp,0x50(%rsp)
+       0 :   10ec6:  mov    %rbx,%rbp
+       0 :   10ec9:  mov    %r15d,%ebx
+       0 :   10ecc:  mov    %r11,%r15
+       0 :   10ecf:  nop
+       0 :   10ed0:  mov    %r14d,%ecx
+       0 :   10ed3:  mov    %ebx,%esi
+       0 :   10ed5:  sub    %ebx,%ecx
+       0 :   10ed7:  lea    0x0(%rbp,%rsi,1),%rdi
+       0 :   10edc:  cmp    %r12d,%ecx
+       0 :   10edf:  cmova  %r12d,%ecx
+       0 :   10ee3:  sub    %r15,%rsi
+       0 :   10ee6:  add    %rbp,%rsi
+       0 :   10ee9:  mov    %ecx,%edx
+       0 :   10eeb:  mov    %rdx,%r13
+       0 :   10eee:  call   4320 <memcpy@plt>
+       0 :   10ef3:  add    %r13d,%ebx
+       0 :   10ef6:  cmp    %ebx,%r14d
+       0 :   10ef9:  ja     10ed0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xbd0>
+       0 :   10efb:  mov    %rbp,%rbx
+       0 :   10efe:  mov    0x58(%rsp),%r13
+       0 :   10f03:  mov    0x50(%rsp),%rbp
+       0 :   10f08:  mov    0x60(%rsp),%r9
+       0 :   10f0d:  add    0x38(%rsp),%rbx
+       0 :   10f12:  jmp    10dd0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xad0>
+       0 :   10f17:  nopw   0x0(%rax,%rax,1)
+       0 :   10f20:  mov    (%rdi),%ecx
+       0 :   10f22:  mov    0x8(%rdi),%ebx
+       0 :   10f25:  lea    0xc(,%rcx,4),%r11
+       0 :   10f2d:  mov    %rcx,%rdx
+       0 :   10f30:  mov    0x4(%rdi),%ecx
+       0 :   10f33:  mov    %ebx,0x40(%rsp)
+       0 :   10f37:  lea    0x40(%r11,%rcx,1),%rdi
+       0 :   10f3c:  cmp    %rdi,%rsi
+       0 :   10f3f:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10f45:  add    %rax,%r11
+       0 :   10f48:  lea    -0x40(%rax,%rsi,1),%rbx
+       0 :   10f4d:  lea    0xc(%rax),%r9
+       0 :   10f51:  lea    (%r11,%rcx,1),%r13
+       0 :   10f55:  mov    0xc(%rsp),%ecx
+       0 :   10f59:  mov    %rbx,0x20(%rsp)
+       0 :   10f5e:  mov    %r13,0x48(%rsp)
+       0 :   10f63:  mov    %rcx,%rbx
+       0 :   10f66:  lea    0x0(%rbp,%rcx,1),%rdi
+       0 :   10f6b:  lea    -0x9f(%rdi),%rcx
+       0 :   10f72:  cmp    $0x9f,%ebx
+       0 :   10f78:  mov    %rdi,0x30(%rsp)
+       0 :   10f7d:  cmovbe %rbp,%rcx
+       0 :   10f81:  mov    %rcx,0x10(%rsp)
+       0 :   10f86:  test   %edx,%edx
+       0 :   10f88:  je     11657 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1357>
+       0 :   10f8e:  sub    $0x1,%edx
+       0 :   10f91:  mov    %rbp,0x18(%rsp)
+       0 :   10f96:  mov    %rbp,%rbx
+       0 :   10f99:  mov    %r11,%rbp
+       0 :   10f9c:  lea    0x10(%rax,%rdx,4),%rax
+       0 :   10fa1:  mov    %rax,0x28(%rsp)
+       0 :   10fa6:  jmp    11047 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xd47>
+       0 :   10fab:  nopl   0x0(%rax,%rax,1)
+       0 :   10fb0:  vmovdqu 0x0(%r13),%xmm6
+       0 :   10fb6:  vmovdqu %xmm6,(%rbx)
+       0 :   10fba:  vmovdqu 0x10(%r13),%xmm7
+       0 :   10fc0:  vmovdqu %xmm7,0x10(%rbx)
+       0 :   10fc5:  vmovdqu 0x20(%r13),%xmm6
+       0 :   10fcb:  vmovdqu %xmm6,0x20(%rbx)
+       0 :   10fd0:  cmp    $0x30,%eax
+       0 :   10fd3:  ja     1125c <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xf5c>
+       0 :   10fd9:  add    %rax,%rbx
+       0 :   10fdc:  add    %rax,%r13
+       0 :   10fdf:  mov    %rbx,%rax
+       0 :   10fe2:  sub    0x18(%rsp),%rax
+       0 :   10fe7:  cmp    %r12,%rax
+       0 :   10fea:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   10ff0:  mov    %rbx,%rax
+       0 :   10ff3:  add    $0x10,%r15d
+       0 :   10ff7:  sub    %r12,%rax
+       0 :   10ffa:  vmovdqu (%rax),%xmm0
+       0 :   10ffe:  vmovdqu %xmm0,(%rbx)
+       0 :   11002:  vmovdqu 0x10(%rax),%xmm1
+       0 :   11007:  vmovdqu %xmm1,0x10(%rbx)
+       0 :   1100c:  vmovdqu 0x20(%rax),%xmm2
+       0 :   11011:  vmovdqu %xmm2,0x20(%rbx)
+       0 :   11016:  vmovdqu 0x30(%rax),%xmm3
+       0 :   1101b:  vmovdqu %xmm3,0x30(%rbx)
+       0 :   11020:  cmp    $0x40,%r15d
+       0 :   11024:  ja     1127c <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xf7c>
+       0 :   1102a:  add    %r15,%rbx
+       0 :   1102d:  cmp    %r13,0x20(%rsp)
+       0 :   11032:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   11038:  add    $0x4,%r9
+       0 :   1103c:  cmp    %r9,0x28(%rsp)
+       0 :   11041:  je     1165a <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x135a>
+       0 :   11047:  mov    (%r9),%r12d
+       0 :   1104a:  mov    %r12d,%r15d
+       0 :   1104d:  mov    %r12d,%eax
+       0 :   11050:  shr    $0xc,%r12d
+       0 :   11054:  shr    $0x6,%r15d
+       0 :   11058:  and    $0x3f,%eax
+       0 :   1105b:  add    $0x40,%r12d
+       0 :   1105f:  and    $0x3f,%r15d
+       0 :   11063:  cmp    %rbx,0x10(%rsp)
+       0 :   11068:  jbe    11497 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1197>
+       0 :   1106e:  cmp    $0x3f,%eax
+       0 :   11071:  je     114a0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x11a0>
+       0 :   11077:  cmp    $0x3f,%r15d
+       0 :   1107b:  jne    10fb0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xcb0>
+       0 :   11081:  mov    0x20(%rsp),%rdx
+       0 :   11086:  mov    %eax,%r14d
+       0 :   11089:  sub    %r13,%rdx
+       0 :   1108c:  cmp    %r14,%rdx
+       0 :   1108f:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   11095:  mov    0x30(%rsp),%rdx
+       0 :   1109a:  sub    %rbx,%rdx
+       0 :   1109d:  cmp    %rdx,%r14
+       0 :   110a0:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   110a6:  lea    0x20(%r14),%rcx
+       0 :   110aa:  cmp    %rcx,%rdx
+       0 :   110ad:  jae    115b7 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x12b7>
+       0 :   110b3:  mov    %r14,%rdx
+       0 :   110b6:  mov    %r13,%rsi
+       0 :   110b9:  mov    %rbx,%rdi
+       0 :   110bc:  mov    %r9,0x38(%rsp)
+       0 :   110c1:  call   4320 <memcpy@plt>
+       0 :   110c6:  mov    0x38(%rsp),%r9
+       0 :   110cb:  add    %r14,%rbx
+       0 :   110ce:  mov    %r12d,%edi
+       0 :   110d1:  add    %r14,%r13
+       0 :   110d4:  mov    %rbx,%rax
+       0 :   110d7:  sub    0x18(%rsp),%rax
+       0 :   110dc:  mov    %rdi,%r11
+       0 :   110df:  cmp    %rdi,%rax
+       0 :   110e2:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   110e8:  lea    0x10(%r15),%r14d
+       0 :   110ec:  cmp    $0x3f,%r15d
+       0 :   110f0:  je     11773 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1473>
+       0 :   110f6:  mov    0x30(%rsp),%rax
+       0 :   110fb:  mov    %r14d,%edi
+       0 :   110fe:  mov    %rdi,0x38(%rsp)
+       0 :   11103:  sub    %rbx,%rax
+       0 :   11106:  cmp    %rdi,%rax
+       0 :   11109:  jb     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1110f:  lea    0x20(%rdi),%rdx
+       0 :   11113:  xor    %r15d,%r15d
+       0 :   11116:  cmp    %rdx,%rax
+       0 :   11119:  jae    112ae <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xfae>
+       0 :   1111f:  mov    %r13,0x50(%rsp)
+       0 :   11124:  mov    %r9,0x60(%rsp)
+       0 :   11129:  mov    %rbp,0x58(%rsp)
+       0 :   1112e:  mov    %r15d,%ebp
+       0 :   11131:  mov    %r11,%r15
+       0 :   11134:  nopl   0x0(%rax)
+       0 :   11138:  mov    %r14d,%ecx
+       0 :   1113b:  mov    %ebp,%esi
+       0 :   1113d:  sub    %ebp,%ecx
+       0 :   1113f:  lea    (%rbx,%rsi,1),%rdi
+       0 :   11143:  cmp    %r12d,%ecx
+       0 :   11146:  cmova  %r12d,%ecx
+       0 :   1114a:  sub    %r15,%rsi
+       0 :   1114d:  add    %rbx,%rsi
+       0 :   11150:  mov    %ecx,%edx
+       0 :   11152:  mov    %rdx,%r13
+       0 :   11155:  call   4320 <memcpy@plt>
+       0 :   1115a:  add    %r13d,%ebp
+       0 :   1115d:  cmp    %ebp,%r14d
+       0 :   11160:  ja     11138 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xe38>
+       0 :   11162:  mov    0x50(%rsp),%r13
+       0 :   11167:  mov    0x58(%rsp),%rbp
+       0 :   1116c:  mov    0x60(%rsp),%r9
+       0 :   11171:  add    0x38(%rsp),%rbx
+       0 :   11176:  jmp    11038 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xd38>
+       0 :   1117b:  nopl   0x0(%rax,%rax,1)
+       0 :   11180:  vmovdqu 0x20(%r14),%xmm4
+     112 :   11186:  vmovdqu %xmm4,0x20(%rdi)
+      21 :   1118b:  vmovdqu 0x30(%r14),%xmm5
+       3 :   11191:  vmovdqu %xmm5,0x30(%rdi)
+      27 :   11196:  jmp    1047d <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x17d>
+       0 :   1119b:  nopl   0x0(%rax,%rax,1)
+       0 :   111a0:  vmovdqu 0x20(%r12),%xmm4
+       0 :   111a7:  vmovdqu %xmm4,0x20(%rdi)
+       0 :   111ac:  vmovdqu 0x30(%r12),%xmm5
+       0 :   111b3:  vmovdqu %xmm5,0x30(%rdi)
+       0 :   111b8:  jmp    107a3 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x4a3>
+       0 :   111bd:  nopl   (%rax)
+       0 :   111c0:  vmovdqu 0x20(%r14),%xmm0
+       0 :   111c6:  vmovdqu %xmm0,0x20(%rdi)
+       0 :   111cb:  vmovdqu 0x30(%r14),%xmm1
+       0 :   111d1:  vmovdqu %xmm1,0x30(%rdi)
+       0 :   111d6:  jmp    10aba <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x7ba>
+       0 :   111db:  nopl   0x0(%rax,%rax,1)
+       0 :   111e0:  cmp    %rdx,%rax
+       0 :   111e3:  jb     10a5c <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x75c>
+       0 :   111e9:  jmp    10a5f <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x75f>
+       0 :   111ee:  xchg   %ax,%ax
+       0 :   111f0:  cmp    %rdx,%rax
+       0 :   111f3:  jb     1073f <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x43f>
+       0 :   111f9:  jmp    10742 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x442>
+       0 :   111fe:  xchg   %ax,%ax
+       0 :   11200:  cmp    %rdx,%rax
+       3 :   11203:  jb     1041f <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x11f>
+       0 :   11209:  jmp    10422 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x122>
+       0 :   1120e:  mov    %esi,%r10d
+       0 :   11211:  cmp    $0x9f,%r8
+       0 :   11218:  ja     10742 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x442>
+       0 :   1121e:  mov    0x10(%rsp),%r8d
+       0 :   11223:  jmp    10812 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x512>
+       0 :   11228:  mov    %esi,%r10d
+       0 :   1122b:  cmp    $0x9f,%r8
+       0 :   11232:  ja     10a5f <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x75f>
+       0 :   11238:  mov    0x10(%rsp),%r8d
+       0 :   1123d:  jmp    10b2a <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x82a>
+       0 :   11242:  mov    %esi,%r10d
+       6 :   11245:  cmp    $0x9f,%r8
+       1 :   1124c:  ja     10422 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x122>
+       0 :   11252:  mov    0x10(%rsp),%r8d
+       0 :   11257:  jmp    104f2 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1f2>
+       0 :   1125c:  vmovdqu 0x30(%r13),%xmm2
+       0 :   11262:  vmovdqu %xmm2,0x30(%rbx)
+       0 :   11267:  jmp    10fd9 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xcd9>
+       0 :   1126c:  vmovdqu 0x30(%r13),%xmm3
+       0 :   11272:  vmovdqu %xmm3,0x30(%rbx)
+       0 :   11277:  jmp    10d71 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xa71>
+       0 :   1127c:  vmovdqu 0x40(%rax),%xmm4
+       0 :   11281:  vmovdqu %xmm4,0x40(%rbx)
+       0 :   11286:  vmovdqu 0x50(%rax),%xmm5
+       0 :   1128b:  vmovdqu %xmm5,0x50(%rbx)
+       0 :   11290:  jmp    1102a <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xd2a>
+       0 :   11295:  vmovdqu 0x40(%rax),%xmm4
+       0 :   1129a:  vmovdqu %xmm4,0x40(%rbx)
+       0 :   1129f:  vmovdqu 0x50(%rax),%xmm5
+       0 :   112a4:  vmovdqu %xmm5,0x50(%rbx)
+       0 :   112a9:  jmp    10dc2 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xac2>
+       0 :   112ae:  mov    %rbx,%rsi
+       0 :   112b1:  mov    $0x20,%edx
+       0 :   112b6:  sub    %r11,%rsi
+       0 :   112b9:  vmovdqu (%rsi),%xmm2
+       0 :   112bd:  vmovdqu %xmm2,(%rbx)
+       0 :   112c1:  vmovdqu 0x10(%rsi),%xmm3
+       0 :   112c6:  vmovdqu %xmm3,0x10(%rbx)
+       0 :   112cb:  cmp    $0x20,%r14d
+       0 :   112cf:  jbe    11171 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xe71>
+       0 :   112d5:  nopl   (%rax)
+       0 :   112d8:  mov    %edx,%eax
+       0 :   112da:  add    $0x20,%edx
+       0 :   112dd:  lea    (%rbx,%rax,1),%rcx
+       0 :   112e1:  add    %rsi,%rax
+       0 :   112e4:  vmovdqu (%rax),%xmm0
+       0 :   112e8:  vmovdqu %xmm0,(%rcx)
+       0 :   112ec:  vmovdqu 0x10(%rax),%xmm1
+       0 :   112f1:  vmovdqu %xmm1,0x10(%rcx)
+       0 :   112f6:  cmp    %edx,%r14d
+       0 :   112f9:  ja     112d8 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xfd8>
+       0 :   112fb:  jmp    11171 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xe71>
+       0 :   11300:  mov    %rbx,%rsi
+       0 :   11303:  mov    $0x20,%edx
+       0 :   11308:  sub    %r11,%rsi
+       0 :   1130b:  vmovdqu (%rsi),%xmm2
+       0 :   1130f:  vmovdqu %xmm2,(%rbx)
+       0 :   11313:  vmovdqu 0x10(%rsi),%xmm3
+       0 :   11318:  vmovdqu %xmm3,0x10(%rbx)
+       0 :   1131d:  cmp    $0x20,%r14d
+       0 :   11321:  jbe    10f0d <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xc0d>
+       0 :   11327:  nopw   0x0(%rax,%rax,1)
+       0 :   11330:  mov    %edx,%eax
+       0 :   11332:  add    $0x20,%edx
+       0 :   11335:  lea    (%rbx,%rax,1),%rcx
+       0 :   11339:  add    %rsi,%rax
+       0 :   1133c:  vmovdqu (%rax),%xmm2
+       0 :   11340:  vmovdqu %xmm2,(%rcx)
+       0 :   11344:  vmovdqu 0x10(%rax),%xmm3
+       0 :   11349:  vmovdqu %xmm3,0x10(%rcx)
+       0 :   1134e:  cmp    %edx,%r14d
+       0 :   11351:  ja     11330 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1030>
+       0 :   11353:  jmp    10f0d <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xc0d>
+       0 :   11358:  mov    %rbx,%rdi
+       0 :   1135b:  mov    $0x20,%edx
+       0 :   11360:  sub    %rsi,%rdi
+       0 :   11363:  vmovdqu (%rdi),%xmm6
+       0 :   11367:  vmovdqu %xmm6,(%rbx)
+       0 :   1136b:  vmovdqu 0x10(%rdi),%xmm7
+       0 :   11370:  vmovdqu %xmm7,0x10(%rbx)
+       0 :   11375:  cmp    $0x20,%r13d
+       0 :   11379:  jbe    10c56 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x956>
+       0 :   1137f:  nop
+       0 :   11380:  mov    %edx,%eax
+       0 :   11382:  add    $0x20,%edx
+       0 :   11385:  lea    (%rbx,%rax,1),%rcx
+       0 :   11389:  add    %rdi,%rax
+       0 :   1138c:  vmovdqu (%rax),%xmm2
+       0 :   11390:  vmovdqu %xmm2,(%rcx)
+       0 :   11394:  vmovdqu 0x10(%rax),%xmm3
+       0 :   11399:  vmovdqu %xmm3,0x10(%rcx)
+       0 :   1139e:  cmp    %edx,%r13d
+       0 :   113a1:  ja     11380 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1080>
+       0 :   113a3:  jmp    10c56 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x956>
+       0 :   113a8:  mov    %rbx,%rdi
+       6 :   113ab:  mov    $0x20,%edx
+       9 :   113b0:  sub    %rsi,%rdi
+       4 :   113b3:  vmovdqu (%rdi),%xmm4
+     236 :   113b7:  vmovdqu %xmm4,(%rbx)
+      65 :   113bb:  vmovdqu 0x10(%rdi),%xmm5
+      21 :   113c0:  vmovdqu %xmm5,0x10(%rbx)
+      49 :   113c5:  cmp    $0x20,%r13d
+       8 :   113c9:  jbe    1061e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x31e>
+       0 :   113cf:  nop
+       1 :   113d0:  mov    %edx,%eax
+      36 :   113d2:  add    $0x20,%edx
+       7 :   113d5:  lea    (%rbx,%rax,1),%rcx
+       5 :   113d9:  add    %rdi,%rax
+       2 :   113dc:  vmovdqu (%rax),%xmm6
+     142 :   113e0:  vmovdqu %xmm6,(%rcx)
+     168 :   113e4:  vmovdqu 0x10(%rax),%xmm7
+     103 :   113e9:  vmovdqu %xmm7,0x10(%rcx)
+     177 :   113ee:  cmp    %edx,%r13d
+       4 :   113f1:  ja     113d0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x10d0>
+       0 :   113f3:  jmp    1061e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x31e>
+       0 :   113f8:  mov    %rbx,%rdi
+       0 :   113fb:  sub    %rsi,%rdi
+       0 :   113fe:  vmovdqu (%rdi),%xmm2
+       0 :   11402:  vmovdqu %xmm2,(%rbx)
+       0 :   11406:  vmovdqu 0x10(%rdi),%xmm3
+       0 :   1140b:  vmovdqu %xmm3,0x10(%rbx)
+       0 :   11410:  cmp    $0x20,%r14d
+       0 :   11414:  jbe    10946 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x646>
+       0 :   1141a:  mov    $0x20,%edx
+       0 :   1141f:  nop
+       0 :   11420:  mov    %edx,%eax
+       0 :   11422:  add    $0x20,%edx
+       0 :   11425:  lea    (%rbx,%rax,1),%rcx
+       0 :   11429:  add    %rdi,%rax
+       0 :   1142c:  vmovdqu (%rax),%xmm6
+       0 :   11430:  vmovdqu %xmm6,(%rcx)
+       0 :   11434:  vmovdqu 0x10(%rax),%xmm7
+       0 :   11439:  vmovdqu %xmm7,0x10(%rcx)
+       0 :   1143e:  cmp    %edx,%r14d
+       0 :   11441:  ja     11420 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1120>
+       0 :   11443:  jmp    10946 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x646>
+       0 :   11448:  vmovdqu (%r12),%xmm4
+       0 :   1144e:  mov    $0x20,%esi
+       0 :   11453:  vmovdqu %xmm4,(%rdi)
+       0 :   11457:  vmovdqu 0x10(%r12),%xmm5
+       0 :   1145e:  vmovdqu %xmm5,0x10(%rdi)
+       0 :   11463:  cmp    $0x20,%edx
+       0 :   11466:  jbe    1089e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x59e>
+       0 :   1146c:  nopl   0x0(%rax)
+       0 :   11470:  mov    %esi,%eax
+       0 :   11472:  add    $0x20,%esi
+       0 :   11475:  lea    (%rdi,%rax,1),%rcx
+       0 :   11479:  add    %r12,%rax
+       0 :   1147c:  vmovdqu (%rax),%xmm0
+       0 :   11480:  vmovdqu %xmm0,(%rcx)
+       0 :   11484:  vmovdqu 0x10(%rax),%xmm1
+       0 :   11489:  vmovdqu %xmm1,0x10(%rcx)
+       0 :   1148e:  cmp    %esi,%edx
+       0 :   11490:  ja     11470 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1170>
+       0 :   11492:  jmp    1089e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x59e>
+       0 :   11497:  cmp    $0x3f,%eax
+       0 :   1149a:  jne    11081 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xd81>
+       0 :   114a0:  mov    0x48(%rsp),%rsi
+       0 :   114a5:  xor    %eax,%eax
+       0 :   114a7:  jmp    114ce <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x11ce>
+       0 :   114a9:  nopl   0x0(%rax)
+       0 :   114b0:  movzbl 0x0(%rbp),%ecx
+       0 :   114b4:  add    $0x1,%rbp
+       0 :   114b8:  add    %ecx,%eax
+       0 :   114ba:  cmp    $0xff,%cl
+       0 :   114bd:  jne    11857 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1557>
+       0 :   114c3:  cmp    $0x40000000,%eax
+       0 :   114c8:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   114ce:  cmp    %rbp,%rsi
+       0 :   114d1:  ja     114b0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x11b0>
+       0 :   114d3:  jmp    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   114d8:  vmovdqu (%r14),%xmm6
+      10 :   114dd:  mov    $0x20,%esi
+      13 :   114e2:  vmovdqu %xmm6,(%rdi)
+      37 :   114e6:  vmovdqu 0x10(%r14),%xmm7
+       4 :   114ec:  vmovdqu %xmm7,0x10(%rdi)
+      32 :   114f1:  cmp    $0x20,%edx
+       4 :   114f4:  jbe    1057e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x27e>
+       0 :   114fa:  nopw   0x0(%rax,%rax,1)
+       2 :   11500:  mov    %esi,%eax
+      21 :   11502:  add    $0x20,%esi
+       6 :   11505:  lea    (%rdi,%rax,1),%rcx
+      10 :   11509:  add    %r14,%rax
+       3 :   1150c:  vmovdqu (%rax),%xmm4
+      51 :   11510:  vmovdqu %xmm4,(%rcx)
+     116 :   11514:  vmovdqu 0x10(%rax),%xmm5
+      33 :   11519:  vmovdqu %xmm5,0x10(%rcx)
+     142 :   1151e:  cmp    %esi,%edx
+       2 :   11520:  ja     11500 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1200>
+       0 :   11522:  jmp    1057e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x27e>
+       0 :   11527:  cmp    $0x3f,%eax
+       0 :   1152a:  jne    10e19 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xb19>
+       0 :   11530:  mov    0x48(%rsp),%rsi
+       0 :   11535:  xor    %eax,%eax
+       0 :   11537:  jmp    1155e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x125e>
+       0 :   11539:  nopl   0x0(%rax)
+       0 :   11540:  movzbl 0x0(%rbp),%ecx
+       0 :   11544:  add    $0x1,%rbp
+       0 :   11548:  add    %ecx,%eax
+       0 :   1154a:  cmp    $0xff,%cl
+       0 :   1154d:  jne    1184f <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x154f>
+       0 :   11553:  cmp    $0x40000000,%eax
+       0 :   11558:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1155e:  cmp    %rbp,%rsi
+       0 :   11561:  ja     11540 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1240>
+       0 :   11563:  jmp    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   11568:  vmovdqu (%r14),%xmm2
+       0 :   1156d:  mov    $0x20,%esi
+       0 :   11572:  vmovdqu %xmm2,(%rdi)
+       0 :   11576:  vmovdqu 0x10(%r14),%xmm3
+       0 :   1157c:  vmovdqu %xmm3,0x10(%rdi)
+       0 :   11581:  cmp    $0x20,%edx
+       0 :   11584:  jbe    10bb6 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x8b6>
+       0 :   1158a:  nopw   0x0(%rax,%rax,1)
+       0 :   11590:  mov    %esi,%eax
+       0 :   11592:  add    $0x20,%esi
+       0 :   11595:  lea    (%rdi,%rax,1),%rcx
+       0 :   11599:  add    %r14,%rax
+       0 :   1159c:  vmovdqu (%rax),%xmm6
+       0 :   115a0:  vmovdqu %xmm6,(%rcx)
+       0 :   115a4:  vmovdqu 0x10(%rax),%xmm7
+       0 :   115a9:  vmovdqu %xmm7,0x10(%rcx)
+       0 :   115ae:  cmp    %esi,%edx
+       0 :   115b0:  ja     11590 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1290>
+       0 :   115b2:  jmp    10bb6 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x8b6>
+       0 :   115b7:  vmovdqu 0x0(%r13),%xmm4
+       0 :   115bd:  mov    $0x20,%ecx
+       0 :   115c2:  vmovdqu %xmm4,(%rbx)
+       0 :   115c6:  vmovdqu 0x10(%r13),%xmm5
+       0 :   115cc:  vmovdqu %xmm5,0x10(%rbx)
+       0 :   115d1:  cmp    $0x20,%eax
+       0 :   115d4:  jbe    110cb <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xdcb>
+       0 :   115da:  nopw   0x0(%rax,%rax,1)
+       0 :   115e0:  mov    %ecx,%edx
+       0 :   115e2:  add    $0x20,%ecx
+       0 :   115e5:  lea    (%rbx,%rdx,1),%rsi
+       0 :   115e9:  add    %r13,%rdx
+       0 :   115ec:  vmovdqu (%rdx),%xmm0
+       0 :   115f0:  vmovdqu %xmm0,(%rsi)
+       0 :   115f4:  vmovdqu 0x10(%rdx),%xmm1
+       0 :   115f9:  vmovdqu %xmm1,0x10(%rsi)
+       0 :   115fe:  cmp    %ecx,%eax
+       0 :   11600:  ja     115e0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x12e0>
+       0 :   11602:  jmp    110cb <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xdcb>
+       0 :   11607:  vmovdqu 0x0(%r13),%xmm4
+       0 :   1160d:  mov    $0x20,%ecx
+       0 :   11612:  vmovdqu %xmm4,(%rbx)
+       0 :   11616:  vmovdqu 0x10(%r13),%xmm5
+       0 :   1161c:  vmovdqu %xmm5,0x10(%rbx)
+       0 :   11621:  cmp    $0x20,%eax
+       0 :   11624:  jbe    10e63 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xb63>
+       0 :   1162a:  nopw   0x0(%rax,%rax,1)
+       0 :   11630:  mov    %ecx,%edx
+       0 :   11632:  add    $0x20,%ecx
+       0 :   11635:  lea    (%rbx,%rdx,1),%rsi
+       0 :   11639:  add    %r13,%rdx
+       0 :   1163c:  vmovdqu (%rdx),%xmm2
+       0 :   11640:  vmovdqu %xmm2,(%rsi)
+       0 :   11644:  vmovdqu 0x10(%rdx),%xmm3
+       0 :   11649:  vmovdqu %xmm3,0x10(%rsi)
+       0 :   1164e:  cmp    %ecx,%eax
+       0 :   11650:  ja     11630 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1330>
+       0 :   11652:  jmp    10e63 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xb63>
+       0 :   11657:  mov    %rbp,%rbx
+       0 :   1165a:  mov    0x20(%rsp),%rdx
+       0 :   1165f:  mov    0x40(%rsp),%eax
+       0 :   11663:  sub    %r13,%rdx
+       0 :   11666:  cmp    %rax,%rdx
+       0 :   11669:  jne    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1166f:  mov    0x30(%rsp),%rax
+       0 :   11674:  sub    %rbx,%rax
+       0 :   11677:  cmp    %rax,%rdx
+       0 :   1167a:  jne    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   11680:  mov    %r13,%rsi
+       0 :   11683:  mov    %rbx,%rdi
+       0 :   11686:  call   4320 <memcpy@plt>
+       0 :   1168b:  mov    0xc(%rsp),%eax
+       0 :   1168f:  jmp    10652 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x352>
+       0 :   11694:  mov    0x50(%rsp),%rsi
+       0 :   11699:  xor    %edx,%edx
+       0 :   1169b:  jmp    116bf <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x13bf>
+       0 :   1169d:  nopl   (%rax)
+       0 :   116a0:  movzbl (%r15),%ecx
+       0 :   116a4:  add    $0x1,%r15
+       0 :   116a8:  add    %ecx,%edx
+       0 :   116aa:  cmp    $0xff,%cl
+       0 :   116ad:  jne    1185f <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x155f>
+       0 :   116b3:  cmp    $0x40000000,%edx
+       0 :   116b9:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   116bf:  cmp    %r15,%rsi
+       0 :   116c2:  ja     116a0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x13a0>
+       0 :   116c4:  jmp    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   116c9:  mov    0x50(%rsp),%rsi
+      12 :   116ce:  xor    %edx,%edx
+       0 :   116d0:  jmp    116f7 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x13f7>
+       0 :   116d2:  nopw   0x0(%rax,%rax,1)
+       0 :   116d8:  movzbl (%r15),%ecx
+       5 :   116dc:  add    $0x1,%r15
+       1 :   116e0:  add    %ecx,%edx
+       0 :   116e2:  cmp    $0xff,%cl
+       2 :   116e5:  jne    1186f <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x156f>
+       0 :   116eb:  cmp    $0x40000000,%edx
+       8 :   116f1:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   116f7:  cmp    %r15,%rsi
+       4 :   116fa:  ja     116d8 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x13d8>
+       0 :   116fc:  jmp    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   11701:  mov    0x58(%rsp),%rsi
+       0 :   11706:  xor    %edx,%edx
+       0 :   11708:  jmp    1172f <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x142f>
+       0 :   1170a:  nopw   0x0(%rax,%rax,1)
+       0 :   11710:  movzbl (%r15),%ecx
+       0 :   11714:  add    $0x1,%r15
+       0 :   11718:  add    %ecx,%edx
+       0 :   1171a:  cmp    $0xff,%cl
+       0 :   1171d:  jne    11867 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1567>
+       0 :   11723:  cmp    $0x40000000,%edx
+       0 :   11729:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1172f:  cmp    %r15,%rsi
+       0 :   11732:  ja     11710 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1410>
+       0 :   11734:  jmp    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   11739:  mov    0x50(%rsp),%rcx
+       0 :   1173e:  xor    %r10d,%r10d
+       0 :   11741:  jmp    11769 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1469>
+       0 :   11743:  nopl   0x0(%rax,%rax,1)
+       0 :   11748:  movzbl (%r15),%edx
+       0 :   1174c:  add    $0x1,%r15
+       0 :   11750:  add    %edx,%r10d
+       0 :   11753:  cmp    $0xff,%dl
+       0 :   11756:  jne    11892 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1592>
+       0 :   1175c:  cmp    $0x40000000,%r10d
+       0 :   11763:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   11769:  cmp    %r15,%rcx
+       0 :   1176c:  ja     11748 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1448>
+       0 :   1176e:  jmp    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   11773:  mov    0x48(%rsp),%rcx
+       0 :   11778:  xor    %r10d,%r10d
+       0 :   1177b:  jmp    117a1 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x14a1>
+       0 :   1177d:  nopl   (%rax)
+       0 :   11780:  movzbl 0x0(%rbp),%edx
+       0 :   11784:  add    $0x1,%rbp
+       0 :   11788:  add    %edx,%r10d
+       0 :   1178b:  cmp    $0xff,%dl
+       0 :   1178e:  jne    11880 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1580>
+       0 :   11794:  cmp    $0x40000000,%r10d
+       0 :   1179b:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   117a1:  cmp    %rbp,%rcx
+       0 :   117a4:  ja     11780 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1480>
+       0 :   117a6:  jmp    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   117ab:  mov    0x50(%rsp),%rcx
+       3 :   117b0:  xor    %r10d,%r10d
+       0 :   117b3:  jmp    117d9 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x14d9>
+       0 :   117b5:  nopl   (%rax)
+       0 :   117b8:  movzbl (%r15),%edx
+      29 :   117bc:  add    $0x1,%r15
+       8 :   117c0:  add    %edx,%r10d
+      11 :   117c3:  cmp    $0xff,%dl
+       1 :   117c6:  jne    11889 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1589>
+       0 :   117cc:  cmp    $0x40000000,%r10d
+      18 :   117d3:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       5 :   117d9:  cmp    %r15,%rcx
+       9 :   117dc:  ja     117b8 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x14b8>
+       0 :   117de:  jmp    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   117e3:  mov    0x58(%rsp),%rcx
+       0 :   117e8:  xor    %r10d,%r10d
+       0 :   117eb:  jmp    11811 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1511>
+       0 :   117ed:  nopl   (%rax)
+       0 :   117f0:  movzbl (%r15),%edx
+       0 :   117f4:  add    $0x1,%r15
+       0 :   117f8:  add    %edx,%r10d
+       0 :   117fb:  cmp    $0xff,%dl
+       0 :   117fe:  jne    1189b <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x159b>
+       0 :   11804:  cmp    $0x40000000,%r10d
+       0 :   1180b:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   11811:  cmp    %r15,%rcx
+       0 :   11814:  ja     117f0 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x14f0>
+       0 :   11816:  jmp    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1181b:  mov    0x48(%rsp),%rcx
+       0 :   11820:  xor    %r10d,%r10d
+       0 :   11823:  jmp    11845 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1545>
+       0 :   11825:  nopl   (%rax)
+       0 :   11828:  movzbl 0x0(%rbp),%edx
+       0 :   1182c:  add    $0x1,%rbp
+       0 :   11830:  add    %edx,%r10d
+       0 :   11833:  cmp    $0xff,%dl
+       0 :   11836:  jne    11877 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1577>
+       0 :   11838:  cmp    $0x40000000,%r10d
+       0 :   1183f:  ja     10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   11845:  cmp    %rbp,%rcx
+       0 :   11848:  ja     11828 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x1528>
+       0 :   1184a:  jmp    10650 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x350>
+       0 :   1184f:  add    $0x3f,%eax
+       0 :   11852:  jmp    10e19 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xb19>
+       0 :   11857:  add    $0x3f,%eax
+       0 :   1185a:  jmp    11081 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xd81>
+       0 :   1185f:  add    $0x3f,%edx
+       0 :   11862:  jmp    10b76 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x876>
+       0 :   11867:  add    $0x3f,%edx
+       0 :   1186a:  jmp    1085e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x55e>
+       0 :   1186f:  add    $0x3f,%edx
+      15 :   11872:  jmp    1053e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x23e>
+       0 :   11877:  lea    0x41(%r10),%r14d
+       0 :   1187b:  jmp    10e8e <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xb8e>
+       0 :   11880:  lea    0x41(%r10),%r14d
+       0 :   11884:  jmp    110f6 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0xdf6>
+       0 :   11889:  lea    0x41(%r10),%r13d
+      41 :   1188d:  jmp    105a9 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x2a9>
+       0 :   11892:  lea    0x41(%r10),%r13d
+       0 :   11896:  jmp    10be1 <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x8e1>
+       0 :   1189b:  lea    0x41(%r10),%r14d
+       0 :   1189f:  jmp    108cd <axf_dec_block(unsigned char const*, unsigned long, unsigned char*, unsigned int, unsigned int) [clone .avx2.0]+0x5cd>

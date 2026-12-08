@@ -1,0 +1,1 @@
+{"direct_instructions": {"distance_check": 27611928, "literal_copy": 55864546, "loop": 20708946, "match_copy": 76052693, "token_parse": 96641748}, "distance_lt32": 0, "exact": 366269, "guarded_direct": 6902982, "literal_extra_copies": 128138, "match_extra_steps": 638443, "match_long": 638443, "tokens": 7269251}
