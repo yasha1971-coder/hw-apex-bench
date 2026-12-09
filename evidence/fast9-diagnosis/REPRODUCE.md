@@ -5,6 +5,9 @@ on ace-core. Supply paths to the FAST9-1 TurboBench checkout, Silesia tar,
 existing `archives` subdirectory, and frozen `benchmark_buffer.h`. Scripts
 expect the BUS `bench-lock` tool on the host. `run.py` resumes accepted
 observations from `observations.jsonl` in its work directory.
+Longer timer and prefault commands wait for start load1 below 0.23 to leave
+headroom for an update from the benchmark itself. All accepted commands
+still require load1 below 0.30 at the end.
 
 ```bash
 evidence=/absolute/path/to/evidence/fast9-diagnosis

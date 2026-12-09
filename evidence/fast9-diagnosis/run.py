@@ -38,7 +38,10 @@ def load1(receipt):
 def locked(work, source, archive, case, point):
     binary, layout, timer, scalar = CASES[case]
     before = boundary()
-    if load1(before) >= 0.30:
+    # Leave headroom for one load-average update during the longer command.
+    # The same end-of-observation gate applies to every case.
+    start_limit = 0.23 if timer == "tb" or layout == "prefault" else 0.30
+    if load1(before) >= start_limit:
         return {"status": "WAIT", "start": before}
     env = {**os.environ, "LC_ALL": "C"}
     env.pop("ACEAPEX_FAST_DEC", None)
