@@ -49,10 +49,11 @@ def summarize(path):
                                          for pair in speed] for p in ("fast9", "misa3")})
         out["cases"][case] = case_out
     reference = out["cases"]["reference"].get("margin_percent")
-    if reference is not None:
-        for case in out["cases"].values():
-            if "margin_percent" in case:
-                case["delta_vs_reference_pp"] = case["margin_percent"] - reference
+    eager_reference = out["cases"]["reference-eager"].get("margin_percent")
+    for name, case in out["cases"].items():
+        base = eager_reference if name in ("joint", "reference-eager", "malloc-eager") else reference
+        if base is not None and "margin_percent" in case:
+            case["delta_vs_reference_pp"] = case["margin_percent"] - base
     control = out["cases"]["tuning-auto"].get("margin_percent")
     scalar = out["cases"]["scalar"].get("margin_percent")
     if control is not None and scalar is not None:

@@ -13,9 +13,11 @@ CASES = {
     "reference": ("official", "huge", "steady", False),
     "malloc": ("official", "malloc", "steady", False),
     "timer": ("official", "huge", "tb", False),
-    "joint": ("official", "malloc", "tb", False),
+    "joint": ("official-prefault", "prefault", "tb", False),
     "tuning-auto": ("tuning", "huge", "steady", False),
     "scalar": ("tuning", "huge", "steady", True),
+    "reference-eager": ("official-prefault", "huge", "steady", False),
+    "malloc-eager": ("official-prefault", "prefault", "steady", False),
 }
 FIELDS = ("original", "stored", "iterations", "first_seconds", "best_seconds", "mbps", "in_offset", "out_offset",
           "in_huge", "out_huge")
@@ -57,7 +59,7 @@ def locked(work, source, archive, case, point):
             "byte_equal": True, **values}
 
 
-def suite(work, source, archives):
+def suite(work, source, archives, cases):
     log = work / "observations.jsonl"
     accepted = {}
     if log.exists():
@@ -95,7 +97,7 @@ def suite(work, source, archives):
                 return row["mbps"]
             time.sleep(8)
 
-    for case in CASES:
+    for case in cases:
         for number in range(1, 6):
             for attempt in range(1, 4):
                 order = "AB" if number % 2 else "BA"
@@ -119,4 +121,8 @@ if __name__ == "__main__":
         work, source, archive = (Path(arg).resolve() for arg in sys.argv[2:5])
         print(json.dumps(locked(work, source, archive, *sys.argv[5:])))
     else:
-        suite(*(Path(arg).resolve() for arg in sys.argv[1:]))
+        paths = (Path(arg).resolve() for arg in sys.argv[1:4])
+        cases = sys.argv[4:] or CASES
+        if any(case not in CASES for case in cases):
+            raise ValueError(f"unknown cases {cases}")
+        suite(*paths, cases)

@@ -27,10 +27,15 @@ void read(const fs::path& path, uint8_t* data, size_t size) {
     if (!file.read(reinterpret_cast<char*>(data), size)) throw std::runtime_error("read input");
 }
 
-HeapBuffer heap_buffer(size_t size) {
+HeapBuffer heap_buffer(size_t size, bool prefault) {
     HeapBuffer allocation(static_cast<uint8_t*>(std::malloc(size)), &std::free);
     if (!allocation) throw std::runtime_error("malloc");
-    std::memset(allocation.get(), 0, size);
+    if (prefault) {
+        volatile uint8_t* bytes = allocation.get();
+        for (size_t i = 0; i < size; ++i) bytes[i] = 0;
+    } else {
+        std::memset(allocation.get(), 0, size);
+    }
     return allocation;
 }
 
@@ -50,7 +55,7 @@ size_t anon_huge_bytes(const uint8_t* ptr) {
     throw std::runtime_error("buffer mapping unavailable");
 }
 
-void measure(const fs::path& source, const fs::path& archive, bool fast9, bool huge, bool tb_timer) {
+void measure(const fs::path& source, const fs::path& archive, bool fast9, bool huge, bool prefault, bool tb_timer) {
     const size_t length = fs::file_size(source), stored = fs::file_size(archive);
     std::vector<uint8_t> reference(length);
     read(source, reference.data(), length);
@@ -67,9 +72,9 @@ void measure(const fs::path& source, const fs::path& archive, bool fast9, bool h
     } else {
         // TurboBench plugfile: source, compressed-output and decoded-output
         // allocations in that order, with fac=1.3, INOVD=4096 and -C3.
-        source_reserve = heap_buffer(length + 4096);
-        heap_in = heap_buffer(static_cast<size_t>(length * 1.3) + 10 * 1024 * 1024);
-        heap_out = heap_buffer((length + 4096) * 3);
+        source_reserve = heap_buffer(length + 4096, prefault);
+        heap_in = heap_buffer(static_cast<size_t>(length * 1.3) + 10 * 1024 * 1024, prefault);
+        heap_out = heap_buffer((length + 4096) * 3, prefault);
         in = heap_in.get();
         out = heap_out.get();
     }
@@ -126,9 +131,9 @@ int main(int argc, char** argv) {
     try {
         if (argc != 6) return 2;
         const std::string point = argv[3], memory = argv[4], timer = argv[5];
-        if ((point != "fast9" && point != "misa3") || (memory != "huge" && memory != "malloc") ||
+        if ((point != "fast9" && point != "misa3") || (memory != "huge" && memory != "malloc" && memory != "prefault") ||
             (timer != "steady" && timer != "tb")) return 2;
-        measure(argv[1], argv[2], point == "fast9", memory == "huge", timer == "tb");
+        measure(argv[1], argv[2], point == "fast9", memory == "huge", memory == "prefault", timer == "tb");
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
