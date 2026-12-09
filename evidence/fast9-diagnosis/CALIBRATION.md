@@ -50,3 +50,16 @@ its original position up to three attempts, retain every attempt, and
 stop that condition if the threshold cannot be met. Timing samples require
 load1 <0.30 at both boundaries, the OVH-BENCH lock, verified page backing,
 and byte equality. Keep all rejected attempts. No change to codec sources.
+
+## Allocation correction before the repeat
+
+The original malloc case stopped after its third A/A pair failed three
+attempts (1.3313%, 2.3695%, 1.7843%). Disassembly showed that GCC folded the
+diagnostic `malloc` plus zero fill into `calloc`. TurboBench physically
+writes each byte through its volatile `vmemset`. Preserve the aborted
+observations. For the joint case and a fresh allocation-only comparison,
+use explicit volatile zero writes over the original three TurboBench
+reserves. Use the same revised harness binary for an additional huge-page
+reference. Keep five pairs, the original 0.5% gate and three attempts per
+control pair. The loop-only and decoder controls retain their original
+binaries. Forecasts and the 2-point attribution threshold stay fixed.
