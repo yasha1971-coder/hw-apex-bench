@@ -1,0 +1,505 @@
+
+bench:     file format elf64-x86-64
+
+
+Disassembly of section .init:
+
+Disassembly of section .plt:
+
+Disassembly of section .plt.got:
+
+Disassembly of section .text:
+
+000000000000c970 <_Z16wide_copy_decodePKhmPhm>:
+    c970:	f3 0f 1e fa          	endbr64
+    c974:	55                   	push   %rbp
+    c975:	49 89 f1             	mov    %rsi,%r9
+    c978:	48 89 e5             	mov    %rsp,%rbp
+    c97b:	41 57                	push   %r15
+    c97d:	41 56                	push   %r14
+    c97f:	41 55                	push   %r13
+    c981:	41 54                	push   %r12
+    c983:	53                   	push   %rbx
+    c984:	48 83 e4 e0          	and    $0xffffffffffffffe0,%rsp
+    c988:	48 81 ec a0 00 00 00 	sub    $0xa0,%rsp
+    c98f:	48 83 fe 43          	cmp    $0x43,%rsi
+    c993:	0f 86 d9 06 00 00    	jbe    d072 <_Z16wide_copy_decodePKhmPhm+0x702>
+    c999:	c6 84 24 8f 00 00 00 00 	movb   $0x0,0x8f(%rsp)
+    c9a1:	49 89 ff             	mov    %rdi,%r15
+    c9a4:	48 b8 41 43 45 50 58 32 00 00 	movabs $0x325850454341,%rax
+    c9ae:	48 39 07             	cmp    %rax,(%rdi)
+    c9b1:	75 06                	jne    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    c9b3:	83 7f 08 03          	cmpl   $0x3,0x8(%rdi)
+    c9b7:	74 17                	je     c9d0 <_Z16wide_copy_decodePKhmPhm+0x60>
+    c9b9:	0f b6 84 24 8f 00 00 00 	movzbl 0x8f(%rsp),%eax
+    c9c1:	48 8d 65 d8          	lea    -0x28(%rbp),%rsp
+    c9c5:	5b                   	pop    %rbx
+    c9c6:	41 5c                	pop    %r12
+    c9c8:	41 5d                	pop    %r13
+    c9ca:	41 5e                	pop    %r14
+    c9cc:	41 5f                	pop    %r15
+    c9ce:	5d                   	pop    %rbp
+    c9cf:	c3                   	ret
+    c9d0:	49 8b 5f 0c          	mov    0xc(%r15),%rbx
+    c9d4:	45 8b 77 18          	mov    0x18(%r15),%r14d
+    c9d8:	48 89 d7             	mov    %rdx,%rdi
+    c9db:	48 89 ce             	mov    %rcx,%rsi
+    c9de:	49 83 7f 34 00       	cmpq   $0x0,0x34(%r15)
+    c9e3:	41 8b 57 14          	mov    0x14(%r15),%edx
+    c9e7:	41 8b 4f 24          	mov    0x24(%r15),%ecx
+    c9eb:	45 8b 5f 28          	mov    0x28(%r15),%r11d
+    c9ef:	48 89 9c 24 90 00 00 00 	mov    %rbx,0x90(%rsp)
+    c9f7:	44 89 b4 24 88 00 00 00 	mov    %r14d,0x88(%rsp)
+    c9ff:	4d 8b 57 2c          	mov    0x2c(%r15),%r10
+    ca03:	75 b4                	jne    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    ca05:	49 83 7f 3c 00       	cmpq   $0x0,0x3c(%r15)
+    ca0a:	0f 95 c0             	setne  %al
+    ca0d:	83 f9 01             	cmp    $0x1,%ecx
+    ca10:	0f 95 c1             	setne  %cl
+    ca13:	09 c8                	or     %ecx,%eax
+    ca15:	41 8d 4b fc          	lea    -0x4(%r11),%ecx
+    ca19:	83 f9 1c             	cmp    $0x1c,%ecx
+    ca1c:	0f 97 c1             	seta   %cl
+    ca1f:	08 c8                	or     %cl,%al
+    ca21:	75 96                	jne    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    ca23:	8d 42 ff             	lea    -0x1(%rdx),%eax
+    ca26:	3d ff ff 0f 00       	cmp    $0xfffff,%eax
+    ca2b:	0f 97 c0             	seta   %al
+    ca2e:	45 85 f6             	test   %r14d,%r14d
+    ca31:	0f 94 c1             	sete   %cl
+    ca34:	09 c8                	or     %ecx,%eax
+    ca36:	48 85 db             	test   %rbx,%rbx
+    ca39:	0f 94 c1             	sete   %cl
+    ca3c:	08 c8                	or     %cl,%al
+    ca3e:	88 84 24 8f 00 00 00 	mov    %al,0x8f(%rsp)
+    ca45:	0f 85 27 06 00 00    	jne    d072 <_Z16wide_copy_decodePKhmPhm+0x702>
+    ca4b:	44 89 f1             	mov    %r14d,%ecx
+    ca4e:	48 89 d0             	mov    %rdx,%rax
+    ca51:	48 89 94 24 80 00 00 00 	mov    %rdx,0x80(%rsp)
+    ca59:	48 0f af c1          	imul   %rcx,%rax
+    ca5d:	48 39 c3             	cmp    %rax,%rbx
+    ca60:	0f 87 53 ff ff ff    	ja     c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    ca66:	41 8d 46 ff          	lea    -0x1(%r14),%eax
+    ca6a:	48 0f af c2          	imul   %rdx,%rax
+    ca6e:	48 39 c3             	cmp    %rax,%rbx
+    ca71:	0f 86 42 ff ff ff    	jbe    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    ca77:	48 ba 5f 43 79 0d e5 35 94 d7 	movabs $0xd79435e50d79435f,%rdx
+    ca81:	4c 89 d0             	mov    %r10,%rax
+    ca84:	48 f7 e2             	mul    %rdx
+    ca87:	48 c1 ea 06          	shr    $0x6,%rdx
+    ca8b:	48 39 d1             	cmp    %rdx,%rcx
+    ca8e:	0f 87 25 ff ff ff    	ja     c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    ca94:	48 8d 04 cd 08 00 00 00 	lea    0x8(,%rcx,8),%rax
+    ca9c:	48 8d 50 44          	lea    0x44(%rax),%rdx
+    caa0:	48 89 54 24 78       	mov    %rdx,0x78(%rsp)
+    caa5:	49 39 d1             	cmp    %rdx,%r9
+    caa8:	0f 82 0b ff ff ff    	jb     c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    caae:	49 29 d1             	sub    %rdx,%r9
+    cab1:	4d 39 d1             	cmp    %r10,%r9
+    cab4:	0f 82 ff fe ff ff    	jb     c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    caba:	4d 8b 47 44          	mov    0x44(%r15),%r8
+    cabe:	4d 85 c0             	test   %r8,%r8
+    cac1:	0f 85 f2 fe ff ff    	jne    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    cac7:	4d 39 54 07 3c       	cmp    %r10,0x3c(%r15,%rax,1)
+    cacc:	0f 85 e7 fe ff ff    	jne    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    cad2:	4d 8b 4f 4c          	mov    0x4c(%r15),%r9
+    cad6:	31 d2                	xor    %edx,%edx
+    cad8:	b8 01 00 00 00       	mov    $0x1,%eax
+    cadd:	eb 04                	jmp    cae3 <_Z16wide_copy_decodePKhmPhm+0x173>
+    cadf:	90                   	nop
+    cae0:	4d 89 d1             	mov    %r10,%r9
+    cae3:	4d 89 ca             	mov    %r9,%r10
+    cae6:	49 29 d2             	sub    %rdx,%r10
+    cae9:	49 83 fa 4b          	cmp    $0x4b,%r10
+    caed:	0f 86 c6 fe ff ff    	jbe    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    caf3:	48 83 c0 01          	add    $0x1,%rax
+    caf7:	48 39 c8             	cmp    %rcx,%rax
+    cafa:	77 12                	ja     cb0e <_Z16wide_copy_decodePKhmPhm+0x19e>
+    cafc:	4d 8b 54 c7 44       	mov    0x44(%r15,%rax,8),%r10
+    cb01:	4c 89 ca             	mov    %r9,%rdx
+    cb04:	4d 39 ca             	cmp    %r9,%r10
+    cb07:	73 d7                	jae    cae0 <_Z16wide_copy_decodePKhmPhm+0x170>
+    cb09:	e9 ab fe ff ff       	jmp    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    cb0e:	48 3b b4 24 90 00 00 00 	cmp    0x90(%rsp),%rsi
+    cb16:	0f 85 9d fe ff ff    	jne    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    cb1c:	41 83 fb 05          	cmp    $0x5,%r11d
+    cb20:	0f 85 93 fe ff ff    	jne    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    cb26:	4c 89 7c 24 70       	mov    %r15,0x70(%rsp)
+    cb2b:	49 89 fb             	mov    %rdi,%r11
+    cb2e:	4d 89 c7             	mov    %r8,%r15
+    cb31:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+    cb38:	48 8b 5c 24 70       	mov    0x70(%rsp),%rbx
+    cb3d:	4a 8b 54 fb 4c       	mov    0x4c(%rbx,%r15,8),%rdx
+    cb42:	4a 8b 44 fb 44       	mov    0x44(%rbx,%r15,8),%rax
+    cb47:	48 89 94 24 98 00 00 00 	mov    %rdx,0x98(%rsp)
+    cb4f:	48 29 c2             	sub    %rax,%rdx
+    cb52:	48 83 fa 4b          	cmp    $0x4b,%rdx
+    cb56:	0f 86 5d fe ff ff    	jbe    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    cb5c:	48 03 44 24 78       	add    0x78(%rsp),%rax
+    cb61:	48 01 d8             	add    %rbx,%rax
+    cb64:	8b 08                	mov    (%rax),%ecx
+    cb66:	8b 58 08             	mov    0x8(%rax),%ebx
+    cb69:	48 8d 34 8d 0c 00 00 00 	lea    0xc(,%rcx,4),%rsi
+    cb71:	8b 48 04             	mov    0x4(%rax),%ecx
+    cb74:	89 5c 24 6c          	mov    %ebx,0x6c(%rsp)
+    cb78:	48 8d 7c 0e 40       	lea    0x40(%rsi,%rcx,1),%rdi
+    cb7d:	48 39 fa             	cmp    %rdi,%rdx
+    cb80:	0f 82 33 fe ff ff    	jb     c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    cb86:	4c 8d 14 30          	lea    (%rax,%rsi,1),%r10
+    cb8a:	4c 8d 74 10 c0       	lea    -0x40(%rax,%rdx,1),%r14
+    cb8f:	48 8b 94 24 80 00 00 00 	mov    0x80(%rsp),%rdx
+    cb97:	4c 89 db             	mov    %r11,%rbx
+    cb9a:	4c 8d 60 0c          	lea    0xc(%rax),%r12
+    cb9e:	48 8b 84 24 90 00 00 00 	mov    0x90(%rsp),%rax
+    cba6:	4d 8d 2c 0a          	lea    (%r10,%rcx,1),%r13
+    cbaa:	4c 89 54 24 60       	mov    %r10,0x60(%rsp)
+    cbaf:	4c 89 6c 24 58       	mov    %r13,0x58(%rsp)
+    cbb4:	48 39 c2             	cmp    %rax,%rdx
+    cbb7:	48 0f 46 c2          	cmovbe %rdx,%rax
+    cbbb:	4c 01 d8             	add    %r11,%rax
+    cbbe:	48 89 84 24 98 00 00 00 	mov    %rax,0x98(%rsp)
+    cbc6:	4d 39 e2             	cmp    %r12,%r10
+    cbc9:	0f 86 7f 03 00 00    	jbe    cf4e <_Z16wide_copy_decodePKhmPhm+0x5de>
+    cbcf:	48 8b 84 24 98 00 00 00 	mov    0x98(%rsp),%rax
+    cbd7:	4c 89 d6             	mov    %r10,%rsi
+    cbda:	4c 29 e6             	sub    %r12,%rsi
+    cbdd:	48 29 d8             	sub    %rbx,%rax
+    cbe0:	48 c1 ee 04          	shr    $0x4,%rsi
+    cbe4:	48 83 f8 1f          	cmp    $0x1f,%rax
+    cbe8:	0f 87 7a 01 00 00    	ja     cd68 <_Z16wide_copy_decodePKhmPhm+0x3f8>
+    cbee:	4d 39 ee             	cmp    %r13,%r14
+    cbf1:	0f 82 69 03 00 00    	jb     cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    cbf7:	45 8b 04 24          	mov    (%r12),%r8d
+    cbfb:	44 89 c0             	mov    %r8d,%eax
+    cbfe:	83 e0 3f             	and    $0x3f,%eax
+    cc01:	83 f8 3f             	cmp    $0x3f,%eax
+    cc04:	0f 84 da 03 00 00    	je     cfe4 <_Z16wide_copy_decodePKhmPhm+0x674>
+    cc0a:	4c 89 f2             	mov    %r14,%rdx
+    cc0d:	89 c1                	mov    %eax,%ecx
+    cc0f:	4c 29 ea             	sub    %r13,%rdx
+    cc12:	48 39 ca             	cmp    %rcx,%rdx
+    cc15:	0f 82 45 03 00 00    	jb     cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    cc1b:	48 8b 94 24 98 00 00 00 	mov    0x98(%rsp),%rdx
+    cc23:	48 29 da             	sub    %rbx,%rdx
+    cc26:	48 39 d1             	cmp    %rdx,%rcx
+    cc29:	0f 87 31 03 00 00    	ja     cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    cc2f:	48 8d 71 20          	lea    0x20(%rcx),%rsi
+    cc33:	48 39 f2             	cmp    %rsi,%rdx
+    cc36:	0f 83 ec 03 00 00    	jae    d028 <_Z16wide_copy_decodePKhmPhm+0x6b8>
+    cc3c:	48 89 ca             	mov    %rcx,%rdx
+    cc3f:	4c 89 ee             	mov    %r13,%rsi
+    cc42:	48 89 df             	mov    %rbx,%rdi
+    cc45:	4c 89 5c 24 38       	mov    %r11,0x38(%rsp)
+    cc4a:	4c 89 54 24 40       	mov    %r10,0x40(%rsp)
+    cc4f:	44 89 44 24 48       	mov    %r8d,0x48(%rsp)
+    cc54:	48 89 4c 24 50       	mov    %rcx,0x50(%rsp)
+    cc59:	c5 f8 77             	vzeroupper
+    cc5c:	e8 bf 76 ff ff       	call   4320 <memcpy@plt>
+    cc61:	4c 8b 5c 24 38       	mov    0x38(%rsp),%r11
+    cc66:	4c 8b 54 24 40       	mov    0x40(%rsp),%r10
+    cc6b:	44 8b 44 24 48       	mov    0x48(%rsp),%r8d
+    cc70:	48 8b 4c 24 50       	mov    0x50(%rsp),%rcx
+    cc75:	44 89 c0             	mov    %r8d,%eax
+    cc78:	48 01 cb             	add    %rcx,%rbx
+    cc7b:	c1 e8 0c             	shr    $0xc,%eax
+    cc7e:	8d 50 40             	lea    0x40(%rax),%edx
+    cc81:	48 89 d8             	mov    %rbx,%rax
+    cc84:	4c 29 d8             	sub    %r11,%rax
+    cc87:	89 54 24 40          	mov    %edx,0x40(%rsp)
+    cc8b:	48 89 54 24 48       	mov    %rdx,0x48(%rsp)
+    cc90:	48 39 d0             	cmp    %rdx,%rax
+    cc93:	0f 82 c7 02 00 00    	jb     cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    cc99:	44 89 c0             	mov    %r8d,%eax
+    cc9c:	c1 e8 06             	shr    $0x6,%eax
+    cc9f:	83 e0 3f             	and    $0x3f,%eax
+    cca2:	8d 50 05             	lea    0x5(%rax),%edx
+    cca5:	89 54 24 50          	mov    %edx,0x50(%rsp)
+    cca9:	83 f8 3f             	cmp    $0x3f,%eax
+    ccac:	0f 84 cd 03 00 00    	je     d07f <_Z16wide_copy_decodePKhmPhm+0x70f>
+    ccb2:	48 8b 84 24 98 00 00 00 	mov    0x98(%rsp),%rax
+    ccba:	8b 54 24 50          	mov    0x50(%rsp),%edx
+    ccbe:	48 29 d8             	sub    %rbx,%rax
+    ccc1:	48 89 54 24 38       	mov    %rdx,0x38(%rsp)
+    ccc6:	48 39 d0             	cmp    %rdx,%rax
+    ccc9:	0f 82 91 02 00 00    	jb     cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    cccf:	48 83 c2 20          	add    $0x20,%rdx
+    ccd3:	45 31 c9             	xor    %r9d,%r9d
+    ccd6:	48 39 d0             	cmp    %rdx,%rax
+    ccd9:	0f 83 e2 03 00 00    	jae    d0c1 <_Z16wide_copy_decodePKhmPhm+0x751>
+    ccdf:	4c 89 64 24 28       	mov    %r12,0x28(%rsp)
+    cce4:	49 89 dc             	mov    %rbx,%r12
+    cce7:	44 89 cb             	mov    %r9d,%ebx
+    ccea:	4c 89 54 24 30       	mov    %r10,0x30(%rsp)
+    ccef:	48 89 4c 24 20       	mov    %rcx,0x20(%rsp)
+    ccf4:	4c 89 6c 24 18       	mov    %r13,0x18(%rsp)
+    ccf9:	4c 89 5c 24 10       	mov    %r11,0x10(%rsp)
+    ccfe:	c5 f8 77             	vzeroupper
+    cd01:	8b 4c 24 50          	mov    0x50(%rsp),%ecx
+    cd05:	8b 44 24 40          	mov    0x40(%rsp),%eax
+    cd09:	29 d9                	sub    %ebx,%ecx
+    cd0b:	39 c1                	cmp    %eax,%ecx
+    cd0d:	41 89 cd             	mov    %ecx,%r13d
+    cd10:	44 0f 47 e8          	cmova  %eax,%r13d
+    cd14:	89 d8                	mov    %ebx,%eax
+    cd16:	49 8d 3c 04          	lea    (%r12,%rax,1),%rdi
+    cd1a:	48 2b 44 24 48       	sub    0x48(%rsp),%rax
+    cd1f:	44 89 ea             	mov    %r13d,%edx
+    cd22:	49 8d 34 04          	lea    (%r12,%rax,1),%rsi
+    cd26:	44 01 eb             	add    %r13d,%ebx
+    cd29:	e8 f2 75 ff ff       	call   4320 <memcpy@plt>
+    cd2e:	3b 5c 24 50          	cmp    0x50(%rsp),%ebx
+    cd32:	72 cd                	jb     cd01 <_Z16wide_copy_decodePKhmPhm+0x391>
+    cd34:	4c 89 e3             	mov    %r12,%rbx
+    cd37:	4c 8b 54 24 30       	mov    0x30(%rsp),%r10
+    cd3c:	48 8b 4c 24 20       	mov    0x20(%rsp),%rcx
+    cd41:	4c 8b 64 24 28       	mov    0x28(%rsp),%r12
+    cd46:	4c 8b 6c 24 18       	mov    0x18(%rsp),%r13
+    cd4b:	4c 8b 5c 24 10       	mov    0x10(%rsp),%r11
+    cd50:	49 83 c4 04          	add    $0x4,%r12
+    cd54:	49 01 cd             	add    %rcx,%r13
+    cd57:	48 03 5c 24 38       	add    0x38(%rsp),%rbx
+    cd5c:	e9 65 fe ff ff       	jmp    cbc6 <_Z16wide_copy_decodePKhmPhm+0x256>
+    cd61:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+    cd68:	48 8d 50 e1          	lea    -0x1f(%rax),%rdx
+    cd6c:	4c 89 f1             	mov    %r14,%rcx
+    cd6f:	48 b8 ab aa aa aa aa aa aa aa 	movabs $0xaaaaaaaaaaaaaaab,%rax
+    cd79:	48 f7 e2             	mul    %rdx
+    cd7c:	4c 29 e9             	sub    %r13,%rcx
+    cd7f:	48 83 c1 40          	add    $0x40,%rcx
+    cd83:	48 c1 e9 06          	shr    $0x6,%rcx
+    cd87:	48 c1 ea 07          	shr    $0x7,%rdx
+    cd8b:	48 39 d1             	cmp    %rdx,%rcx
+    cd8e:	48 0f 47 ca          	cmova  %rdx,%rcx
+    cd92:	48 39 f1             	cmp    %rsi,%rcx
+    cd95:	48 0f 47 ce          	cmova  %rsi,%rcx
+    cd99:	48 c1 e1 04          	shl    $0x4,%rcx
+    cd9d:	49 8d 14 0c          	lea    (%r12,%rcx,1),%rdx
+    cda1:	4c 39 e2             	cmp    %r12,%rdx
+    cda4:	0f 86 44 fe ff ff    	jbe    cbee <_Z16wide_copy_decodePKhmPhm+0x27e>
+    cdaa:	41 8b 04 24          	mov    (%r12),%eax
+    cdae:	89 c1                	mov    %eax,%ecx
+    cdb0:	89 c6                	mov    %eax,%esi
+    cdb2:	c1 e8 0c             	shr    $0xc,%eax
+    cdb5:	c1 e9 06             	shr    $0x6,%ecx
+    cdb8:	83 e6 3f             	and    $0x3f,%esi
+    cdbb:	83 c0 40             	add    $0x40,%eax
+    cdbe:	83 e1 3f             	and    $0x3f,%ecx
+    cdc1:	83 c1 05             	add    $0x5,%ecx
+    cdc4:	83 fe 10             	cmp    $0x10,%esi
+    cdc7:	0f 87 73 01 00 00    	ja     cf40 <_Z16wide_copy_decodePKhmPhm+0x5d0>
+    cdcd:	83 f9 20             	cmp    $0x20,%ecx
+    cdd0:	0f 87 6a 01 00 00    	ja     cf40 <_Z16wide_copy_decodePKhmPhm+0x5d0>
+    cdd6:	48 89 df             	mov    %rbx,%rdi
+    cdd9:	4c 29 df             	sub    %r11,%rdi
+    cddc:	48 01 f7             	add    %rsi,%rdi
+    cddf:	48 39 c7             	cmp    %rax,%rdi
+    cde2:	0f 82 58 01 00 00    	jb     cf40 <_Z16wide_copy_decodePKhmPhm+0x5d0>
+    cde8:	c4 c1 7a 6f 45 00    	vmovdqu 0x0(%r13),%xmm0
+    cdee:	49 01 f5             	add    %rsi,%r13
+    cdf1:	c5 fa 7f 03          	vmovdqu %xmm0,(%rbx)
+    cdf5:	48 01 f3             	add    %rsi,%rbx
+    cdf8:	48 89 de             	mov    %rbx,%rsi
+    cdfb:	48 29 c6             	sub    %rax,%rsi
+    cdfe:	c5 fe 6f 0e          	vmovdqu (%rsi),%ymm1
+    ce02:	49 8d 74 24 04       	lea    0x4(%r12),%rsi
+    ce07:	c5 fe 7f 0b          	vmovdqu %ymm1,(%rbx)
+    ce0b:	41 8b 44 24 04       	mov    0x4(%r12),%eax
+    ce10:	48 01 cb             	add    %rcx,%rbx
+    ce13:	89 c1                	mov    %eax,%ecx
+    ce15:	89 c7                	mov    %eax,%edi
+    ce17:	c1 e8 0c             	shr    $0xc,%eax
+    ce1a:	c1 e9 06             	shr    $0x6,%ecx
+    ce1d:	83 e7 3f             	and    $0x3f,%edi
+    ce20:	83 c0 40             	add    $0x40,%eax
+    ce23:	83 e1 3f             	and    $0x3f,%ecx
+    ce26:	83 c1 05             	add    $0x5,%ecx
+    ce29:	83 ff 10             	cmp    $0x10,%edi
+    ce2c:	0f 87 3e 01 00 00    	ja     cf70 <_Z16wide_copy_decodePKhmPhm+0x600>
+    ce32:	83 f9 20             	cmp    $0x20,%ecx
+    ce35:	0f 87 35 01 00 00    	ja     cf70 <_Z16wide_copy_decodePKhmPhm+0x600>
+    ce3b:	49 89 d8             	mov    %rbx,%r8
+    ce3e:	4d 29 d8             	sub    %r11,%r8
+    ce41:	49 01 f8             	add    %rdi,%r8
+    ce44:	49 39 c0             	cmp    %rax,%r8
+    ce47:	0f 82 23 01 00 00    	jb     cf70 <_Z16wide_copy_decodePKhmPhm+0x600>
+    ce4d:	c4 c1 7a 6f 55 00    	vmovdqu 0x0(%r13),%xmm2
+    ce53:	49 01 fd             	add    %rdi,%r13
+    ce56:	c5 fa 7f 13          	vmovdqu %xmm2,(%rbx)
+    ce5a:	48 01 fb             	add    %rdi,%rbx
+    ce5d:	48 89 de             	mov    %rbx,%rsi
+    ce60:	48 29 c6             	sub    %rax,%rsi
+    ce63:	c5 fe 6f 1e          	vmovdqu (%rsi),%ymm3
+    ce67:	49 8d 74 24 08       	lea    0x8(%r12),%rsi
+    ce6c:	c5 fe 7f 1b          	vmovdqu %ymm3,(%rbx)
+    ce70:	41 8b 44 24 08       	mov    0x8(%r12),%eax
+    ce75:	48 01 cb             	add    %rcx,%rbx
+    ce78:	89 c1                	mov    %eax,%ecx
+    ce7a:	89 c7                	mov    %eax,%edi
+    ce7c:	c1 e8 0c             	shr    $0xc,%eax
+    ce7f:	c1 e9 06             	shr    $0x6,%ecx
+    ce82:	83 e7 3f             	and    $0x3f,%edi
+    ce85:	83 c0 40             	add    $0x40,%eax
+    ce88:	83 e1 3f             	and    $0x3f,%ecx
+    ce8b:	83 c1 05             	add    $0x5,%ecx
+    ce8e:	83 ff 10             	cmp    $0x10,%edi
+    ce91:	0f 87 d9 00 00 00    	ja     cf70 <_Z16wide_copy_decodePKhmPhm+0x600>
+    ce97:	83 f9 20             	cmp    $0x20,%ecx
+    ce9a:	0f 87 d0 00 00 00    	ja     cf70 <_Z16wide_copy_decodePKhmPhm+0x600>
+    cea0:	49 89 d8             	mov    %rbx,%r8
+    cea3:	4d 29 d8             	sub    %r11,%r8
+    cea6:	49 01 f8             	add    %rdi,%r8
+    cea9:	49 39 c0             	cmp    %rax,%r8
+    ceac:	0f 82 be 00 00 00    	jb     cf70 <_Z16wide_copy_decodePKhmPhm+0x600>
+    ceb2:	c4 c1 7a 6f 65 00    	vmovdqu 0x0(%r13),%xmm4
+    ceb8:	49 01 fd             	add    %rdi,%r13
+    cebb:	c5 fa 7f 23          	vmovdqu %xmm4,(%rbx)
+    cebf:	48 01 fb             	add    %rdi,%rbx
+    cec2:	48 89 de             	mov    %rbx,%rsi
+    cec5:	48 29 c6             	sub    %rax,%rsi
+    cec8:	c5 fe 6f 2e          	vmovdqu (%rsi),%ymm5
+    cecc:	49 8d 74 24 0c       	lea    0xc(%r12),%rsi
+    ced1:	c5 fe 7f 2b          	vmovdqu %ymm5,(%rbx)
+    ced5:	41 8b 44 24 0c       	mov    0xc(%r12),%eax
+    ceda:	48 01 cb             	add    %rcx,%rbx
+    cedd:	89 c1                	mov    %eax,%ecx
+    cedf:	89 c7                	mov    %eax,%edi
+    cee1:	c1 e8 0c             	shr    $0xc,%eax
+    cee4:	c1 e9 06             	shr    $0x6,%ecx
+    cee7:	83 e7 3f             	and    $0x3f,%edi
+    ceea:	83 c0 40             	add    $0x40,%eax
+    ceed:	83 e1 3f             	and    $0x3f,%ecx
+    cef0:	83 c1 05             	add    $0x5,%ecx
+    cef3:	83 ff 10             	cmp    $0x10,%edi
+    cef6:	77 78                	ja     cf70 <_Z16wide_copy_decodePKhmPhm+0x600>
+    cef8:	83 f9 20             	cmp    $0x20,%ecx
+    cefb:	77 73                	ja     cf70 <_Z16wide_copy_decodePKhmPhm+0x600>
+    cefd:	49 89 d8             	mov    %rbx,%r8
+    cf00:	4d 29 d8             	sub    %r11,%r8
+    cf03:	49 01 f8             	add    %rdi,%r8
+    cf06:	49 39 c0             	cmp    %rax,%r8
+    cf09:	72 65                	jb     cf70 <_Z16wide_copy_decodePKhmPhm+0x600>
+    cf0b:	c4 c1 7a 6f 75 00    	vmovdqu 0x0(%r13),%xmm6
+    cf11:	49 83 c4 10          	add    $0x10,%r12
+    cf15:	49 01 fd             	add    %rdi,%r13
+    cf18:	c5 fa 7f 33          	vmovdqu %xmm6,(%rbx)
+    cf1c:	48 01 fb             	add    %rdi,%rbx
+    cf1f:	48 89 de             	mov    %rbx,%rsi
+    cf22:	48 29 c6             	sub    %rax,%rsi
+    cf25:	c5 fe 6f 3e          	vmovdqu (%rsi),%ymm7
+    cf29:	c5 fe 7f 3b          	vmovdqu %ymm7,(%rbx)
+    cf2d:	48 01 cb             	add    %rcx,%rbx
+    cf30:	4c 39 e2             	cmp    %r12,%rdx
+    cf33:	0f 87 71 fe ff ff    	ja     cdaa <_Z16wide_copy_decodePKhmPhm+0x43a>
+    cf39:	0f 1f 80 00 00 00 00 	nopl   0x0(%rax)
+    cf40:	4d 39 ee             	cmp    %r13,%r14
+    cf43:	72 1b                	jb     cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    cf45:	4d 39 e2             	cmp    %r12,%r10
+    cf48:	0f 87 a9 fc ff ff    	ja     cbf7 <_Z16wide_copy_decodePKhmPhm+0x287>
+    cf4e:	48 8b 54 24 58       	mov    0x58(%rsp),%rdx
+    cf53:	48 39 54 24 60       	cmp    %rdx,0x60(%rsp)
+    cf58:	74 1b                	je     cf75 <_Z16wide_copy_decodePKhmPhm+0x605>
+    cf5a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+    cf60:	c5 f8 77             	vzeroupper
+    cf63:	e9 51 fa ff ff       	jmp    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    cf68:	0f 1f 84 00 00 00 00 00 	nopl   0x0(%rax,%rax,1)
+    cf70:	49 89 f4             	mov    %rsi,%r12
+    cf73:	eb cb                	jmp    cf40 <_Z16wide_copy_decodePKhmPhm+0x5d0>
+    cf75:	4c 89 f0             	mov    %r14,%rax
+    cf78:	8b 54 24 6c          	mov    0x6c(%rsp),%edx
+    cf7c:	4c 29 e8             	sub    %r13,%rax
+    cf7f:	48 39 c2             	cmp    %rax,%rdx
+    cf82:	75 dc                	jne    cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    cf84:	48 8b 84 24 98 00 00 00 	mov    0x98(%rsp),%rax
+    cf8c:	48 29 d8             	sub    %rbx,%rax
+    cf8f:	48 39 c2             	cmp    %rax,%rdx
+    cf92:	75 cc                	jne    cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    cf94:	4c 89 ee             	mov    %r13,%rsi
+    cf97:	48 89 df             	mov    %rbx,%rdi
+    cf9a:	4c 89 9c 24 98 00 00 00 	mov    %r11,0x98(%rsp)
+    cfa2:	c5 f8 77             	vzeroupper
+    cfa5:	e8 76 73 ff ff       	call   4320 <memcpy@plt>
+    cfaa:	48 8b 94 24 80 00 00 00 	mov    0x80(%rsp),%rdx
+    cfb2:	49 83 c7 01          	add    $0x1,%r15
+    cfb6:	4c 8b 9c 24 98 00 00 00 	mov    0x98(%rsp),%r11
+    cfbe:	48 29 94 24 90 00 00 00 	sub    %rdx,0x90(%rsp)
+    cfc6:	49 01 d3             	add    %rdx,%r11
+    cfc9:	44 39 bc 24 88 00 00 00 	cmp    %r15d,0x88(%rsp)
+    cfd1:	0f 87 61 fb ff ff    	ja     cb38 <_Z16wide_copy_decodePKhmPhm+0x1c8>
+    cfd7:	c6 84 24 8f 00 00 00 01 	movb   $0x1,0x8f(%rsp)
+    cfdf:	e9 d5 f9 ff ff       	jmp    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    cfe4:	48 8b 54 24 60       	mov    0x60(%rsp),%rdx
+    cfe9:	48 8b 7c 24 58       	mov    0x58(%rsp),%rdi
+    cfee:	31 c0                	xor    %eax,%eax
+    cff0:	eb 11                	jmp    d003 <_Z16wide_copy_decodePKhmPhm+0x693>
+    cff2:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+    cff8:	3d 00 00 00 40       	cmp    $0x40000000,%eax
+    cffd:	0f 87 5d ff ff ff    	ja     cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    d003:	48 39 d7             	cmp    %rdx,%rdi
+    d006:	0f 86 54 ff ff ff    	jbe    cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    d00c:	0f b6 32             	movzbl (%rdx),%esi
+    d00f:	48 83 c2 01          	add    $0x1,%rdx
+    d013:	01 f0                	add    %esi,%eax
+    d015:	40 80 fe ff          	cmp    $0xff,%sil
+    d019:	74 dd                	je     cff8 <_Z16wide_copy_decodePKhmPhm+0x688>
+    d01b:	48 89 54 24 60       	mov    %rdx,0x60(%rsp)
+    d020:	83 c0 3f             	add    $0x3f,%eax
+    d023:	e9 e2 fb ff ff       	jmp    cc0a <_Z16wide_copy_decodePKhmPhm+0x29a>
+    d028:	c4 c1 7a 6f 75 00    	vmovdqu 0x0(%r13),%xmm6
+    d02e:	be 20 00 00 00       	mov    $0x20,%esi
+    d033:	c5 fa 7f 33          	vmovdqu %xmm6,(%rbx)
+    d037:	c4 c1 7a 6f 7d 10    	vmovdqu 0x10(%r13),%xmm7
+    d03d:	c5 fa 7f 7b 10       	vmovdqu %xmm7,0x10(%rbx)
+    d042:	83 f8 20             	cmp    $0x20,%eax
+    d045:	0f 86 2a fc ff ff    	jbe    cc75 <_Z16wide_copy_decodePKhmPhm+0x305>
+    d04b:	89 f2                	mov    %esi,%edx
+    d04d:	83 c6 20             	add    $0x20,%esi
+    d050:	48 8d 3c 13          	lea    (%rbx,%rdx,1),%rdi
+    d054:	4c 01 ea             	add    %r13,%rdx
+    d057:	c5 fa 6f 32          	vmovdqu (%rdx),%xmm6
+    d05b:	c5 fa 7f 37          	vmovdqu %xmm6,(%rdi)
+    d05f:	c5 fa 6f 7a 10       	vmovdqu 0x10(%rdx),%xmm7
+    d064:	c5 fa 7f 7f 10       	vmovdqu %xmm7,0x10(%rdi)
+    d069:	39 f0                	cmp    %esi,%eax
+    d06b:	77 de                	ja     d04b <_Z16wide_copy_decodePKhmPhm+0x6db>
+    d06d:	e9 03 fc ff ff       	jmp    cc75 <_Z16wide_copy_decodePKhmPhm+0x305>
+    d072:	c6 84 24 8f 00 00 00 00 	movb   $0x0,0x8f(%rsp)
+    d07a:	e9 3a f9 ff ff       	jmp    c9b9 <_Z16wide_copy_decodePKhmPhm+0x49>
+    d07f:	48 8b 54 24 60       	mov    0x60(%rsp),%rdx
+    d084:	4c 8b 44 24 58       	mov    0x58(%rsp),%r8
+    d089:	31 c0                	xor    %eax,%eax
+    d08b:	eb 0b                	jmp    d098 <_Z16wide_copy_decodePKhmPhm+0x728>
+    d08d:	3d 00 00 00 40       	cmp    $0x40000000,%eax
+    d092:	0f 87 c8 fe ff ff    	ja     cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    d098:	49 39 d0             	cmp    %rdx,%r8
+    d09b:	0f 86 bf fe ff ff    	jbe    cf60 <_Z16wide_copy_decodePKhmPhm+0x5f0>
+    d0a1:	0f b6 3a             	movzbl (%rdx),%edi
+    d0a4:	48 83 c2 01          	add    $0x1,%rdx
+    d0a8:	01 f8                	add    %edi,%eax
+    d0aa:	40 80 ff ff          	cmp    $0xff,%dil
+    d0ae:	74 dd                	je     d08d <_Z16wide_copy_decodePKhmPhm+0x71d>
+    d0b0:	83 c0 41             	add    $0x41,%eax
+    d0b3:	48 89 54 24 60       	mov    %rdx,0x60(%rsp)
+    d0b8:	89 44 24 50          	mov    %eax,0x50(%rsp)
+    d0bc:	e9 f1 fb ff ff       	jmp    ccb2 <_Z16wide_copy_decodePKhmPhm+0x342>
+    d0c1:	48 89 de             	mov    %rbx,%rsi
+    d0c4:	48 2b 74 24 48       	sub    0x48(%rsp),%rsi
+    d0c9:	83 7c 24 50 20       	cmpl   $0x20,0x50(%rsp)
+    d0ce:	ba 20 00 00 00       	mov    $0x20,%edx
+    d0d3:	c5 fa 6f 36          	vmovdqu (%rsi),%xmm6
+    d0d7:	c5 fa 7f 33          	vmovdqu %xmm6,(%rbx)
+    d0db:	c5 fa 6f 7e 10       	vmovdqu 0x10(%rsi),%xmm7
+    d0e0:	c5 fa 7f 7b 10       	vmovdqu %xmm7,0x10(%rbx)
+    d0e5:	0f 86 65 fc ff ff    	jbe    cd50 <_Z16wide_copy_decodePKhmPhm+0x3e0>
+    d0eb:	89 d0                	mov    %edx,%eax
+    d0ed:	83 c2 20             	add    $0x20,%edx
+    d0f0:	48 8d 3c 03          	lea    (%rbx,%rax,1),%rdi
+    d0f4:	48 01 f0             	add    %rsi,%rax
+    d0f7:	c5 fa 6f 30          	vmovdqu (%rax),%xmm6
+    d0fb:	c5 fa 7f 37          	vmovdqu %xmm6,(%rdi)
+    d0ff:	c5 fa 6f 78 10       	vmovdqu 0x10(%rax),%xmm7
+    d104:	c5 fa 7f 7f 10       	vmovdqu %xmm7,0x10(%rdi)
+    d109:	3b 54 24 50          	cmp    0x50(%rsp),%edx
+    d10d:	72 dc                	jb     d0eb <_Z16wide_copy_decodePKhmPhm+0x77b>
+    d10f:	e9 3c fc ff ff       	jmp    cd50 <_Z16wide_copy_decodePKhmPhm+0x3e0>
+
+Disassembly of section .fini:

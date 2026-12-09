@@ -71,7 +71,9 @@ def sample(bench, source, archive, work):
         raise ValueError(f"unexpected decoder symbols: {names}")
     start, symbol = names[0]
     disasm = subprocess.check_output(["objdump", "-d", "-w", f"--disassemble={symbol}", str(bench)], text=True)
-    (work / "baseline-disassembly.txt").write_text(disasm.replace(str(bench), "bench"))
+    (work / "baseline-disassembly.txt").write_text(
+        "\n".join(line.rstrip() for line in disasm.replace(str(bench), "bench").splitlines()) + "\n"
+    )
     script = subprocess.check_output(["perf", "script", "-i", str(raw), "-F", "ip,sym,symoff,dso"], text=True)
     sites = Counter()
     total = 0
