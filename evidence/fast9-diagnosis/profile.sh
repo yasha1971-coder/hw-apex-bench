@@ -16,7 +16,7 @@ bash "$HOME/yasha-context/tools/bench-lock" --who HW-FAST9-2-path -- \
     perf record -o perf.data -F 199 -e cycles:u -- \
     taskset -c 0 "$tree/turbobench" prefix.tar -U -C3 -i1,3 -eaceapex,9/misa77,3 >profile-stdout.txt 2>profile-record.txt
 awk -F '\t' 'NR==1 {next} {n++; if ($2 != 8388608 || $14 != "") exit 2} END {if(n!=2) exit 2}' prefix.tar.tbb
-perf script -i perf.data -F sym >symbols.txt
+perf script -i perf.data -F ip,sym >symbols.txt
 {
     sha256sum prefix.tar perf.data
     printf 'Matching user-space cycle symbols (8 MiB prefix)\n'
