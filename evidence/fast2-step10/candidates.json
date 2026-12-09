@@ -1,0 +1,107 @@
+[
+  {
+    "point": "distance-0",
+    "stored_bytes": 88149115,
+    "tokens": 11461000,
+    "work_units": 11693728,
+    "short_pairs": 11282780,
+    "quartets": 2764140,
+    "penalty_units": 0,
+    "distance_tokens": [
+      5805398,
+      3727109,
+      1928493
+    ],
+    "distance_match_bytes": [
+      94687665,
+      50021996,
+      24988194
+    ],
+    "sha256": "32fe6e2f1826309eadae520fa180a3f873a59a219f1f17a5523b4883085207e3",
+    "distinct_archive": "silesia-paired"
+  },
+  {
+    "point": "distance-1",
+    "stored_bytes": 88226237,
+    "tokens": 11400553,
+    "work_units": 11638479,
+    "short_pairs": 11222355,
+    "quartets": 2749668,
+    "penalty_units": 1,
+    "distance_tokens": [
+      6520538,
+      3329609,
+      1550406
+    ],
+    "distance_match_bytes": [
+      105552001,
+      43672832,
+      20163296
+    ],
+    "sha256": "9e2d9935899fe08eebfc67141e4f23f69b78ef4bf2df3cdf3c661dd9baccfaf0",
+    "distinct_archive": "silesia-distance-1"
+  },
+  {
+    "point": "distance-2",
+    "stored_bytes": 88605804,
+    "tokens": 11209443,
+    "work_units": 11458734,
+    "short_pairs": 11024781,
+    "quartets": 2697836,
+    "penalty_units": 2,
+    "distance_tokens": [
+      6591622,
+      3257171,
+      1360650
+    ],
+    "distance_match_bytes": [
+      106548786,
+      43133367,
+      18567045
+    ],
+    "sha256": "0ed70326b20341fc19ec3e2fffab3b3c29798420731a60df66027fb51eacb133",
+    "distinct_archive": "silesia-distance-2"
+  },
+  {
+    "point": "distance-4",
+    "stored_bytes": 90023179,
+    "tokens": 10777416,
+    "work_units": 11058128,
+    "short_pairs": 10571787,
+    "quartets": 2577472,
+    "penalty_units": 4,
+    "distance_tokens": [
+      7030501,
+      2851257,
+      895658
+    ],
+    "distance_match_bytes": [
+      111566401,
+      39968434,
+      13570739
+    ],
+    "sha256": "73c6199681448ff4332880e7a904531a1448776bcc14589eb400732d78895df2",
+    "distinct_archive": "silesia-distance-4"
+  },
+  {
+    "point": "distance-8",
+    "stored_bytes": 92919982,
+    "tokens": 10566228,
+    "work_units": 10898120,
+    "short_pairs": 10316857,
+    "quartets": 2503834,
+    "penalty_units": 8,
+    "distance_tokens": [
+      8415306,
+      1802873,
+      348049
+    ],
+    "distance_match_bytes": [
+      126660565,
+      28299335,
+      6399021
+    ],
+    "sha256": "5a101fb1c74908f7638cb31c90b1b317bcb5d76a29fd7c972c2dabc6f84d4671",
+    "distinct_archive": "silesia-distance-8"
+  }
+]

@@ -1,0 +1,13 @@
+misa	misa	byte-equal
+paired	stock	byte-equal
+paired	wide	byte-equal
+distance-0	stock	byte-equal
+distance-0	wide	byte-equal
+distance-1	stock	byte-equal
+distance-1	wide	byte-equal
+distance-2	stock	byte-equal
+distance-2	wide	byte-equal
+distance-4	stock	byte-equal
+distance-4	wide	byte-equal
+distance-8	stock	byte-equal
+distance-8	wide	byte-equal
