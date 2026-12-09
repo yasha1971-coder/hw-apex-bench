@@ -42,10 +42,10 @@ fi
         printf '%s\t' "$module"
         git -C "$module" rev-parse HEAD
     done
-    printf '%s\n' 'CC=gcc CXX=g++ make -j4 STATIC=1 PHAZ=0 RUST=0 CG=gcc'
+    printf '%s\n' 'CC=gcc CXX=g++ make STATIC=1 PHAZ=0 RUST=0 CG=gcc'
 } >"$work/toolchain.txt"
 bash "$HOME/yasha-context/tools/bench-lock" --timeout 7200 --who HW-FAST9-1-build -- \
-    make -j4 STATIC=1 PHAZ=0 RUST=0 CG=gcc >"$work/build.log" 2>&1
+    make STATIC=1 PHAZ=0 RUST=0 CG=gcc >"$work/build.log" 2>&1
 (
     cd "$tree"
     sha256sum turbobench build/aceapex/src/aceapex_api.o build/misa77/libmisa77.a
