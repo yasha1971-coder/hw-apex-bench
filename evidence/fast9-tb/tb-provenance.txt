@@ -1,0 +1,19 @@
+TurboBench command
+taskset -c 0 turbobench silesia.tar -U -i1,3 -C3 -eaceapex,9,8/misa77,3,5/zstd,3/lz4,1
+
+Start (UTC, loadavg, nproc with OMP_NUM_THREADS=1)
+Wed Dec  9 21:07:54 UTC 2026
+0.09 0.25 0.25 1/928 1490730
+1
+
+End (UTC, loadavg, nproc with OMP_NUM_THREADS=1)
+Wed Dec  9 21:14:08 UTC 2026
+1.12 0.85 0.54 1/938 1492298
+1
+
+Run
+elapsed_seconds=373
+exit_code=0
+CLEAN
+Foreign processes >10% at start and end: 0, 0
+Untimed gawk preflight retries: 5
