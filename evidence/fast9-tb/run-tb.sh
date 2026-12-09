@@ -18,7 +18,7 @@ if [[ ${1-} == --locked ]]; then
         awk '/^ *PID / {sample++; next} sample == 2 && $1 ~ /^[0-9]+$/ && $9 + 0 > 10 && $12 != "top"' "$1"
     }
     foreign top-start.txt >foreign-start.txt
-    if ! awk -v load="${initial%% *}" 'BEGIN { exit !(load < .30) }' || [[ -s foreign-start.txt ]]; then
+    if ! awk -v value="${initial%% *}" 'BEGIN { exit !(value < .30) }' || [[ -s foreign-start.txt ]]; then
         printf 'WAIT\n' >status.txt
         exit 4
     fi
@@ -42,7 +42,7 @@ if [[ ${1-} == --locked ]]; then
         printf 'ERROR\n' >status.txt
         exit "$rc"
     fi
-    if [[ -s foreign-end.txt ]] || { (( elapsed <= 300 )) && ! awk -v load="${final%% *}" 'BEGIN { exit !(load <= 1) }'; }; then
+    if [[ -s foreign-end.txt ]] || { (( elapsed <= 300 )) && ! awk -v value="${final%% *}" 'BEGIN { exit !(value <= 1) }'; }; then
         printf 'LOADED\n' >status.txt
         exit 4
     fi
