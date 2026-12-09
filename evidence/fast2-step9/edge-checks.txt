@@ -1,0 +1,1 @@
+108 fixtures passed stock and wide decode; 4 negative controls rejected

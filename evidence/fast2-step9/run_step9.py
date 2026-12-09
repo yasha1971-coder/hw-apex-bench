@@ -44,8 +44,10 @@ def suite(binary, source, archives, log):
             if load1(boundary(0)) >= 0.30:
                 time.sleep(8)
                 continue
-            row = json.loads(subprocess.check_output(command, text=True))
-            record(log, dict(stage=stage, round=number, point=point, label=label, group=group) | row)
+            row = dict(stage=stage, round=number, point=point, label=label, group=group) | json.loads(
+                subprocess.check_output(command, text=True)
+            )
+            record(log, row)
             if row["status"] == "ERROR":
                 raise RuntimeError(row)
             if row["status"] == "CLEAN":

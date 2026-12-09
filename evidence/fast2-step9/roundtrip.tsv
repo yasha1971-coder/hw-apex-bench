@@ -1,0 +1,5 @@
+fast8-cap	stock	byte-equal
+fast8-cap	wide	byte-equal
+misa	misa	byte-equal
+stock	byte-equal
+wide	byte-equal
