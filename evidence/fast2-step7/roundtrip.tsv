@@ -1,0 +1,9 @@
+stock	stock	byte-equal
+misa	misa	byte-equal
+fast8-cap	stock	byte-equal
+fast8-both	stock	byte-equal
+optimal-bytes	stock	byte-equal
+optimal-branches	stock	byte-equal
+v4-cap	v4	byte-equal
+v4-bytes	v4	byte-equal
+v4-branches	v4	byte-equal
