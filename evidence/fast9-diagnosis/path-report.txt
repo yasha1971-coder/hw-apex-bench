@@ -1,0 +1,24 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 3K of event 'cycles:u'
+# Event count (approx.): 88913097626
+#
+# Overhead       Samples  Shared Object         Symbol                                                                                                 IPC   [IPC Coverage]
+# ........  ............  ....................  .....................................................................................................  ....................
+#
+    50.49%          1704  turbobench            [.] axf::opt_parse                                                                                     -      -
+    17.42%           597  turbobench            [.] axw::dec_wide<16u, 32u>                                                                            -      -
+    17.18%           598  turbobench            [.] misa77_light_safe_kernel_avx2                                                                      -      -
+     8.11%           276  turbobench            [.] axf::enc_p4                                                                                        -      -
+     6.12%           210  turbobench            [.] misa77::light_loose_cimpl<misa77::lib_avx2>                                                        -      -
+     0.19%             7  turbobench            [.] plugfile                                                                                           -      -
+     0.12%             2  turbobench            [.] stackini                                                                                           -      -
+     0.11%             4  turbobench            [.] bedecomp                                                                                           -      -
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#
