@@ -17,7 +17,8 @@ printf '73c6199681448ff4332880e7a904531a1448776bcc14589eb400732d78895df2  %s\n' 
 
 g++ -O3 -DNDEBUG -std=c++17 -march=haswell -static -I"$tree/aceapex/src" -I"$tree/misa77/include" \
     -I"$(dirname "$header")" "$here/paired.cpp" "$tree/build/aceapex/src/aceapex_api.o" \
-    "$tree/build/misa77/libmisa77.a" "$tree/build/zstd/libzstd.a" -pthread -lrt -o "$work/paired-bench"
+    "$tree/build/misa77/libmisa77.a" "$tree/build/zstd/libzstd.a" \
+    "$tree/zstd/lib/decompress/huf_decompress_amd64.S" -pthread -lrt -o "$work/paired-bench"
 
 {
     for variant in fast9 misa3; do

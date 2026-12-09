@@ -11,7 +11,7 @@ work=$(realpath -- "$2")
 cd "$tree"
 [[ $(git rev-parse HEAD) == 70106b90bc7c6ad4932af3979f04edf6b3ab5075 ]]
 [[ $(git -C aceapex rev-parse HEAD) == 67135781487416877458ef5bf73f7eb0e5d4205f ]]
-for module in lib libbsc misa77 lz4 zlib zstd zxc; do
+for module in lib libbsc misa77 lz4 zlib zstd zxc Turbo-Range-Coder Turbo-Run-Length-Encoding; do
     [[ $(git -C "$module" rev-parse HEAD) == "$(git rev-parse "HEAD:$module")" ]]
     git -C "$module" diff --quiet HEAD
 done
@@ -38,14 +38,14 @@ fi
     cmake --version | sed -n '1p'
     make --version | sed -n '1p'
     nasm -v
-    for module in . aceapex lib libbsc misa77 lz4 zlib zstd zxc; do
+    for module in . aceapex lib libbsc misa77 lz4 zlib zstd zxc Turbo-Range-Coder Turbo-Run-Length-Encoding; do
         printf '%s\t' "$module"
         git -C "$module" rev-parse HEAD
     done
-    printf '%s\n' 'CC=gcc CXX=g++ make -j4 STATIC=1 PHAZ=0 RUST=0'
+    printf '%s\n' 'CC=gcc CXX=g++ make -j4 STATIC=1 PHAZ=0 RUST=0 CG=gcc'
 } >"$work/toolchain.txt"
 bash "$HOME/yasha-context/tools/bench-lock" --timeout 7200 --who HW-FAST9-1-build -- \
-    make -j4 STATIC=1 PHAZ=0 RUST=0 >"$work/build.log" 2>&1
+    make -j4 STATIC=1 PHAZ=0 RUST=0 CG=gcc >"$work/build.log" 2>&1
 (
     cd "$tree"
     sha256sum turbobench build/aceapex/src/aceapex_api.o build/misa77/libmisa77.a
