@@ -17,6 +17,10 @@ on:
         description: Base64-encoded PEM public certificate for the encrypted review bundles
         type: string
         required: false
+      refrel_audit:
+        description: Collect the one-thread refrel3 archive inside the encrypted preview
+        type: boolean
+        default: false
   push:
     branches: [codex/region-check, codex/bench-auto-3]
     paths:
@@ -126,6 +130,7 @@ jobs:
             >"$RUNNER_TEMP/preview.pem"
           openssl x509 -in "$RUNNER_TEMP/preview.pem" -noout
       - name: Measure archive reproducibility and both chr1 inputs
+        if: ${{ !inputs.refrel_audit }}
         run: |
           results="$RUNNER_TEMP/extended-results"
           if "$RUNNER_TEMP/cab/venv/bin/python" benchmarks/compressed-access/extended.py "$RUNNER_TEMP/cab" \
@@ -135,6 +140,12 @@ jobs:
             printf 'Archive or chromosome checks failed. See evidence bundle.\n' >&2
             exit 1
           fi
+      - name: Collect the exact refrel3 archive
+        if: inputs.extended_preview && inputs.refrel_audit
+        run: |
+          results="$RUNNER_TEMP/extended-results"
+          "$RUNNER_TEMP/cab/venv/bin/python" benchmarks/compressed-access/refrel_audit.py \
+            "$RUNNER_TEMP/cab" "$results" "${{ matrix.runner }}" >"$results/run.log" 2>&1
       - name: Encrypt preview receipt and diagnostics
         if: always() && inputs.extended_preview
         run: |
