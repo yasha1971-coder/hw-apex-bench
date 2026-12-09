@@ -1,0 +1,47 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 1K of event 'ls_dispatch.ld_dispatch:u'
+# Event count (approx.): 10273439482
+#
+# Overhead  Symbol                                                                 Shared Object        IPC   [IPC Coverage]
+# ........  .....................................................................  ...................  ....................
+#
+    96.54%  [.] misa77_light_safe_kernel_avx2                                      bench                -      -
+
+
+# Samples: 1K of event 'ls_dispatch.store_dispatch:u'
+# Event count (approx.): 5121201931
+#
+# Overhead  Symbol                                                                 Shared Object        IPC   [IPC Coverage]
+# ........  .....................................................................  ...................  ....................
+#
+    97.16%  [.] misa77_light_safe_kernel_avx2                                      bench                -      -
+
+
+# Samples: 1K of event 'r5f43:u'
+# Event count (approx.): 980134015
+#
+# Overhead  Symbol                                                                 Shared Object        IPC   [IPC Coverage]
+# ........  .....................................................................  ...................  ....................
+#
+    96.13%  [.] misa77_light_safe_kernel_avx2                                      bench                -      -
+     0.61%  [.] 0x00000000000d8458                                                 bench                -      -
+
+
+# Samples: 617  of event 'l2_cache_req_stat.ls_rd_blk_c:u'
+# Event count (approx.): 8938060
+#
+# Overhead  Symbol                                                                 Shared Object        IPC   [IPC Coverage]
+# ........  .....................................................................  ...................  ....................
+#
+    97.13%  [.] misa77_light_safe_kernel_avx2                                      bench                -      -
+     0.70%  [.] 0x00000000000d8389                                                 bench                -      -
+     0.68%  [.] 0x00000000000d83b0                                                 bench                -      -
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

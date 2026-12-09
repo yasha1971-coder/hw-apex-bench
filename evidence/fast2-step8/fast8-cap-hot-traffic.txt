@@ -1,0 +1,44 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 1K of event 'ls_dispatch.ld_dispatch:u'
+# Event count (approx.): 9408078470
+#
+# Overhead  Symbol                                                                 Shared Object        IPC   [IPC Coverage]
+# ........  .....................................................................  ...................  ....................
+#
+    99.93%  [.] axf_dec_block                                                      bench                -      -
+
+
+# Samples: 1K of event 'ls_dispatch.store_dispatch:u'
+# Event count (approx.): 7288454291
+#
+# Overhead  Symbol                                                                 Shared Object        IPC   [IPC Coverage]
+# ........  .....................................................................  ...................  ....................
+#
+    99.87%  [.] axf_dec_block                                                      bench                -      -
+
+
+# Samples: 1K of event 'r5f43:u'
+# Event count (approx.): 1262449816
+#
+# Overhead  Symbol                                                                 Shared Object        IPC   [IPC Coverage]
+# ........  .....................................................................  ...................  ....................
+#
+    99.93%  [.] axf_dec_block                                                      bench                -      -
+
+
+# Samples: 1K of event 'l2_cache_req_stat.ls_rd_blk_c:u'
+# Event count (approx.): 26091413
+#
+# Overhead  Symbol                                                                 Shared Object        IPC   [IPC Coverage]
+# ........  .....................................................................  ...................  ....................
+#
+    99.56%  [.] axf_dec_block                                                      bench                -      -
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#

@@ -1,0 +1,26 @@
+# To display the perf.data header info, please use --header/--header-only options.
+#
+#
+# Total Lost Samples: 0
+#
+# Samples: 1K of event 'cycles:u'
+# Event count (approx.): 15928329388
+#
+# Overhead  Symbol                                                            Shared Object        IPC   [IPC Coverage]
+# ........  ................................................................  ...................  ....................
+#
+    97.41%  [.] misa77_light_safe_kernel_avx2                                 bench                -      -
+
+
+# Samples: 1K of event 'instructions:u'
+# Event count (approx.): 43447414517
+#
+# Overhead  Symbol                               Shared Object        IPC   [IPC Coverage]
+# ........  ...................................  ...................  ....................
+#
+    97.98%  [.] misa77_light_safe_kernel_avx2    bench                -      -
+
+
+#
+# (Cannot load tips.txt file, please install perf!)
+#
