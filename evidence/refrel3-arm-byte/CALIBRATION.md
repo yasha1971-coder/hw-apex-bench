@@ -1,0 +1,3 @@
+# refrel3 · one-byte cross-runner archive difference
+
+Forecast before inspecting the source and archive. For the same pinned chr22 FASTA and reference, Linux ARM64 will first differ in encoded payload or its size fields, while decoding to exactly the same FASTA. I assign 65% to the payload difference originating in one compression stream rather than an architecture marker in the outer container. I assign 90% to reproducing the same architecture-specific digest at one thread and locating the first differing offset. Compare one-thread archives first because the saved results agree within each runner at 1/2/4/8 threads. Identify the archive field, payload boundaries, and cause, or record precisely which part remains unresolved.
