@@ -1,0 +1,9 @@
+Linux 5.15.0-163-generic x86_64
+CPU(s):                                  16
+Model name:                              AMD EPYC 4344P 8-Core Processor
+CPU family:                              25
+Thread(s) per core:                      2
+gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+Python 3.12.12
+Pinned CPU 0

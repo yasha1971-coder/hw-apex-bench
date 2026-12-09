@@ -1,0 +1,4 @@
+0000000000031ff0 t blosc_internal_shuffle_avx2
+000000000002ee30 t blosc_internal_shuffle_sse2
+0000000000032340 t blosc_internal_unshuffle_avx2
+000000000002f290 t blosc_internal_unshuffle_sse2

@@ -1,0 +1,9 @@
+c-blosc 1.21.7.dev
+lz4      uint16 1MiB   ratio   2.2 memcpy=0 encode    2362  decode   15385 MB/s
+lz4      float32 1MiB  ratio   1.4 memcpy=0 encode    7512  decode   18866 MB/s
+lz4      float64 1MiB  ratio   1.2 memcpy=0 encode    7923  decode   19852 MB/s
+lz4      uint16 16MiB  ratio   2.2 memcpy=0 encode    1747  decode    7841 MB/s
+blosclz  uint16 1MiB   ratio   2.0 memcpy=0 encode   14033  decode   27756 MB/s
+blosclz  float32 1MiB  ratio   1.4 memcpy=0 encode    2565  decode   15223 MB/s
+blosclz  float64 1MiB  ratio   1.2 memcpy=0 encode    2421  decode   19805 MB/s
+blosclz  uint16 16MiB  ratio   2.0 memcpy=0 encode    8924  decode   21157 MB/s
