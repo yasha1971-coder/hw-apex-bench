@@ -1,0 +1,13 @@
+Wed Dec  9 22:13:43 UTC 2026
+Linux 5.15.0-163-generic
+11.4.0
+ACEAPEX object: -O3 -std=c++17 -march=haswell -DXXH_INLINE_ALL
+Diagnostic tuning object adds -DACEAPEX_ENV_TUNING
+ASM_FLAGS = -O3 -DNDEBUG -Wall -Wextra -Wpedantic -march=x86-64
+CXX_FLAGS = -O3 -DNDEBUG -Wall -Wextra -Wpedantic -march=x86-64 -std=gnu++20
+0000000000425180 t unsigned int axw::dec_wide<32u, 64u>(unsigned char const*, unsigned long, unsigned char*, unsigned int)
+0000000000425820 t unsigned int axw::dec_wide<16u, 32u>(unsigned char const*, unsigned long, unsigned char*, unsigned int)
+0000000000583c40 T misa77_light_safe_kernel_avx2
+0000000000584240 T misa77_light_safe_kernel_sse2
+CPU0 governor: schedutil
+Kernel THP: always [madvise] never
