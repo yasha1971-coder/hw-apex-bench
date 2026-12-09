@@ -22,9 +22,11 @@ rate and cost of checked tokens, and hardware fuses some instruction pairs
 for dispatch. The 2 s decode-only `instructions:u` capture attributes
 31,817 of 31,856 samples to A. It is a non-precise event. Skid clusters
 samples at sites just after match loads; the cursor-site share is unsuitable
-as the percentage of retired loop instructions. The static counts are the
+as the percentage of retired loop instructions. Perf also reports 505 throttle
+and 504 unthrottle records, with zero lost records. The static counts are the
 better allocation for the normal path. The capture's instrumented speed is
-excluded from the comparison.
+excluded from the comparison. Raw `baseline.data` remains on the benchmark host
+with SHA-256 `0fe93547321001c251a8525b4e6aa4c86a9efde72eaa163e9e70b501e6414746`.
 
 Address ranges are inclusive: eligibility `cdc4–cde2`, `ce29–ce47`,
 `ce8e–ceac`, `cef3–cf09`. Cursor/edge `ce02`, `ce67`, `cecc`, `cf11`,

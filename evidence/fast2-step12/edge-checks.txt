@@ -1,0 +1,1 @@
+288 valid fixtures: 2/4-token byte equality with guarded input and output ends; output canary intact

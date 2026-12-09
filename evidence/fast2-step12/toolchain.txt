@@ -1,0 +1,5 @@
+Wed Dec  9 16:45:13 UTC 2026
+Linux 5.15.0-163-generic
+g++ (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0
+perf version 5.15.193
+cpu0 governor: schedutil
