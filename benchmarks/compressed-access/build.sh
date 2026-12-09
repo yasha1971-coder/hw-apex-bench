@@ -97,6 +97,9 @@ if [[ ${COMPRESSED_ACCESS_REGION:-false} == true ]]; then
     cp "$work/build-ace-interactive/aceapex" "$bin/aceapex-interactive"
     bash "$here/build-rapid-counter.sh" "$work"
 fi
+if [[ ${COMPRESSED_ACCESS_FM:-false} == true ]]; then
+    bash "$here/build-fm.sh" "$work"
+fi
 c++ -O3 -std=c++17 -Ipanvram/csrc -Ipanvram/tools/psearch -I"$prefix/include" "$here/search_session.cpp" \
     "$prefix/lib/libzstd.a" -lz -pthread -o "$bin/search-session"
 c++ -O3 -std=c++17 -Iaceapex/src -Iencoder/research/refrel -I"$prefix/include" \

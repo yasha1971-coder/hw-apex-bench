@@ -14,4 +14,10 @@ Use Python 3.12, a current CMake, a C/C++ toolchain, make, zlib development file
 
 The experimental parallel axis stays off with `COMPRESSED_ACCESS_PARALLEL=false`. Setting the flag to `true` enables its dependency build, measurements and report sections. Its accepted pilot is recorded in [the revision report](../../evidence/bench-auto-2/REVISION.md).
 
+BENCH-AUTO-3 enables `COMPRESSED_ACCESS_FM=true` for SDSL-lite 2.1.1, a GPL-3.0-or-later FM-index built as a separate executable from pinned sources. Its Huffman-shaped wavelet tree uses RRR bitvectors and SA/ISA sampling rates of 32/64. Build time, loading the finished index, 1/10/100 queries and 4 KiB extract time are reported separately. The arbiter verifies all hit coordinates, all extract ranges and the complete chr22 restoration from the saved index alone. See the [FM-index calibration](FM_CALIBRATION.md).
+
+Axis 9 compares archive size and SHA-256 on the same chr22 FASTA at requested thread counts 1, 2, 4 and 8. Single-thread writers have a 1-thread result and rapidgzip is listed as a reader. Axis 10 applies the five REGION-CHECK configurations to complete chr1 records from hg38 and T2T-CHM13v2.0. The daily table includes stored bytes and separate size/p50 and size/p99 fronts on each runner. The NCBI gzip supplies only the pinned first T2T record, whose boundaries and SHA-256 are checked before measurement.
+
+Use the `extended_preview` dispatch option and a base64-encoded PEM public certificate in `preview_certificate` for a first-table review. The public runners return CMS-encrypted receipts and diagnostics, which the certificate holder can open and render with `extended_report.py`. Set `COMPRESSED_ACCESS_EXTENDED_PUBLISH=true` only after the first table is approved. It enables the two daily axes and their publication from `main`. See the [preregistration for axes 9 and 10](EXTENDED_CALIBRATION.md).
+
 See the [original calibration](CALIBRATION.md) and the [revision calibration](REVISION_CALIBRATION.md).

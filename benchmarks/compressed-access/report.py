@@ -29,6 +29,7 @@ PARALLEL_VERSIONS = (
     ("Kanzi C++", "2.5.0 / d9066c662c17031233c482404930d772f209080a"),
     ("bsc", "3.4.0 / 4d823bc57ca1ae6d39a74b244646ee545ff0dcea"),
 )
+FM_VERSION = ("SDSL-lite FM-index (GPL-3.0-or-later)", "2.1.1 / 0546faf0552142f06ff4b201b671a5769dd007ad")
 REGION_CODECS = {"aceapex": "ACEAPEX fast 3", "aceapex-interactive": "ACEAPEX interactive 2",
                  "zstd": "zstd-seekable 3", "bgzf": "BGZF", "rapidgzip": "rapidgzip"}
 INTERACTIVE_VERSION = ("ACEAPEX interactive encoder", "ce6b6740c7aae8a01720d615ae024c181b7d52b6")
@@ -70,6 +71,7 @@ def render(receipts, pareto_only=False):
     page = ["<h1>Compressed Access Benchmark</h1>"]
     active_axes = receipts[0]["axes"]
     parallel = "parallel" in active_axes
+    fm_enabled = any(r["codec"] == "SDSL FM-index" for r in active_axes["search"]["rows"])
     note = ("Search uses all of UCSC hg38 chr22, with hg19 chr22 as panvram's reference. Files are warm. "
             "Compare rows within a runner.")
     if "region" in active_axes:
@@ -81,9 +83,13 @@ def render(receipts, pareto_only=False):
     if parallel:
         note += (" Parallel decoding uses the same fixture. Axis 2 main timings include process startup, input and output. "
                  "The macOS runner has three vCPUs. RAM-copy MB/s counts one-direction useful bytes.")
+    if fm_enabled:
+        note += (" FM-index build time is one-time setup. Loading a saved index precedes each query series. "
+                 "Extract uses three 4 KiB locations and excludes load and query time.")
     md.append(note)
     page.append(f"<p>{html.escape(note)}</p>")
     counts = {axis: 0 for axis in AXES}
+    fm_hits = 0
     for receipt in receipts:
         axes = receipt["axes"]
         if "region" in axes:
@@ -96,9 +102,13 @@ def render(receipts, pareto_only=False):
             counts["parallel"] += (len(p["ace_audit"]["4"]["worker_cpu_ns"]) == 4 and rates[4] / rates[1] < 1.5
                                    and statistics.median(p["copy_mb_s"]["4"]) > rates[4])
         s = {r["codec"]: r for r in axes["search"]["rows"]}
-        raw_is_first = s["rg (raw)"]["queries_ms"]["100"] == min(r["queries_ms"]["100"] for r in s.values())
+        raw_is_first = s["rg (raw)"]["queries_ms"]["100"] == min(
+            r["queries_ms"]["100"] for name, r in s.items() if name != "SDSL FM-index"
+        )
         counts["search"] += (raw_is_first and s["panvram parse"]["total100_ms"] <
                              max(s[c]["total100_ms"] for c in ("zstdcat | rg", "xzcat | rg")))
+        if fm_enabled:
+            fm_hits += 10 * s["SDSL FM-index"]["queries_ms"]["100"] <= s["rg (raw)"]["queries_ms"]["100"]
     forecasts = (
         ("1", "region", "At least one zstd-seekable point on each front on at least two runners", "85%"),
         ("2", "parallel", "Four ACEAPEX threads active, 4/1 below 1.5×, and faster RAM copy on at least two runners", "85%"),
@@ -106,6 +116,9 @@ def render(receipts, pareto_only=False):
     )
     forecast_rows = [[number, forecast, probability, f"{'HIT' if counts[axis] >= 2 else 'MISS'} ({counts[axis]}/3)"]
                      for number, axis, forecast, probability in forecasts if axis in active_axes]
+    if fm_enabled:
+        forecast_rows.append(["4", "FM-index 100-query time ≤ 0.1× raw rg on at least two runners",
+                              "90%", f"{'HIT' if fm_hits >= 2 else 'MISS'} ({fm_hits}/3)"])
     gates = []
     for receipt in receipts:
         for label, axis, _, _ in forecasts:
@@ -164,6 +177,9 @@ def render(receipts, pareto_only=False):
                 elif axis == "search":
                     row_fields = (("setup_ms", "Load / index, ms"), ("q1", "1 query, ms"), ("q10", "10 queries, ms"),
                                   ("q100", "100 queries, ms"), *fields)
+                    if fm_enabled:
+                        row_fields += (("build_ms", "Build, ms"), ("extract4k_ms", "Extract 4 KiB, ms"))
+                        selection = [{"build_ms": None, "extract4k_ms": None} | r for r in selection]
                     selection = [r | {f"q{k}": v for k, v in r["queries_ms"].items()} for r in selection]
                 headers = ["Codec", *(label for _, label in row_fields), "Stored bytes", "Pareto"]
                 rows = []
@@ -191,6 +207,7 @@ def render(receipts, pareto_only=False):
               ("Runner", "Budget", "Blocks", "Block KiB", "Threads with CPU time", "Thread CPU sample, ms",
                "Process CPU / wall", "Audit-only D MB/s", "RAM copy MB/s"), verification)
     table("Pinned competitors", ("Tool", "Version or commit"), VERSIONS + (PARALLEL_VERSIONS if parallel else ())
+          + ((FM_VERSION,) if fm_enabled else ())
           + ((INTERACTIVE_VERSION,) if "region" in active_axes else ()))
     table("Runner receipts", ("Runner", "OS / architecture", "vCPUs", "24 MiB fixture SHA-256", "chr22 text SHA-256"),
           [(r["runner"], r["platform"], r["cpus"], r["input_sha256"], r["axes"]["search"]["input_sha256"]) for r in receipts])
@@ -249,6 +266,12 @@ def main():
     for receipt in receipts:
         if receipt["mode"] != "time" or set(receipt["axes"]) != expected_axes:
             raise ValueError("Receipt axes differ from the enabled benchmark axes")
+        fm = [r for r in receipt["axes"]["search"]["rows"] if r["codec"] == "SDSL FM-index"]
+        if os.environ.get("COMPRESSED_ACCESS_FM") == "true":
+            if len(fm) != 1 or len(fm[0]["extract_samples_ms"]) != 15 or not fm[0]["bytes"] > 0:
+                raise ValueError("FM-index search receipt is incomplete")
+        elif fm:
+            raise ValueError("FM-index receipt provided with its workflow flag disabled")
         for axis in receipt["axes"].values():
             gap = axis["aa"][-1]["gap"]
             if not 0 <= gap <= 0.05 or axis["accepted"] != (axis["effect"] >= 0.15 and axis["effect"] > gap):
