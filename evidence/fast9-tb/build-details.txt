@@ -1,0 +1,16 @@
+Robot source: 70106b90bc7c6ad4932af3979f04edf6b3ab5075
+Fast-p4: 67135781487416877458ef5bf73f7eb0e5d4205f
+TurboRC libsais: c284ba843dd16c159acb976f17bc19382793ea75
+ plugin.cc | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+1	1	plugin.cc
+CMAKE_ASM_COMPILER:STRING=/usr/bin/cc
+CMAKE_BUILD_TYPE:STRING=Release
+MISA77_ASM:BOOL=ON
+Kernel THP: always [madvise] never
+CPU0 governor: schedutil
+TurboBench allocation selection:
+122://#define USE_MMAP
+133:    #elif defined(USE_MMAP)
+146:    #elif defined(USE_MMAP)
+turbobench: ELF 64-bit LSB executable, x86-64, version 1 (GNU/Linux), statically linked, BuildID[sha1]=66abab73f53fcb88d9a571f44cdc99807f5e023e, for GNU/Linux 3.2.0, not stripped
