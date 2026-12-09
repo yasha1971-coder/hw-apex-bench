@@ -1,0 +1,7 @@
+# FAST-2 step 9 · two vector stores and a four-token loop
+
+Forecast before implementation. On the step 8 Silesia stand, A will reduce stores from 0.225 to 0.16–0.20 per output byte and raise D by 3–10% against the unchanged cap-only decoder. Probability of meeting all three gates is 25%. A preserves the cap-only archive byte for byte.
+
+B will reparse the existing cap-only token trace with a preference for literal runs of at most 16 bytes and matches of at most 32 bytes, while retaining the original literal and match sources where legal. Forecast: 0.14–0.17 stores per byte, 42.3–43.1% stored size and 6–15% higher D than the cap-only baseline. Probability of meeting all three gates is 35%. Count exact encoded bytes before choosing between v3 and v4. Use v3 if the preferred parse fits in the size budget. Preserve a measured failure if no candidate fits.
+
+All gates apply to the same row: at most 0.17 store dispatches per decoded byte, median D at least same-run misa77 3, and archive size at most 42.60% of the exact input. Compare stock cap-only, A, B, and misa77 3 in one alternating series on ace-core CPU0 with the OVH-BENCH lock, five speed pairs or rounds, 250 ms warm-up, at least 1 s timed loops, equal full 2 MiB page backing, boundary load1 below 0.30 and A/A at most 2%. Check full byte equality and block edges before timing. Collect the step 8 PMU groups and normalize store dispatches, instructions and cycles per token and per decoded byte. No production codec change.
