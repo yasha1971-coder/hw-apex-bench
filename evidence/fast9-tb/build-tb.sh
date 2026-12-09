@@ -17,6 +17,21 @@ for module in lib libbsc misa77 lz4 zlib zstd zxc Turbo-Range-Coder Turbo-Run-Le
 done
 git -C aceapex diff --quiet HEAD
 
+# The robot predates fast-p4 and rejects explicit public levels 8 and 9.
+# Extend only the accepted level list. The plugin calls and flags stay intact.
+python3 - <<'PY'
+from pathlib import Path
+
+file = Path("plugin.cc")
+code = file.read_bytes()
+old = b'"1,2,3,4,11,12,13,14,15,16,17,18,21/t#"'
+new = b'"1,2,3,4,8,9,11,12,13,14,15,16,17,18,21/t#"'
+if code.count(old) == 1 and new not in code:
+    file.write_bytes(code.replace(old, new))
+elif code.count(new) != 1 or old in code:
+    raise RuntimeError("unexpected ACEAPEX level registry")
+PY
+
 # Git creates empty paths for unused gitlinks. TurboBench's makefile uses
 # directory existence to enable plugins. Remove only those empty directories.
 while IFS=$'\t' read -r object name; do
