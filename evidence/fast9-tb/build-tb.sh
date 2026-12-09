@@ -11,7 +11,7 @@ work=$(realpath -- "$2")
 cd "$tree"
 [[ $(git rev-parse HEAD) == 70106b90bc7c6ad4932af3979f04edf6b3ab5075 ]]
 [[ $(git -C aceapex rev-parse HEAD) == 67135781487416877458ef5bf73f7eb0e5d4205f ]]
-for module in lib misa77 lz4 zstd; do
+for module in lib libbsc misa77 lz4 zstd; do
     [[ $(git -C "$module" rev-parse HEAD) == "$(git rev-parse "HEAD:$module")" ]]
     git -C "$module" diff --quiet HEAD
 done
@@ -38,7 +38,7 @@ fi
     cmake --version | sed -n '1p'
     make --version | sed -n '1p'
     nasm -v
-    for module in . aceapex lib misa77 lz4 zstd; do
+    for module in . aceapex lib libbsc misa77 lz4 zstd; do
         printf '%s\t' "$module"
         git -C "$module" rev-parse HEAD
     done
