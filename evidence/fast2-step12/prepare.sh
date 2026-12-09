@@ -26,7 +26,7 @@ printf 'a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2  %s\n' 
 )
 (
     cd "$step11/archives"
-    awk '$2=="silesia-distance-4" || $2=="silesia-misa"' "$here/../fast2-step11/archives.sha256" | sha256sum -c --status
+    awk '$2=="silesia-distance-4" || $2=="silesia-misa"' "$here/../fast2-step10/archives.sha256" | sha256sum -c --status
 )
 ln -sfn "$step9/bench" "$work/baseline-bench"
 ln -sfn "$step11/archives/silesia-distance-4" "$work/archives/silesia-distance-4"
