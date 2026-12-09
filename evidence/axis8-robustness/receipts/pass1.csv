@@ -1,0 +1,11 @@
+Compressor name,Compression speed,Decompression speed,Original size,Compressed size,Ratio,Filename
+zstd 1.6.0 -3,4735.84,15091.75,16384000,2243994,13.70,/home/ubuntu/hw-axis8-integrity/controls/pass1.bin
+lz4frame 1.11.0 -1,12964.99,11389.57,16384000,2320746,14.16,/home/ubuntu/hw-axis8-integrity/controls/pass1.bin
+brotli 1.2.0 -3,888.15,1061.85,16384000,2270266,13.86,/home/ubuntu/hw-axis8-integrity/controls/pass1.bin
+xz 5.8.4 -1,78.50,451.10,16384000,2376224,14.50,/home/ubuntu/hw-axis8-integrity/controls/pass1.bin
+bsc 3.4.1 -m0 -e1,90.20,513.51,16384000,8319020,50.78,/home/ubuntu/hw-axis8-integrity/controls/pass1.bin
+zlib 1.4 -3,507.52,1383.65,16384000,2398869,14.64,/home/ubuntu/hw-axis8-integrity/controls/pass1.bin
+misa77 0.9.0 -3,591.19,23090.33,16384000,3627750,22.14,/home/ubuntu/hw-axis8-integrity/controls/pass1.bin
+kanzi 2.6.0 -1,356.18,475.73,16384000,2294743,14.01,/home/ubuntu/hw-axis8-integrity/controls/pass1.bin
+aceapex dev 862714f fast -3,1187.43,16269.16,16384000,2482750,15.15,/home/ubuntu/hw-axis8-integrity/controls/pass1.bin
+aceapex dev 862714f -11,265.88,2521.68,16384000,2475846,15.11,/home/ubuntu/hw-axis8-integrity/controls/pass1.bin

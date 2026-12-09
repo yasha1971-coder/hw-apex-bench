@@ -1,0 +1,2 @@
+*** zstd command line interface 64-bits v1.4.8, by Yann Collet ***
+d304445daa7e6429293dc02035063b7993fb6a489ee90d8851bff497952836dc  /usr/bin/zstd

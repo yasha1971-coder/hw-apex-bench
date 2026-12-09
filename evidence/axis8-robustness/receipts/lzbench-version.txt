@@ -1,0 +1,5 @@
+lzbench 2.4.2 (commit 5506d5c8420b-dirty)
+Copyright (C) 2011-2025 Przemyslaw Skibinski
+License GPL v2 or v3: GNU GPL version 2 or 3 <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
