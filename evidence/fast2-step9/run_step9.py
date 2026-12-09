@@ -23,18 +23,18 @@ GROUPS = {
 PERF.update(GROUPS)
 
 
-def suite(binary, source, archives, log):
+def suite(binary, source, archives, log, points=POINTS, aa_point="cap"):
     old = [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
     accepted = {tuple(r[field] for field in ("stage", "round", "point", "label", "group")): r
                 for r in old if r["status"] == "CLEAN"}
-    with (archives / POINTS["b"][0]).open("rb") as stream:
+    with (archives / points["b"][0]).open("rb") as stream:
         b_decoder = "v4" if stream.read(8) == b"F2V4BLK\0" else "wide"
 
     def observe(stage, number, point, label="", group=""):
         key = (stage, number, point, label, group)
         if key in accepted:
             return accepted[key]
-        name, variant = POINTS[point]
+        name, variant = points[point]
         archive = archives / name
         if point == "b":
             variant = b_decoder
@@ -65,7 +65,7 @@ def suite(binary, source, archives, log):
                 return row
             time.sleep(8)
 
-    pairs = [observe("aa", i + 1, "cap", label) for i in range(5) for label in ("AB" if i % 2 == 0 else "BA")]
+    pairs = [observe("aa", i + 1, aa_point, label) for i in range(5) for label in ("AB" if i % 2 == 0 else "BA")]
     a, b = (statistics.median(row["mbps"] for row in pairs if row["label"] == label) for label in "AB")
     gap = abs(a - b) / ((a + b) / 2)
     print(f"A/A {a:.3f} {b:.3f} {gap:.4%}", flush=True)
@@ -75,8 +75,9 @@ def suite(binary, source, archives, log):
     for group, rounds in [("", 5), *((name, 3) for name in GROUPS)]:
         stage = "stat" if group else "speed"
         for i in range(rounds):
-            order = tuple(POINTS)
-            order = order[i % 4:] + order[:i % 4]
+            order = tuple(points)
+            start = i % len(order)
+            order = order[start:] + order[:start]
             if i % 2:
                 order = order[::-1]
             for point in order:
