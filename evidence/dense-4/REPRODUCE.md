@@ -77,6 +77,7 @@ g++ -std=c++20 -O3 -g -DNDEBUG -march=haswell -static "${headers[@]}" \
 sha256sum bench-fixed >fixed-bench.sha256
 python3 "$evidence/run.py" . fixed
 bash "$evidence/inspect.sh" bench-fixed fixed_hot fixed_block
+python3 "$evidence/summarize.py" . >summary.json
 ```
 
 [step9]: https://github.com/yasha1971-coder/hw-apex-bench/tree/81fda9da400ac124264a0c62ad56fc47d9a692e1/evidence/fast2-step9
