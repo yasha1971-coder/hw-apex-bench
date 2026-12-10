@@ -49,3 +49,13 @@ backing, ≥250 ms warm-up, and ≥1 s per observation. Require A/A
 ≤0.5% and 15 alternating pairs for the best candidates against
 misa77 6 and 5. Keep other misa77 3/11/13 rows in the same harness
 for the Pareto comparison. Use no code from misa77 in the prototype.
+
+## Speed screening before timing
+
+Use three common rounds for archives no larger than misa77 5 and
+all five reference levels. Compare the medians over five A/A pairs
+of misa77 6 before and after. Only if the strict 34% / 9,000 MB/s
+gate passes, confirm a separate candidate against each of levels 6
+and 5. Select by the smaller of the worst relative gaps in size or
+throughput, with ties settled by smaller size then higher D. The
+confirmation still requires 15 alternating pairs per reference.
