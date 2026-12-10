@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Paired dense-2 screening using the FAST-2 perf and load-control harness."""
 
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -10,8 +11,10 @@ import sys
 import tempfile
 import time
 
-sys.path.insert(0, str(Path.home() / 'hw-fast9-tb-20261209/frozen/evidence/fast2-step0'))
-import run as fast
+frozen_run = Path.home() / 'hw-fast9-tb-20261209/frozen/evidence/fast2-step0/run.py'
+spec = importlib.util.spec_from_file_location('fast2_frozen', frozen_run)
+fast = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(fast)
 
 fast.PERF.update(
     core='{cycles:u,instructions:u,branches:u,branch-misses:u}',

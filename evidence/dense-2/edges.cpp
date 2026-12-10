@@ -40,6 +40,21 @@ void first_repeat() {
     throw std::runtime_error("missing corruptible descriptor");
 }
 
+void invalid_short_distance() {
+    constexpr unsigned window = 1u << 20;
+    Plan fixture{60 + 32 * (15 + 32), {}};
+    const Bytes raw(fixture.size, 0x41);
+    for (unsigned i = 0; i < 4; ++i) fixture.tokens.push_back({0, 15, 0});
+    for (unsigned i = 0; i < 32; ++i) fixture.tokens.push_back({64 + i % 2, 15, 32});
+    auto archive = pack(raw, {fixture}, window).bytes;
+    confirm(raw, archive);
+    const auto commands = dense1::read<uint32_t>(archive.data() + dense1::header + 4);
+    archive[dense1::header + dense1::frame_header + commands] = 255;
+    Bytes output(raw.size());
+    require(!dense2::decode(archive.data(), archive.size(), output.data(), output.size()),
+            "short-path source before frame accepted");
+}
+
 } // namespace
 
 int main() {
@@ -61,5 +76,6 @@ int main() {
         confirm(raw, pack(raw, {fixture}, window).bytes);
     }
     first_repeat();
-    std::cout << "16 lengths, three inclusive windows, first repeat, truncations and canaries: PASS\n";
+    invalid_short_distance();
+    std::cout << "16 lengths, three inclusive windows, first repeat, invalid short distance, truncations and canaries: PASS\n";
 }

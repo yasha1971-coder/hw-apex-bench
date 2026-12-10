@@ -1,0 +1,2 @@
+16 lengths, three inclusive windows, first repeat, invalid short distance, truncations and canaries: PASS
+16 lengths, three inclusive windows, first repeat, invalid short distance, truncations and canaries: PASS

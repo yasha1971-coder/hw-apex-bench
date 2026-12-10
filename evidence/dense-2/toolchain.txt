@@ -1,0 +1,8 @@
+CPU: AMD EPYC 4344P, CPU 0, one decoder thread
+Kernel: Linux 5.15.0-163-generic
+GCC: 11.4.0
+perf: 5.15.193
+Benchmark: -std=c++20 -O3 -g -DNDEBUG -march=haswell -static
+misa77: 8abad1d7ef6ba3a2ebac0277654f512f3334e017
+dense-1 encoder and decoder: af2270c0f5e3c918bc6035a5f879e75a206b95ec
+Silesia: a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2
