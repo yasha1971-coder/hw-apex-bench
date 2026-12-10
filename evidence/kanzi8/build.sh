@@ -36,11 +36,11 @@ import re
 import subprocess
 
 registry = Path('plugin.cc')
-old_levels = '1,2,3,4,11,12,13,14,15,16,17,18,21/t#'
-new_levels = '1,2,3,4,11,12,13,14,15,16,17,18,21,22/t#'
-text = registry.read_text()
+old_levels = b'1,2,3,4,11,12,13,14,15,16,17,18,21/t#'
+new_levels = b'1,2,3,4,11,12,13,14,15,16,17,18,21,22/t#'
+text = subprocess.check_output(['git', 'show', 'HEAD:plugin.cc'])
 if text.count(old_levels) == 1:
-    registry.write_text(text.replace(old_levels, new_levels))
+    registry.write_bytes(text.replace(old_levels, new_levels))
 elif text.count(new_levels) != 1:
     raise SystemExit('unexpected ACEAPEX registry')
 
@@ -89,7 +89,7 @@ export PATH="$(dirname -- "$base")/tools/usr/bin:$PATH"
     printf '%s\n' 'CC=gcc CXX=g++ make STATIC=1 PHAZ=0 RUST=0 CG=gcc'
     printf '%s\n' 'r66: g++ -std=c++17 -O2 -o r66-cli fast/evolve_fast.cpp'
 } >"$work/toolchain.txt"
-git diff -- makefile plugin.cc >"$work/turbobench-build.patch"
+git diff --ignore-space-at-eol -- makefile plugin.cc >"$work/turbobench-build.patch"
 bash "$HOME/yasha-context/tools/bench-lock" --timeout 7200 --who HW-KANZI8-1-build -- \
     make STATIC=1 PHAZ=0 RUST=0 CG=gcc >"$work/build.log" 2>&1
 g++ -std=c++17 -O2 -o "$work/r66-cli" "$work/r66/fast/evolve_fast.cpp" >"$work/r66-build.log" 2>&1

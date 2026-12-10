@@ -1,0 +1,25 @@
+diff --git a/makefile b/makefile
+index 388e118..676d98c 100755
+--- a/makefile
++++ b/makefile
+@@ -201 +201 @@ $(BUILD)/$(ACEAPEX_DIR)/aceapex_api.o: $(ACEAPEX_DIR)/aceapex_api.cpp $(wildcard
+-	$(CXX) -O3 -std=c++17 $(ACEAPEX_FLAGS) -DXXH_INLINE_ALL -Izstd/lib -I$(ACEAPEX_DIR) -c $< -o $@
++	$(CXX) -O3 -std=c++17 $(ACEAPEX_FLAGS) -DAX_BWT -Iaceapex/third_party/libsais/include -DXXH_INLINE_ALL -Izstd/lib -I$(ACEAPEX_DIR) -c $< -o $@
+@@ -202,0 +203,10 @@ OB += $(BUILD)/$(ACEAPEX_DIR)/aceapex_api.o
++# HW-KANZI8-1 BWT: add the product's existing BWT objects.
++ACE_BWT := archive_h23 entropy_qf entropy_v3 library_bwt preprocess
++OB += $(addprefix $(BUILD)/aceapex/src/bwt/,$(addsuffix .o,$(ACE_BWT)))
++OB += $(BUILD)/aceapex/third_party/libsais/src/libsais.o
++$(BUILD)/aceapex/src/bwt/%.o: aceapex/src/bwt/%.cpp aceapex-libsais-namespace.h
++	@mkdir -p $(dir $@)
++	$(CXX) -std=c++17 -O2 -march=native -include aceapex-libsais-namespace.h -Iaceapex/third_party/libsais/include -c $< -o $@
++$(BUILD)/aceapex/third_party/libsais/src/libsais.o: aceapex/third_party/libsais/src/libsais.c aceapex-libsais-namespace.h
++	@mkdir -p $(dir $@)
++	$(CC) -O3 -march=native -include aceapex-libsais-namespace.h -Iaceapex/third_party/libsais/include -c $< -o $@
+diff --git a/plugin.cc b/plugin.cc
+index 1faf632..8031f0e 100644
+--- a/plugin.cc
++++ b/plugin.cc
+@@ -2207 +2207 @@ plugs_t plugs[] = {
+-  { P_ACE,           "aceapex",       _ACEAPEX,   "aceapex",              "aceapex",                         "1,2,3,4,11,12,13,14,15,16,17,18,21/t#" },
++  { P_ACE,           "aceapex",       _ACEAPEX,   "aceapex",              "aceapex",                         "1,2,3,4,11,12,13,14,15,16,17,18,21,22/t#" },

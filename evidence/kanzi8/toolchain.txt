@@ -1,0 +1,20 @@
+Linux 5.15.0-163-generic
+11.4.0
+11.4.0
+cmake version 3.22.1
+NASM version 2.15.05
+.	70106b90bc7c6ad4932af3979f04edf6b3ab5075
+aceapex	e90ed4e759de3465823060d889f435ae2d39d145
+kanzi-cpp	1330414143be82209e0a0860d2b9f8ab567c94b5
+libbsc	6542faafd0c235975e77e219c77f8227f770fe91
+lib	5a3f3aba052e63ffae8eb0214c6bb8ffffedea3c
+lz4	97a6bd2a04b263c1287ea83a9e1db705968aae36
+zlib	358aaf67b33c3f87cbf03e6bd988507f896e05f6
+zstd	52b43d1fd4397f56bf8256e139250e6f29972fd0
+zxc	ae1c9ab1a4431e547c75cdd183c84fc56da45898
+Turbo-Range-Coder	3655a6c951fc39ab97602eeca5ceb7180f061a22
+Turbo-Range-Coder/libsais	c284ba843dd16c159acb976f17bc19382793ea75
+Turbo-Run-Length-Encoding	d2f6e15203babac58e6b4ddedfb76e4b86e9efa7
+r66	24b8eceedd8fc0c17f4c43c9ade97a742d7be6f3
+CC=gcc CXX=g++ make STATIC=1 PHAZ=0 RUST=0 CG=gcc
+r66: g++ -std=c++17 -O2 -o r66-cli fast/evolve_fast.cpp
