@@ -1,0 +1,28 @@
+# HW-KANZI8-1 — preregistration
+
+Card `8f53b66`, 2026-12-10 UTC. One thread on ace-core CPU0, Silesia
+reference tar 211,947,520 B, SHA-256
+`a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2`.
+Use TurboBench `70106b90bc7c6ad4932af3979f04edf6b3ab5075`, the
+HW-FAST9-1 static build recipe, Kanzi 2.6.0, and a pinned ACEAPEX dev
+with CM v2 and the BWT profile. Test the whole file and the ordered 26
+independent chunks (25 × 8 MiB and the trailing 2,232,320 B). The
+chunked result includes the actual codec archive bytes. Report any
+outer TurboBench framing separately. Measure r66 separately if its
+pinned checkout has a one-command build and a usable round trip.
+
+| Hypothesis | Card | HW |
+|---|---:|---:|
+| Model v3 r66 stores fewer bytes than Kanzi 8 on the 26 chunks | 95% | 90% |
+| Model v3 r66 reaches ≥1.2× Kanzi 8 D on the 26 chunks | 45% | 35% |
+| ACEAPEX level 22 stores fewer bytes than Kanzi 8 | 30% | 25% |
+
+Prior r66 results are against Kanzi 9, whose D baseline differs from
+Kanzi 8. HW expects chunked r66 at 1.05–1.19× Kanzi 8 D. Check actual
+size and D jointly, with strict `<` for bytes and `≥1.2×` for D, before
+rounding. On a D miss report the factor `1.2 / observed_speed_ratio`.
+
+Keep the same flags and input for A/A against Kanzi 8 in each TurboBench
+mode. Require ≤1% between accepted passes and a full byte comparison
+for every archive. All timing and heavyweight builds use OVH-BENCH.
+Record compiler, exact source pins, framing, and load receipts.
