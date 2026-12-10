@@ -38,7 +38,9 @@ by the sum of per-piece decode times. Kanzi's internal defaults are
 16 MiB for level 8 and 32 MiB for level 9. A complete 8 MiB piece is
 one Kanzi block in either level.
 
-Each TurboBench mode compares two complete Kanzi 8 passes for A/A,
+Each TurboBench mode compares two complete Kanzi 8 passes for A/A
+inside the same locked series, with a recorded boundary between passes.
+The duration rule applies at the outer boundaries. The runner
 uses their median decode time for Kanzi 8, then measures the four
 other requested points. run.sh retains both rejected A/A runs and
 trials that missed the host load gate. C3 checks the whole decoded

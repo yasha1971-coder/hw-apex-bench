@@ -23,7 +23,8 @@ def read(runs, key, expected):
             if (point in result or row["dataset"] != "silesia.tar" or row["err"].strip()
                     or int(row["size"]) != SIZE or min(archive, seconds) <= 0):
                 raise ValueError(f"invalid result for {key}: {row}")
-            result[point] = {"bytes": archive, "seconds": seconds, "param": row["param"], "receipt": path.name}
+            result[point] = {"bytes": archive, "seconds": seconds, "param": row["param"],
+                             "receipt": path.relative_to(runs).as_posix()}
     if result.keys() != set(expected):
         raise ValueError(f"wrong result rows for {key}: {result.keys()}")
     if "bsc 0" in result and result["bsc 0"]["param"] != "e0":
