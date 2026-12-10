@@ -1,1 +1,1 @@
-A/S tables, small streams, guarded groups, cross-block repeat, tails, truncation and invalid history: PASS
+A/S tables, small streams, grouped copies, cross-block repeat, maximum distance, tails and negative controls: PASS

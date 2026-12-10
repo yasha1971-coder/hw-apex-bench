@@ -44,6 +44,8 @@ struct Block {
     }
 
     void serialize(Bytes& wire) const {
+        require(commands.size() <= 0xffffff && offsets.size() <= 0xffffff && literals.size() <= 0xffffff,
+                "fixture stream exceeds its 24-bit field");
         append(wire, commands.size(), 3);
         append(wire, offsets.size(), 3);
         append(wire, literals.size(), 3);
@@ -108,12 +110,41 @@ void fixtures() {
     }
 }
 
+void full_history_fixture() {
+    constexpr unsigned flags = 1;
+    const auto& table = book_a;
+    const auto largest_literal = std::find_if(table.begin(), table.end(), [](Entry e) { return e.literals == 32768; });
+    require(largest_literal != table.end(), "fixture lacks large literal record");
+    Block prefix, bridge, body;
+    for (unsigned i = 0; i < 511; ++i) prefix.push(table, static_cast<unsigned>(largest_literal - table.begin()));
+    for (unsigned i = 0; i < 2; ++i) bridge.push(table, static_cast<unsigned>(largest_literal - table.begin()));
+    const auto far = find(table, 3, false, false);
+    const auto repeat = find(table, 0, true, false);
+    const auto literal = find(table, 0, false, true);
+    for (unsigned i = 0; i < 16; ++i) body.push(table, far, 0xffffff);
+    body.push(table, literal);
+    for (unsigned i = 0; i < 64; ++i) {
+        body.push(table, far, 0xffffff);
+        body.push(table, repeat);
+    }
+    body.tail(32);
+    Bytes wire;
+    const auto size = prefix.decoded + bridge.decoded + body.decoded;
+    append(wire, size, 7);
+    wire.push_back(flags);
+    prefix.serialize(wire);
+    bridge.serialize(wire);
+    body.serialize(wire);
+    verify(Bytes(wire.begin(), wire.end()), size);
+}
+
 } // namespace
 
 int main() {
     try {
         fixtures();
-        std::cout << "A/S tables, small streams, guarded groups, cross-block repeat, tails, truncation and invalid history: PASS\n";
+        full_history_fixture();
+        std::cout << "A/S tables, small streams, grouped copies, cross-block repeat, maximum distance, tails and negative controls: PASS\n";
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;
