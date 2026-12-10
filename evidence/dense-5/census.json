@@ -1,0 +1,20 @@
+{
+  "short_shape": 12792445,
+  "short_distance_1byte_shape": 1176062,
+  "blocks": 809,
+  "commands": 13216791,
+  "offset_bytes": 24136317,
+  "literal_bytes": 31180829,
+  "trailing_literals": 52412,
+  "match_bytes": 180766691,
+  "book": "a",
+  "kinds": {
+    "L": 219925,
+    "N": 5453654,
+    "R": 2349501,
+    "S": 1176062,
+    "F": 4017649
+  },
+  "original": 211947520,
+  "stored": 68541226
+}

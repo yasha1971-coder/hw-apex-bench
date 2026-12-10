@@ -26,6 +26,16 @@ g++ -std=c++20 -O1 -g -march=haswell -fsanitize=address,undefined -fno-omit-fram
 ./edges-asan
 ```
 
+Verify the complete corpus and the output guard bytes in a separate,
+untimed process using the same generated tables.
+
+```bash
+g++ -std=c++20 -O3 -march=haswell -DNDEBUG -I. "$evidence/verify.cpp" -o verify
+bash "$HOME/yasha-context/tools/bench-lock" --who HW-DENSE-5-verify -- \
+    taskset -c 2 ./verify "$HOME/hw-crown3a-3-final-retry-20261129-01/silesia.ref.tar" \
+    "$HOME/hw-fast2-step1-20261208/archives/silesia-misa6" >verify.tsv
+```
+
 The ace-core judge uses the frozen FAST-2 paths and reference library
 selected by `prepare.sh`. Copy the sources into an empty directory on
 the judge or run from a checkout with those dependencies available.
