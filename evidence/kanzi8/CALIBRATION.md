@@ -26,3 +26,18 @@ Keep the same flags and input for A/A against Kanzi 8 in each TurboBench
 mode. Require ≤1% between accepted passes and a full byte comparison
 for every archive. All timing and heavyweight builds use OVH-BENCH.
 Record compiler, exact source pins, framing, and load receipts.
+
+## A/A series boundary amendment before the next pair
+
+On the chunked input the first three-minute A was CLEAN at end load1
+1.00. Two short B trials were LOADED at end load1 1.40 and 1.03. Both
+had empty foreign-process lists at start and end. Keep those runs and
+their original decisions. Run the next whole A/A pair back-to-back
+under one OVH-BENCH lock as one series. Each invocation still does
+its own full byte check and writes its own TBB. Record load at the
+outer boundaries and between the two invocations. Apply the existing
+duration rule to the series: for over five minutes require start
+load1 <0.30 and no foreign process above 10% CPU at the two outer
+boundaries. For five minutes or less keep the end load1 ≤1.0 gate.
+The A/A threshold remains ≤1%; forecasts and the comparison points
+stay fixed. The previous standalone A is retained outside the new pair.
