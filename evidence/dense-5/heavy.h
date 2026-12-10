@@ -90,11 +90,13 @@ template<bool CheckHistory>
 }
 
 template<bool CheckHistory>
-inline void groups(Cursor& cursor, const uint8_t* stop, const uint64_t* table, size_t history) {
+[[gnu::noinline]] inline void groups(Cursor& state, const uint8_t* stop, const uint64_t* table, size_t history) {
+    Cursor cursor = state;
     while (cursor.cmd < stop) {
         if (!direct<CheckHistory>(cursor, table, history) || !direct<CheckHistory>(cursor, table, history) ||
-            !direct<CheckHistory>(cursor, table, history) || !direct<CheckHistory>(cursor, table, history)) return;
+            !direct<CheckHistory>(cursor, table, history) || !direct<CheckHistory>(cursor, table, history)) break;
     }
+    state = cursor;
 }
 
 [[gnu::noinline]] inline bool exact(Cursor& p, Entry e, const uint8_t* off_end, const uint8_t* lit_end,
