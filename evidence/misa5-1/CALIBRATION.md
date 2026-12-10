@@ -51,3 +51,12 @@ and A/A ≤0.5%, then put the measured points on the Pareto table with
 misa77 3/5/6. A/A and all D measurements use OVH-BENCH on ace-core,
 CPU0, one thread, fully backed 2 MiB input/output, ≥250 ms warm-up and
 ≥1 s timed per observation. Exact bytes and rates determine gates.
+
+The decoder work score uses 8 units per match token, adds 0/2/4/7
+for literal runs ending at 16/32/62/longer, 2 for matches above 32 B,
+8 plus one unit per 64 B for escaped matches, and 0/1/2 by distance
+tier. Units are model estimates. Screen with five alternating rounds
+and take the smallest archive at D ≥9,000 MB/s. Confirm it in 15
+alternating pairs against misa77 5. The difference between the two
+lane medians in each five-pair self-comparison of misa77 5, before
+and after the speed series, must be ≤0.5%.
