@@ -41,3 +41,16 @@ load1 <0.30 and no foreign process above 10% CPU at the two outer
 boundaries. For five minutes or less keep the end load1 ≤1.0 gate.
 The A/A threshold remains ≤1%; forecasts and the comparison points
 stay fixed. The previous standalone A is retained outside the new pair.
+
+## Separate CLI control correction before the Kanzi retry
+
+The first CLI comparison produced identical Kanzi 8/9 sizes and
+approximately 350 MB/s D for each. The Kanzi parser ignored the
+attached shorthand `-l8`, `-l9` and `-j1`. Reject both baseline rows
+and their A/A. Use `--level=8` / `--level=9`, `--jobs=1` and inspect
+every archive header for TPAQ or TPAQX before timing. Retake CLI A/A
+and the Kanzi rows under OVH-BENCH. The original pinned r66
+command, its three byte-exact decode passes, and the long-series
+load receipt are valid. Keep that r66 row and the original JSON,
+with the latter linked by SHA-256. TurboBench and the forecasts
+remain unchanged.

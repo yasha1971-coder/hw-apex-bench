@@ -52,3 +52,8 @@ input and output in tmpfs. Each timed pass includes CLI startup and
 tmpfs traffic. Before each pass the first chunk warms the codec for
 at least 250 ms. D comes from the median of three passes per row after
 CLI A/A. The report uses CLI baselines for these ratios.
+Kanzi uses explicit --level and --jobs forms, and the runner verifies
+TPAQ for level 8 and TPAQX for level 9 in every resulting archive.
+An optional third argument to suite.sh is a prior CLI receipt. With
+this argument the runner retakes the Kanzi controls and reuses only
+the independently verified r66 row.

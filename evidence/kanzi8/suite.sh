@@ -4,6 +4,8 @@ export LC_ALL=C OMP_NUM_THREADS=1
 
 work=$(realpath -- "$1")
 input=$(realpath -- "$2")
+prior_receipt=${3-}
+if [[ -n $prior_receipt ]]; then prior_receipt=$(realpath -- "$prior_receipt"); fi
 evidence=$(dirname -- "$(realpath -- "$0")")
 lock="$HOME/yasha-context/tools/bench-lock"
 cd "$work"
@@ -48,11 +50,11 @@ if [[ ! -e r66-pass.ok ]]; then
             awk '"'"'NR == 2 {exit !($1 < .30)}'"'"' r66-start.txt
             [[ ! -s r66-foreign-start.txt ]]
             rc=0
-            taskset -c 0 python3 "$1/r66.py" "$2" "$3" >r66.json 2>r66-progress.log || rc=$?
+            taskset -c 0 python3 "$1/r66.py" "$2" "$3" "$4" >r66.json 2>r66-progress.log || rc=$?
             receipt >r66-end.txt
             foreign >r66-foreign-end.txt
             [[ ! -s r66-foreign-end.txt ]] && exit "$rc"
             exit 4
-        ' _ "$evidence" "$work" "$input"
+        ' _ "$evidence" "$work" "$input" "$prior_receipt"
     touch r66-pass.ok
 fi

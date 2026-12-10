@@ -32,25 +32,48 @@ def prepare(source, scratch):
     return pieces
 
 
-def measure(work, source):
+def measure(work, source, prior_receipt=None):
     kanzi = work / "tb/build/kanzi-cpp/kanzi_static"
     model = work / "r66-cli"
+    reuse = {}
+    if prior_receipt is not None:
+        prior_bytes = prior_receipt.read_bytes()
+        prior = json.loads(prior_bytes)
+        row = prior["rows"]["r66"]
+        if (prior["status"] != "PASS" or len(row["archives"]) != 26
+                or len(row["seconds"]) != 3 or min(row["seconds"]) <= 0):
+            raise ValueError("invalid prior r66 receipt")
+        reuse = {"r66": row, "sha256": hashlib.sha256(prior_bytes).hexdigest()}
 
     def command(codec, mode, input_path, output_path):
         if codec == "r66":
             return [model, mode, input_path, output_path]
-        opts = [f"-l{codec[-1]}"] if mode == "c" else []
-        return [kanzi, f"-{mode}", f"--input={input_path}", f"--output={output_path}", "-j1", "-f", "-v0", *opts]
+        opts = [f"--level={codec[-1]}"] if mode == "c" else []
+        return [kanzi, f"-{mode}", f"--input={input_path}", f"--output={output_path}",
+                "--jobs=1", "-f", "--verbose=0", *opts]
+
+    def inspect(codec, archive):
+        if codec == "r66":
+            return
+        info = subprocess.run([kanzi, "-y", f"--input={archive}", "--verbose=4"],
+                              check=True, text=True, capture_output=True).stdout
+        expected = {"kanzi8": "TPAQ", "kanzi9": "TPAQX"}[codec]
+        for line in info.splitlines():
+            columns = [text.strip() for text in line.split("|")]
+            if len(columns) >= 10 and columns[1] == archive.name and columns[8] == expected:
+                return
+        raise ValueError(f"{archive.name}: expected entropy {expected}; {info}")
 
     with tempfile.TemporaryDirectory(prefix="hw-kanzi8-r66-", dir="/dev/shm") as tmp:
         scratch = Path(tmp)
         pieces = prepare(source, scratch)
-        codecs = ("kanzi8", "kanzi9", "r66")
+        codecs = ("kanzi8", "kanzi9") if reuse else ("kanzi8", "kanzi9", "r66")
         archives = {codec: [scratch / f"{piece.name}.{codec}" for piece in pieces] for codec in codecs}
         outputs = [scratch / f"{piece.name}.decoded" for piece in pieces]
         for codec in codecs:
             for piece, archive in zip(pieces, archives[codec]):
                 run(command(codec, "c", piece, archive))
+                inspect(codec, archive)
             print(f"prepared {codec}", file=sys.stderr, flush=True)
 
         def decode_pass(codec):
@@ -94,9 +117,13 @@ def measure(work, source):
             d_rate = original / statistics.median(samples[codec]) / 1e6
             data[codec] = {"bytes": stored, "ratio": 100 * stored / original, "mbps": d_rate,
                            "seconds": samples[codec], "archives": per_archive}
-        print(json.dumps({"aa": gate, "status": "PASS", "rows": data}, indent=2))
+        if reuse:
+            data["r66"] = reuse["r66"]
+        print(json.dumps({"aa": gate, "status": "PASS", "rows": data,
+                          "r66_source_sha256": reuse.get("sha256")}, indent=2))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(measure(Path(sys.argv[1]), Path(sys.argv[2])))
+    prior_receipt = Path(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3] else None
+    sys.exit(measure(Path(sys.argv[1]), Path(sys.argv[2]), prior_receipt))
