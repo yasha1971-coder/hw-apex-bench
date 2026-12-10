@@ -9,6 +9,6 @@ for name in "$@"; do
         printf 'Missing decoder symbol: %s\n' "$name" >&2
         exit 1
     fi
-    objdump -d -Mintel --disassemble="$symbol" "$binary" | c++filt >"$name.asm"
+    objdump -d -Mintel --disassemble="$symbol" "$binary" | c++filt | sed 's/[[:space:]]*$//' >"$name.asm"
     grep -Eq '^[[:space:]]+[[:xdigit:]]+:' "$name.asm"
 done

@@ -1,0 +1,9 @@
+Byte preparation and edges: x86-64 WSL, GCC 13.3.0
+Timing: AMD EPYC 4344P, CPU2, one thread, OVH-BENCH
+Timing toolchain: GCC 11.4.0, Linux 5.15.0-163-generic, perf 5.15.193
+Benchmark: -std=c++20 -O3 -g -DNDEBUG -march=haswell -static
+misa77: 8abad1d7ef6ba3a2ebac0277654f512f3334e017
+misa77 6 archive: 7a02e62201488e8ead9d1b8c933058cf6f6afa0be7ff0829fc210d710e1114d6
+fast 9 variant A: FAST-2 step 9, hw-apex-bench 81fda9da400ac124264a0c62ad56fc47d9a692e1, ACEAPEX 90ebb29ca7f100802cec5ca57e5e2868d6c1aac6
+fast 9 paired B parse archive: 32fe6e2f1826309eadae520fa180a3f873a59a219f1f17a5523b4883085207e3
+Silesia: a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2
