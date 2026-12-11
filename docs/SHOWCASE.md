@@ -34,6 +34,8 @@ hg38 chr1 FASTA, 16 KiB independent blocks, 4 KiB requests, one persistent reade
 
 BGZF and rapidgzip read the same stored stream. The table describes resident access, not cold storage I/O.
 
+[Plain gzip / rapidgzip, 256 KiB and 4 MiB](https://github.com/yasha1971-coder/hw-apex-bench/blob/f794319ccde5d67961f09a5889c87511ec08e297/evidence/hw-rapidgz-1/RESULTS.md): a separate test following the rapidgzip maintainer’s suggestion.
+
 ## Search chr22
 
 UCSC hg38 chr22, warm files, Ubuntu x86-64. The published protocol uses the same 100 exact 23-mer queries for each method; all 6,239 matches were checked against the byte-search oracle. Load and cumulative query time are separate. The streaming pipelines decompress on each query; the panvram row includes its reference in stored bytes. [BENCH-AUTO-2 revision, exact-search table][search].
@@ -78,10 +80,17 @@ These are proposed comparison scopes. The parallel single-archive pilot remains 
 
 | Scheduled run | GitHub Actions status | Published output |
 |---|---|---|
+| [#24 · 2026-12-11][night24] | Failed: core macOS A/A exceeded 5% on all three attempts | Core publisher skipped; extended publisher succeeded |
 | [#17 · 2026-12-10][night17] | Failed: macOS axes 9/10 | Core table published; extended table skipped |
 | [#16 · 2026-12-09][night16] | Failed: macOS axes 9/10 | Core table published; extended table skipped |
 
-[PR #108][dns] records a chr1 DNS failure at that revision and links a [successful manual preview][preview]. That preview did not publish the extended table and does not replace a scheduled result.
+[PR #108][dns] restored the chr1 download path. [PR #112][aa112] kept the
+5% A/A gate and byte checks. In the extended macOS job, if the A/A retries
+are exhausted, that region cell reports status without timings, and the
+incomplete grid has no Pareto labels. The core job is separate.
+
+**Manual checks (not nightly):** [#22][check22] passed axes 9/10 on all three
+runners; publication was skipped. [#23][check23] passed both publication jobs.
 
 ## Add your codec
 
@@ -111,7 +120,10 @@ Code: [Apache-2.0][license]. Measurements: [CC BY 4.0][data-license]. Cite the [
 [night17]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48618042912
 [night16]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48356227435
 [dns]: https://github.com/yasha1971-coder/hw-apex-bench/pull/108
-[preview]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48680582084
+[night24]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48862797324/job/150257961746
+[aa112]: https://github.com/yasha1971-coder/hw-apex-bench/pull/112
+[check22]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48699060926
+[check23]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48741984588
 [adapter-example]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/codecs/xz.sh
 [adapters]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/docs/ADAPTERS.md
 [quick]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/docs/GETTING_STARTED.md
