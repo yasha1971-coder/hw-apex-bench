@@ -4,6 +4,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import subprocess
 import tempfile
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -16,6 +17,7 @@ from search import chromosome
 
 HG38 = ("https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr1.fa.gz", 253935557,
         "04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0")
+HG38_ALT = "https://hgdownload.gi.ucsc.edu/goldenPath/hg38/chromosomes/chr1.fa.gz"
 T2T_VIEWER = "https://www.ncbi.nlm.nih.gov/sviewer/viewer.fcgi?id=CP068277.2&db=nuccore&report=fasta&retmode=text"
 
 
@@ -28,7 +30,8 @@ def fetch_fasta(path, url, size, checksum, prefix=False):
     part = path.with_suffix(".part")
     if prefix:
         try:
-            copy_gzip(part, url, size, prefix=True)
+            with urlopen(url, timeout=120) as response, gzip.GzipFile(fileobj=response) as source:
+                copy_fasta(source, part, size, next_record=b">")
         except (OSError, EOFError, ValueError):
             # The sequence viewer wraps differently. Restore the pinned record's 80-base lines.
             request = Request(T2T_VIEWER, headers={"Accept-Encoding": "gzip"})
@@ -48,13 +51,27 @@ def fetch_fasta(path, url, size, checksum, prefix=False):
                 if pending:
                     target.write(pending + b"\n")
     else:
-        copy_gzip(part, url, size, prefix=False)
+        fetch_hg38(part, url, size)
     require(part.stat().st_size == size and digest(part) == checksum, f"{path.name} does not match pinned FASTA")
     part.replace(path)
 
 
-def copy_gzip(target, url, size, prefix):
-    with urlopen(url, timeout=120) as response, gzip.GzipFile(fileobj=response) as source, target.open("wb") as output:
+def fetch_hg38(target, url, size):
+    with tempfile.TemporaryDirectory(dir=target.parent) as work:
+        compressed = Path(work) / "chr1.fa.gz"
+        for endpoint in (url, HG38_ALT):
+            response = subprocess.run(["curl", "-fLsS", "--connect-timeout", "15", "--max-time", "120",
+                                       "--retry", "2", "--retry-all-errors", "--retry-max-time", "45",
+                                       "-o", compressed, endpoint])
+            if response.returncode == 0:
+                with gzip.open(compressed, "rb") as source:
+                    copy_fasta(source, target, size, next_record=b"")
+                return
+        raise RuntimeError("hg38 chr1 download failed on both UCSC endpoints")
+
+
+def copy_fasta(source, target, size, next_record):
+    with target.open("wb") as output:
         remaining = size
         while remaining:
             chunk = source.read(min(remaining, 1 << 20))
@@ -62,7 +79,7 @@ def copy_gzip(target, url, size, prefix):
                 raise EOFError("pinned FASTA ended early")
             output.write(chunk)
             remaining -= len(chunk)
-        if source.read(1) != (b">" if prefix else b""):
+        if source.read(1) != next_record:
             raise ValueError("pinned FASTA boundary differs")
 
 
