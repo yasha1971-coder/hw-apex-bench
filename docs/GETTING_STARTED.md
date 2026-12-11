@@ -9,11 +9,14 @@ See [current status](STATUS.md) for release and platform boundaries.
 
 ## 1. Prepare Linux and qualify XZ
 
-Linux is the documented platform. Builds need network access, compiler tools
-and disk space; first-build time depends on the machine and downloads. This is
-not an instant browser demo or a prebuilt binary distribution.
+Use Ubuntu 24.04 for the documented first run. Allow space for the repository
+checkout and a local build under `.work/`. You need access to your Ubuntu
+package mirror and GitHub: the correctness check itself fetches a pinned XZ
+revision even after the benchmark repository has been cloned.
 
-On Ubuntu, install the prerequisites (the only command here requiring sudo):
+Only the two `apt-get` commands need `sudo` (omit it if already running as
+root, for example in a fresh Ubuntu container). Run the remaining commands as
+your normal user:
 
 ```bash
 sudo apt-get update
@@ -25,8 +28,10 @@ cd hw-apex-bench
 
 Success prints `PASS`, supported axes and a `Receipt:` path. The check builds
 pinned XZ/liblzma, compresses small deterministic inputs and checks full and
-regional restoration byte-for-byte. It records no performance timing. The log
-and receipt live under `.work/adapter-check`; use the printed exact paths.
+regional restoration byte-for-byte. It records no performance timing. During
+the build, the terminal may stay at `build pinned dependencies`; build progress
+goes to `.work/adapter-check/xz-*/check.log`. Use the exact log and receipt paths
+printed by the command.
 Qualification is not a claim that XZ beats another codec.
 
 You can now inspect available axes without starting a measurement:
@@ -35,8 +40,9 @@ You can now inspect available axes without starting a measurement:
 ./run.sh --plan --codec xz --axis ratio --axis region --axis batch
 ```
 
-The plan needs that successful, current qualification receipt. Unsupported axes
-have reasons; a missing or stale receipt is an error, not an unsupported feature.
+The plan needs that successful, current qualification receipt. For this XZ
+adapter, `batch: n/a` is expected; it is not a failure. A missing or stale
+receipt is an error.
 
 ## 2. Optional small comparison with BGZF
 
@@ -82,6 +88,20 @@ adapter name and the last relevant lines of the printed log. Report a
 Do not upload private inputs, tokens, environment dumps or complete unrelated logs.
 Dependency download failures need their URL/error; do not substitute an unpinned build.
 Changed adapters/dependencies require a fresh check; do not edit a receipt to pass.
+
+### If package installation fails in a rootless container
+
+If `sudo` or APT reports `setresuid`, `setgroups`, or
+`chown ... Invalid argument` in a rootless container, the container may not be
+able to switch to the user or group needed by the package installer. Use an
+Ubuntu 24.04 VM or Codespace with working `sudo` and rerun step 1. If you are
+already root in a regular Ubuntu container, omit `sudo` from the two APT commands.
+
+In our restricted runner, running APT as root **inside the disposable
+container** with `-o APT::Sandbox::User=root` let APT fetch packages. It did not
+fix the package installer's `chown` error. The eight listed prerequisites
+were installed, so we could check XZ separately. Do not disable APT's sandbox
+on your host or treat a failed install as a successful setup.
 
 ## Other entry points
 
