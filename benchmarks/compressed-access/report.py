@@ -3,6 +3,7 @@
 import argparse
 import html
 import json
+import math
 import os
 import statistics
 from pathlib import Path
@@ -11,6 +12,7 @@ from pathlib import Path
 RUNNERS = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15")
 AA_LIMIT = 0.05
 AA_ATTEMPTS = 3
+REGION_GRID = (4096, 16384, 65536)
 AXES = {
     "region": ("1 · Region Pareto points for 4 KiB reads", (("p50", "p50 µs"), ("p99", "p99 µs"))),
     "parallel": ("2 · Parallel single-archive decompression", (("mb_s", "D MB/s"),)),
@@ -49,6 +51,70 @@ def rank(rows, fields):
 
 def region_fronts(rows):
     return tuple(zip(rank(rows, (("p50", ""),)), rank(rows, (("p99", ""),)), strict=True))
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def validate_region(corpus, runner):
+    cells = corpus["cells"]
+    require(len(cells) == len(REGION_GRID), "incomplete region grid")
+    for g, cell in zip(REGION_GRID, cells, strict=True):
+        offsets = cell["offsets"]
+        require(len(offsets) == 256 and offsets == cells[0]["offsets"] and
+                all(0 <= start <= corpus["input_bytes"] - 4096 for start in offsets), "region offsets fail")
+        rows = cell["rows"]
+        attempts = cell["aa"]
+        require(0 < len(attempts) <= AA_ATTEMPTS, "region A/A attempts incomplete")
+        for attempt in attempts:
+            a, b = attempt["a"], attempt["b"]
+            require(len(a) == len(b) == 5 and all(math.isfinite(n) and n > 0 for n in a + b),
+                    "region A/A timings invalid")
+            ma, mb = statistics.median(a), statistics.median(b)
+            require(attempt["gap"] == abs(ma - mb) / ((ma + mb) / 2), "region A/A gap differs")
+        require(all(a["gap"] > AA_LIMIT for a in attempts[:-1]), "region A/A repeated after passing")
+        if cell.get("status") == "aa_noise":
+            require(set(cell) == {"status", "g", "aa", "offsets", "rows"} and
+                    runner == "macos-15" and cell["g"] == g and rows == [] and
+                    len(attempts) == AA_ATTEMPTS and attempts[-1]["gap"] > AA_LIMIT,
+                    "invalid region A/A omission")
+            continue
+        require("status" not in cell and attempts[-1]["gap"] <= AA_LIMIT, "region A/A fails")
+        require(len(rows) == len(REGION_CODECS) and {row["codec"] for row in rows} == set(REGION_CODECS),
+                "incomplete region codec roster")
+        for row in rows:
+            require(row["g"] == g and row["request"] == 4096 and type(row["bytes"]) is int and row["bytes"] > 0 and
+                    row["stored_pct"] == 100 * row["bytes"] / corpus["input_bytes"], "region size receipt differs")
+            require(len(row["work"]) == 256 and all(len(pair) == 2 and all(type(n) is int and n >= 0 for n in pair)
+                    for pair in row["work"]) and row["archive_bytes"] == statistics.median(pair[0] for pair in row["work"])
+                    and row["decoded_bytes"] == statistics.median(pair[1] for pair in row["work"]),
+                    "region work receipt differs")
+            series = row["ns"]
+            require(len(series) == 5 and all(len(batch) == 256 and all(type(n) is int and n > 0 for n in batch)
+                    for batch in series), "region timing receipt differs")
+            require(row["p50"] == statistics.median(map(statistics.median, series)) / 1000 and
+                    row["p99"] == statistics.median(sorted(batch)[math.ceil(len(batch) * .99) - 1]
+                                                       for batch in series) / 1000, "region quantiles differ")
+
+
+def validate_ordinary_region(receipt):
+    outcome = receipt["axes"]["region"]
+    rows = outcome["rows"]
+    cells = outcome["cells"]
+    require(tuple(cell["g"] for cell in cells) == REGION_GRID, "region block sizes differ")
+    require(all("rows" not in cell for cell in cells), "region timing rows must be in the axis receipt")
+    cells = [cell | {"rows": [row for row in rows if row["g"] == cell["g"]]} for cell in cells]
+    require(sum(len(cell["rows"]) for cell in cells) == len(rows), "unexpected region row")
+    validate_region({"cells": cells, "input_bytes": receipt["input_bytes"]}, receipt["runner"])
+    accepted = [cell for cell in cells if cell["rows"]]
+    worst = max(accepted or cells, key=lambda cell: cell["aa"][-1]["gap"])
+    effect = max((max(p50) / min(p50) - 1 for p50 in ([r["p50"] for r in c["rows"]] for c in accepted)),
+                 default=0.0)
+    require(outcome["aa"] == worst["aa"] and outcome["effect"] == effect and
+            outcome["accepted"] == (bool(accepted) and effect >= 0.15 and effect > worst["aa"][-1]["gap"]),
+            "region A/A or screen summary differs from accepted cells")
 
 
 def markdown_table(headers, rows):
@@ -92,12 +158,17 @@ def render(receipts, pareto_only=False):
     page.append(f"<p>{html.escape(note)}</p>")
     counts = {axis: 0 for axis in AXES}
     fm_hits = 0
+    incomplete_region = False
     for receipt in receipts:
         axes = receipt["axes"]
         if "region" in axes:
-            rows = axes["region"]["rows"]
-            zstd = [flags for row, flags in zip(rows, region_fronts(rows), strict=True) if row["codec"] == "zstd"]
-            counts["region"] += all(any(front) for front in zip(*zstd, strict=True))
+            outcome = axes["region"]
+            if any(cell.get("status") == "aa_noise" for cell in outcome["cells"]):
+                incomplete_region = True
+            else:
+                rows = outcome["rows"]
+                zstd = [flags for row, flags in zip(rows, region_fronts(rows), strict=True) if row["codec"] == "zstd"]
+                counts["region"] += all(any(front) for front in zip(*zstd, strict=True))
         if parallel:
             p = axes["parallel"]
             rates = {r["workers"]: r["mb_s"] for r in p["rows"] if r["codec"] == "aceapex"}
@@ -116,7 +187,8 @@ def render(receipts, pareto_only=False):
         ("2", "parallel", "Four ACEAPEX threads active, 4/1 below 1.5×, and faster RAM copy on at least two runners", "85%"),
         ("4", "search", "Panvram beats a streaming pipeline and raw rg leads at 100 queries on at least two runners", "70%"),
     )
-    forecast_rows = [[number, forecast, probability, f"{'HIT' if counts[axis] >= 2 else 'MISS'} ({counts[axis]}/3)"]
+    forecast_rows = [[number, forecast, probability, "INCOMPLETE (A/A)" if axis == "region" and incomplete_region
+                      else f"{'HIT' if counts[axis] >= 2 else 'MISS'} ({counts[axis]}/3)"]
                      for number, axis, forecast, probability in forecasts if axis in active_axes]
     if fm_enabled:
         forecast_rows.append(["4", "FM-index 100-query time ≤ 0.1× raw rg on at least two runners",
@@ -128,8 +200,11 @@ def render(receipts, pareto_only=False):
                 continue
             outcome = receipt["axes"][axis]
             effect = "" if axis == "region" else f"{outcome['effect']:+.2%}"
+            verdict = "Published" if outcome["accepted"] else "Screened out"
+            if axis == "region" and any(cell.get("status") == "aa_noise" for cell in outcome["cells"]):
+                verdict += ", A/A omissions"
             gates.append([receipt["runner"], label, f"{outcome['aa'][-1]['gap']:.2%}", effect,
-                          "Published" if outcome["accepted"] else "Screened out"])
+                          verdict])
 
     def table(title, headers, rows):
         md.extend(["## " + title, markdown_table(headers, rows)])
@@ -147,13 +222,16 @@ def render(receipts, pareto_only=False):
         for receipt in receipts:
             runner = receipt["runner"]
             outcome = receipt["axes"][axis]
-            if not outcome["accepted"]:
-                continue
             if axis == "region":
+                held = [cell for cell in outcome["cells"] if cell.get("status") == "aa_noise"]
+                if not outcome["accepted"] and not held:
+                    continue
                 headers = ("Codec", "Block KiB", "Stored bytes incl. index", "Stored % of raw", "p50 µs", "p99 µs",
                            "Median compressed B/read", "Median decoded B/read", "Decoded/request", "Pareto p50", "Pareto p99")
+                points = outcome["rows"] if outcome["accepted"] else []
+                fronts = [(False, False)] * len(points) if held else region_fronts(points)
                 rows = []
-                for row, (p50, p99) in zip(outcome["rows"], region_fronts(outcome["rows"]), strict=True):
+                for row, (p50, p99) in zip(points, fronts, strict=True):
                     if pareto_only and not (p50 or p99):
                         continue
                     keys = (REGION_CODECS[row["codec"]], row["g"] // 1024, row["bytes"], row["stored_pct"],
@@ -162,8 +240,14 @@ def render(receipts, pareto_only=False):
                     display = (*keys[:2], f"{keys[2]:,}", *(f"{v:.3f}" for v in keys[3:9]),
                                "Yes" if p50 else "", "Yes" if p99 else "")
                     rows.append((display, keys))
+                for cell in held:
+                    gaps = ", ".join(f"{attempt['gap']:.2%}" for attempt in cell["aa"])
+                    display = (f"Timing withheld: A/A {gaps}. Pareto pending for this grid.", cell["g"] // 1024, *["—"] * 9)
+                    rows.append((display, (display[0], display[1], *[""] * 9)))
                 md.extend([f"### {runner}", markdown_table(headers, [display for display, _ in rows])])
                 page.extend([f"<h3>{html.escape(runner)}</h3>", html_table(headers, rows)])
+                continue
+            if not outcome["accepted"]:
                 continue
             groups = {"parallel": (1, 2, 4), "search": (None,)}
             for group in groups[axis]:
@@ -274,30 +358,13 @@ def main():
                 raise ValueError("FM-index search receipt is incomplete")
         elif fm:
             raise ValueError("FM-index receipt provided with its workflow flag disabled")
-        for axis in receipt["axes"].values():
+        for name, axis in receipt["axes"].items():
+            if name == "region":
+                validate_ordinary_region(receipt)
+                continue
             gap = axis["aa"][-1]["gap"]
-            if not 0 <= gap <= 0.05 or axis["accepted"] != (axis["effect"] >= 0.15 and axis["effect"] > gap):
+            if not 0 <= gap <= AA_LIMIT or axis["accepted"] != (axis["effect"] >= 0.15 and axis["effect"] > gap):
                 raise ValueError("A/A or screen receipt failed validation")
-        if "region" in receipt["axes"]:
-            region = receipt["axes"]["region"]
-            grid = {4096, 16384, 65536}
-            codecs = set(REGION_CODECS)
-            pairs = [(row["g"], row["codec"]) for row in region["rows"]]
-            if len(pairs) != 15 or set(pairs) != {(g, c) for g in grid for c in codecs} or any(
-                row["request"] != 4096 or not isinstance(row["bytes"], int) or row["bytes"] <= 0
-                or row["stored_pct"] != 100 * row["bytes"] / receipt["input_bytes"]
-                or len(row["work"]) != 256 or any(
-                    len(pair) != 2 or any(not isinstance(n, int) or n < 0 for n in pair) for pair in row["work"]
-                ) or row["archive_bytes"] != statistics.median(pair[0] for pair in row["work"])
-                or row["decoded_bytes"] != statistics.median(pair[1] for pair in row["work"])
-                for row in region["rows"]
-            ):
-                raise ValueError("Region receipt lacks the matched 4/16/64 KiB grid")
-            cells = region["cells"]
-            if len(cells) != 3 or {cell["g"] for cell in cells} != grid or any(
-                not 0 <= cell["aa"][-1]["gap"] <= 0.05 or len(cell["offsets"]) != 256 for cell in cells
-            ) or any(cell["offsets"] != cells[0]["offsets"] for cell in cells[1:]):
-                raise ValueError("Region receipt lacks shared offsets or a passing A/A")
     md, page = render(receipts)
     args.output.mkdir()
     (args.output / "TABLE.md").write_text(md, encoding="utf-8")
