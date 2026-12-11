@@ -132,7 +132,8 @@ jobs:
               "$results/receipt.json" --runner "${{ matrix.runner }}" >"$results/run.log" 2>&1; then
             printf 'Archive and chromosome checks passed.\n'
           else
-            printf 'Archive or chromosome checks failed. See evidence bundle.\n' >&2
+            printf 'Archive or chromosome checks failed.\n' >&2
+            grep -E '^CAB (phase: [a-z0-9-]+|error: [a-zA-Z_]+|errno: -?[0-9]+)$' "$results/run.log" | tail -n 3 >&2 || true
             exit 1
           fi
       - name: Encrypt preview receipt and diagnostics
