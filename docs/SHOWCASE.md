@@ -1,0 +1,126 @@
+# Compressed Access Benchmark
+
+hw-apex-bench measures regional reads, exact search and reproducibility on compressed data. Read each table within its stated input, runner and configuration. If you maintain a codec, [add your codec](#add-your-codec) or tell us which workload would be useful to you.
+
+## Capability map
+
+✓ = published check or measurement for the linked profile; ✗ = tested, did not meet the named condition; — = no result for this profile in the cited reports. A blank claim is not a statement about what a format can do. The sources in each row cover different workloads.
+
+| Codec or method | Region read | Search without full target decode | Parallel decode, one archive | GPU decode | Identical archive across tested threads and runners | One archive on CPU and GPU |
+|---|---|---|---|---|---|---|
+| ACEAPEX fast 3 | ✓ [region][region] | — | — | — | ✓ [archive][repro] | — |
+| ACEAPEX interactive 2 | ✓ [region][region] | — | — | — | ✓ [archive][repro] | — |
+| ACEAPEX (parallel pilot) | — | — | ✓ [pilot][pilot] | — | — | — |
+| zstd-seekable 3 | ✓ [region][region] | — | — | — | ✓ [across runners; one writer thread tested][repro] | — |
+| BGZF | ✓ [region][region] | — | ✓ [pilot][pilot] | — | ✓ [archive][repro] | — |
+| rapidgzip | ✓ [region][region] | — | ✓ [pilot][pilot] | — | — | — |
+| xz | ✓ [XZ adapter results][xz] | — | ✓ [pilot][pilot] | — | ✗ [one-thread archive differs][repro] | — |
+| panvram parse (refrel3) | — | ✓ [search][search] | — | — | ✗ [refrel3 archive differs on Ubuntu ARM64][repro] | — |
+| Your codec (community) | — | — | — | — | — | — |
+
+The parallel pilot reports its own pinned ACEAPEX configuration. For a separate open profile and external GPU runs, see [imported Colab evidence][gpu]. Those runs do not fill the planned GPU grid below.
+
+## Region read
+
+hg38 chr1 FASTA, 16 KiB independent blocks, 4 KiB requests, one persistent reader, resident archives, AMD EPYC 4344P on ace-core. Stored size includes the embedded index and required sidecars. p50 is the median request latency; p99 marks the slow tail. See [REGION-CHECK footprint table and raw samples][region].
+
+| Reader | Stored bytes incl. indexes | Stored / original | p50 (µs) | p99 (µs) |
+|---|---:|---:|---:|---:|
+| ACEAPEX fast 3 | 215,841,440 | 84.999% | 1.117 | 3.055 |
+| zstd-seekable 3 | 83,924,167 | 33.049% | 20.123 | 40.727 |
+| ACEAPEX interactive 2 | 60,440,764 | 23.802% | 24.145 | 49.293 |
+| BGZF | 82,512,968 | 32.494% | 35.196 | 70.763 |
+| rapidgzip | 82,512,968 | 32.494% | 20.894 | 43.131 |
+
+BGZF and rapidgzip read the same stored stream. The table describes resident access, not cold storage I/O.
+
+## Search chr22
+
+UCSC hg38 chr22, warm files, Ubuntu x86-64. The published protocol uses the same 100 exact 23-mer queries for each method; all 6,239 matches were checked against the byte-search oracle. Load and cumulative query time are separate. The streaming pipelines decompress on each query; the panvram row includes its reference in stored bytes. [BENCH-AUTO-2 revision, exact-search table][search].
+
+| Method | Load / index (ms) | 100 queries (ms) | Setup + 100 (ms) | Stored bytes |
+|---|---:|---:|---:|---:|
+| rg (raw) | 0.000 | 5,844.243 | 5,844.243 | 50,818,469 |
+| panvram parse | 236.082 | 11,720.555 | 11,956.637 | 53,144,543 |
+| zstdcat → rg | 0.000 | 19,120.439 | 19,120.439 | 10,634,490 |
+| xzcat → rg | 0.000 | 28,306.337 | 28,306.337 | 10,018,992 |
+
+## Reproducibility
+
+The archive check compares stored size and SHA-256, separately from checking the restored bytes. “Across runners” means Ubuntu x86-64, Ubuntu ARM64 and macOS ARM64 at the same requested writer thread count. [BENCH-AUTO-3, published report, `TABLE.md`][repro] · [run #15][repro-run] · [method][repro-method].
+
+| Writer / reader | Within each runner, requested threads | Across runners, same requested thread count |
+|---|---|---|
+| ACEAPEX fast 3 | Equal at 1 / 2 / 4 / 8 | Equal |
+| ACEAPEX interactive 2 | Equal at 1 / 2 / 4 / 8 | Equal |
+| zstd 3 | Equal at 1 / 2 / 4 / 8 | Equal |
+| zstd-seekable 3 | One writer thread tested | Equal at 1 |
+| xz 3 | 1 differs from 2 / 4 / 8; the latter three match | Equal |
+| BGZF 3 | Equal at 1 / 2 / 4 / 8 | Equal |
+| refrel3 | Equal at 1 / 2 / 4 / 8 | Ubuntu ARM64 archive differs by one byte in size |
+| SDSL FM-index | One writer thread tested | Equal at 1 |
+| rapidgzip | Reader only | — |
+
+## Planned
+
+These are proposed comparison scopes. The parallel single-archive pilot remains available separately; no pilot or external GPU numbers are carried into this list.
+
+- **G1 · One archive on CPU and GPU:** verify that both decoders return identical bytes.
+- **G2 · Decode in VRAM:** measure decode with compressed input and output resident on the GPU.
+- **G3 · Region from VRAM:** read requested regions without full decode; report window latency and throughput.
+- **G4 · Over PCIe:** compare compressed transfer plus GPU decode with raw transfer.
+- **G5 · VRAM capacity:** report the working set that fits with compressed resident data.
+- **P · Parallel single-archive decode:** record worker scaling with the same archived input and documented timing boundaries.
+
+## Nightly runs
+
+[Live scheduled runs][nightly]. Snapshot checked on 2026-12-11 UTC; manual previews do not count as nightly runs.
+
+| Scheduled run | GitHub Actions status | Published output |
+|---|---|---|
+| [#17 · 2026-12-10][night17] | Failed: macOS axes 9/10 | Core table published; extended table skipped |
+| [#16 · 2026-12-09][night16] | Failed: macOS axes 9/10 | Core table published; extended table skipped |
+
+[PR #108][dns] records a chr1 DNS failure at that revision and links a [successful manual preview][preview]. That preview did not publish the extended table and does not replace a scheduled result.
+
+## Add your codec
+
+1. Use the [working XZ adapter][adapter-example] and the [adapter contract][adapters] to prepare `codecs/NAME.sh`. Pin the upstream version and declare supported axes, dependent files and required indexes.
+2. On Linux, run `./run.sh --check codecs/NAME.sh`. See [the first-run guide][quick] for prerequisites. This checks byte-exact restoration and supported reads without timing.
+3. [Open a PR in hw-apex-bench][prs] with the qualification receipt, what your adapter supports and the workload you want us to compare. If you want to discuss the scope first, use the [workload issue template][workload].
+4. We can agree on a shared input, settings and runner before measurement. A passing adapter check does not automatically add the codec to the nightly matrix; published rows link the specific accepted run.
+
+## Help us get it right
+
+If a setting, number, source link or explanation needs correcting, please use the [result or documentation issue template][correction]. If a real workload is missing, [tell us what decision you need to make][workload]. A run link or a short example helps, but you do not need to run the benchmark to report a problem. Thank you for helping make the comparisons useful.
+
+## Rules and disclosure
+
+Compare like-for-like rows in the same run and runner. Include mandatory indexes and sidecars in stored size. The nightly publisher withholds a table that misses A/A or byte-exact gates; an independently accepted table may still publish. See [measurement method][method] and [provenance][provenance] for scope and pinned versions. **ACEAPEX is developed by the author of this benchmark.**
+
+Code: [Apache-2.0][license]. Measurements: [CC BY 4.0][data-license]. Cite the [project record][citation] and the measured run.
+
+[region]: https://github.com/yasha1971-coder/hw-apex-bench/blob/8fe4145b05a4d299be51269a70bffac96d7178c8/evidence/region-check/DENSITY_PARETO.md
+[pilot]: https://github.com/yasha1971-coder/hw-apex-bench/blob/c235c5baeb5137047cb736774aa070bdb5ec3b7e/evidence/bench-auto-2/REVISION.md#2--parallel-single-archive-decompression
+[search]: https://github.com/yasha1971-coder/hw-apex-bench/blob/c235c5baeb5137047cb736774aa070bdb5ec3b7e/evidence/bench-auto-2/REVISION.md#4--exact-23-mer-search
+[repro]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48253676624/artifacts/16260413308
+[repro-method]: https://github.com/yasha1971-coder/hw-apex-bench/blob/c235c5baeb5137047cb736774aa070bdb5ec3b7e/benchmarks/compressed-access/EXTENDED_CALIBRATION.md#axis-9--byte-reproducibility
+[xz]: https://github.com/yasha1971-coder/hw-apex-bench/blob/c235c5baeb5137047cb736774aa070bdb5ec3b7e/README.md#example-pick-frontier--chrx
+[gpu]: https://github.com/yasha1971-coder/hw-apex-bench/blob/c235c5baeb5137047cb736774aa070bdb5ec3b7e/docs/RESULTS/GPU_OPEN_20260929.md
+[nightly]: https://github.com/yasha1971-coder/hw-apex-bench/actions/workflows/compressed-access.yml?query=event%3Aschedule
+[night17]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48618042912
+[night16]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48356227435
+[dns]: https://github.com/yasha1971-coder/hw-apex-bench/pull/108
+[preview]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48680582084
+[adapter-example]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/codecs/xz.sh
+[adapters]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/docs/ADAPTERS.md
+[quick]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/docs/GETTING_STARTED.md
+[prs]: https://github.com/yasha1971-coder/hw-apex-bench/pulls
+[workload]: https://github.com/yasha1971-coder/hw-apex-bench/issues/new?template=workload.md
+[correction]: https://github.com/yasha1971-coder/hw-apex-bench/issues/new?template=result-question.md
+[method]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/docs/METHOD.md
+[provenance]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/docs/PROVENANCE.md
+[license]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/LICENSE
+[data-license]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/evidence/LICENSE
+[citation]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/CITATION.cff
+[repro-run]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48253676624
