@@ -17,7 +17,7 @@ from pathlib import Path
 
 import rapidgzip
 
-from region import GRANULARITIES, cell as region_cell
+from region import GRANULARITIES, cell as region_cell, offsets as region_offsets
 from report import AA_ATTEMPTS, AA_LIMIT
 from search import Search, benchmark as search_benchmark
 
@@ -210,16 +210,29 @@ class Pilot:
         extremes = [row["p50"] for row in rows]
         return result(rows, attempts, max(extremes) / min(extremes) - 1)
 
-    def region(self, directory, raw, original, timed):
-        cells = [region_cell(self, directory / f"region-{g}", raw, original, g, 4096, timed, aa)
-                 for g in GRANULARITIES]
+    def region(self, directory, raw, original, timed, runner):
+        cells = []
+        for g in GRANULARITIES:
+            try:
+                cell = region_cell(self, directory / f"region-{g}", raw, original, g, 4096, timed, aa)
+            except AANoise as error:
+                if runner != "macos-15" or not timed:
+                    raise
+                # region_cell checks every codec's bytes before entering the A/A gate.
+                print(f"Region block {g}: {error}. Timing withheld.", flush=True)
+                cell = {"status": "aa_noise", "aa": error.attempts, "rows": [],
+                        "offsets": region_offsets(len(original), 4096)}
+            if timed:
+                cells.append({"g": g, **cell})
         if not timed:
             return None
         rows = [row for cell in cells for row in cell["rows"]]
-        worst = max(cells, key=lambda cell: cell["aa"][-1]["gap"])
-        effect = max(max(p50) / min(p50) - 1 for p50 in ([r["p50"] for r in c["rows"]] for c in cells))
-        return result(rows, worst["aa"], effect) | {"cells": [dict(g=g, aa=c["aa"], offsets=c["offsets"])
-                                                              for g, c in zip(GRANULARITIES, cells, strict=True)]}
+        accepted = [cell for cell in cells if cell["rows"]]
+        worst = max(accepted or cells, key=lambda cell: cell["aa"][-1]["gap"])
+        effect = max((max(p50) / min(p50) - 1 for p50 in ([r["p50"] for r in c["rows"]] for c in accepted)),
+                     default=0.0)
+        return result(rows, worst["aa"], effect) | {"cells": [{k: v for k, v in cell.items() if k != "rows"}
+                                                              for cell in cells]}
 
     def parallel(self, directory, raw, original, timed):
         command = self.command
@@ -324,7 +337,7 @@ def main():
             elif axis == "search":
                 axes[axis] = search_benchmark(search, timed, aa, result)
             else:
-                axes[axis] = pilot.region(directory, raw, original, timed)
+                axes[axis] = pilot.region(directory, raw, original, timed, args.runner)
         payload = dict(runner=args.runner, platform=platform.platform(), machine=platform.machine(),
                        cpus=os.cpu_count(), mode=stage, input_bytes=len(original), input_sha256=sha(original), axes=axes)
     args.output.write_text(json.dumps(payload, indent=2, allow_nan=False) + "\n")

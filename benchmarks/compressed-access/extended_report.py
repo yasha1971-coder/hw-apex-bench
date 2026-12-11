@@ -2,12 +2,10 @@
 
 import argparse
 import json
-import math
 import re
-import statistics
 from pathlib import Path
 
-from report import AA_ATTEMPTS, AA_LIMIT, REGION_CODECS, RUNNERS, html_table, markdown_table, region_fronts, SHELL, SORT
+from report import REGION_CODECS, RUNNERS, html_table, markdown_table, region_fronts, SHELL, SORT, validate_region
 
 
 THREADS = (1, 2, 4, 8)
@@ -17,7 +15,6 @@ CODECS = {
     "SDSL FM-index": (1,), "rapidgzip": (),
 }
 CORPORA = ("hg38 chr1", "T2T chr1")
-GRID = (4096, 16384, 65536)
 
 
 def require(ok, message):
@@ -28,47 +25,6 @@ def require(ok, message):
 def valid_archive(row):
     return (type(row["bytes"]) is int and row["bytes"] > 0 and
             re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is not None)
-
-
-def validate_region(corpus, runner):
-    cells = corpus["cells"]
-    require(len(cells) == len(GRID), "incomplete region grid")
-    for g, cell in zip(GRID, cells, strict=True):
-        offsets = cell["offsets"]
-        require(len(offsets) == 256 and offsets == cells[0]["offsets"] and
-                all(0 <= start <= corpus["input_bytes"] - 4096 for start in offsets), "region offsets fail")
-        rows = cell["rows"]
-        attempts = cell["aa"]
-        require(0 < len(attempts) <= AA_ATTEMPTS, "region A/A attempts incomplete")
-        for attempt in attempts:
-            a, b = attempt["a"], attempt["b"]
-            require(len(a) == len(b) == 5 and all(math.isfinite(n) and n > 0 for n in a + b),
-                    "region A/A timings invalid")
-            ma, mb = statistics.median(a), statistics.median(b)
-            require(attempt["gap"] == abs(ma - mb) / ((ma + mb) / 2), "region A/A gap differs")
-        require(all(a["gap"] > AA_LIMIT for a in attempts[:-1]), "region A/A repeated after passing")
-        if cell.get("status") == "aa_noise":
-            require(set(cell) == {"status", "g", "aa", "offsets", "rows"} and
-                    runner == "macos-15" and cell["g"] == g and rows == [] and
-                    len(attempts) == AA_ATTEMPTS and attempts[-1]["gap"] > AA_LIMIT,
-                    "invalid region A/A omission")
-            continue
-        require("status" not in cell and attempts[-1]["gap"] <= AA_LIMIT, "region A/A fails")
-        require(len(rows) == len(REGION_CODECS) and {row["codec"] for row in rows} == set(REGION_CODECS),
-                "incomplete region codec roster")
-        for row in rows:
-            require(row["g"] == g and row["request"] == 4096 and row["bytes"] > 0 and
-                    row["stored_pct"] == 100 * row["bytes"] / corpus["input_bytes"], "region size receipt differs")
-            require(len(row["work"]) == 256 and all(len(pair) == 2 and all(type(n) is int and n >= 0 for n in pair)
-                    for pair in row["work"]) and row["archive_bytes"] == statistics.median(pair[0] for pair in row["work"])
-                    and row["decoded_bytes"] == statistics.median(pair[1] for pair in row["work"]),
-                    "region work receipt differs")
-            series = row["ns"]
-            require(len(series) == 5 and all(len(batch) == 256 and all(type(n) is int and n > 0 for n in batch)
-                    for batch in series), "region timing receipt differs")
-            require(row["p50"] == statistics.median(map(statistics.median, series)) / 1000 and
-                    row["p99"] == statistics.median(sorted(batch)[math.ceil(len(batch) * .99) - 1]
-                                                       for batch in series) / 1000, "region quantiles differ")
 
 
 def validate(receipts):
