@@ -7,7 +7,7 @@ import re
 import statistics
 from pathlib import Path
 
-from report import REGION_CODECS, RUNNERS, html_table, markdown_table, region_fronts, SHELL, SORT
+from report import AA_ATTEMPTS, AA_LIMIT, REGION_CODECS, RUNNERS, html_table, markdown_table, region_fronts, SHELL, SORT
 
 
 THREADS = (1, 2, 4, 8)
@@ -30,14 +30,30 @@ def valid_archive(row):
             re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is not None)
 
 
-def validate_region(corpus):
+def validate_region(corpus, runner):
     cells = corpus["cells"]
     require(len(cells) == len(GRID), "incomplete region grid")
     for g, cell in zip(GRID, cells, strict=True):
         offsets = cell["offsets"]
-        require(0 <= cell["aa"][-1]["gap"] <= 0.05 and len(offsets) == 256 and offsets == cells[0]["offsets"] and
-                all(0 <= start <= corpus["input_bytes"] - 4096 for start in offsets), "region A/A or offsets fail")
+        require(len(offsets) == 256 and offsets == cells[0]["offsets"] and
+                all(0 <= start <= corpus["input_bytes"] - 4096 for start in offsets), "region offsets fail")
         rows = cell["rows"]
+        attempts = cell["aa"]
+        require(0 < len(attempts) <= AA_ATTEMPTS, "region A/A attempts incomplete")
+        for attempt in attempts:
+            a, b = attempt["a"], attempt["b"]
+            require(len(a) == len(b) == 5 and all(math.isfinite(n) and n > 0 for n in a + b),
+                    "region A/A timings invalid")
+            ma, mb = statistics.median(a), statistics.median(b)
+            require(attempt["gap"] == abs(ma - mb) / ((ma + mb) / 2), "region A/A gap differs")
+        require(all(a["gap"] > AA_LIMIT for a in attempts[:-1]), "region A/A repeated after passing")
+        if cell.get("status") == "aa_noise":
+            require(set(cell) == {"status", "g", "aa", "offsets", "rows"} and
+                    runner == "macos-15" and cell["g"] == g and rows == [] and
+                    len(attempts) == AA_ATTEMPTS and attempts[-1]["gap"] > AA_LIMIT,
+                    "invalid region A/A omission")
+            continue
+        require("status" not in cell and attempts[-1]["gap"] <= AA_LIMIT, "region A/A fails")
         require(len(rows) == len(REGION_CODECS) and {row["codec"] for row in rows} == set(REGION_CODECS),
                 "incomplete region codec roster")
         for row in rows:
@@ -70,7 +86,7 @@ def validate(receipts):
                     "one-thread control missing")
         require(set(r["axis10"]) == set(CORPORA), "chromosome receipt incomplete")
         for corpus in r["axis10"].values():
-            validate_region(corpus)
+            validate_region(corpus, r["runner"])
     for name in CORPORA:
         inputs = {(r["axis10"][name]["input_sha256"], r["axis10"][name]["input_bytes"]) for r in receipts}
         require(len(inputs) == 1, "chromosome inputs differ across runners")
@@ -122,31 +138,40 @@ def render(receipts, fronts_only=False):
     xz_hit = all(a["1"] != a["2"] for a in xz)
     both_profiles = 0
     smaller = 0
+    incomplete = False
     for r in receipts:
         spans = []
         for corpus in CORPORA:
             info = r["axis10"][corpus]
+            held = [entry for entry in info["cells"] if entry.get("status") == "aa_noise"]
+            incomplete |= bool(held)
             points = [row for entry in info["cells"] for row in entry["rows"]]
-            paired = list(zip(points, region_fronts(points), strict=True))
+            fronts = [(False, False)] * len(points) if held else region_fronts(points)
+            paired = list(zip(points, fronts, strict=True))
             p50_front = {q["codec"] for q, (p50, _) in paired if p50}
             spans.append({"aceapex", "aceapex-interactive"} <= p50_front)
             middle = {q["codec"]: q["bytes"] for q in points if q["g"] == 16384}
-            smaller += 2 * middle["aceapex-interactive"] < middle["aceapex"]
+            if middle:
+                smaller += 2 * middle["aceapex-interactive"] < middle["aceapex"]
             headers = ("Reader", "Block KiB", "Stored bytes incl. index", "Stored % of raw", "p50 µs", "p99 µs",
                        "Compressed B/read", "Decoded B/read", "Pareto p50", "Pareto p99")
             rows = [[REGION_CODECS[row["codec"]], row["g"] // 1024, row["bytes"], f'{row["stored_pct"]:.3f}',
                      f'{row["p50"]:.3f}', f'{row["p99"]:.3f}', row["archive_bytes"], row["decoded_bytes"],
                      "Yes" if p50 else "", "Yes" if p99 else ""]
                     for row, (p50, p99) in paired if not fronts_only or p50 or p99]
+            for entry in held:
+                gaps = ", ".join(f'{a["gap"]:.2%}' for a in entry["aa"])
+                rows.append([f"Timing withheld: A/A {gaps}. Pareto pending for this grid.",
+                             entry["g"] // 1024, *["—"] * 8])
             table(f"10 · {corpus} · {r['runner']} · 4 KiB reads", headers, rows)
         both_profiles += all(spans)
     table("Forecast vs. evidence", ("Forecast", "Probability", "Verdict"), (
         ("ACEAPEX fast 3 identical at all thread counts and all runners", "85%", "HIT" if fast_hit else "MISS"),
         ("xz 1 vs 2 differs on every runner", "95%", "HIT" if xz_hit else "MISS"),
         ("Both ACEAPEX profiles on both chr1 size/p50 fronts on at least two runners", "75%",
-         f"{'HIT' if both_profiles >= 2 else 'MISS'} ({both_profiles}/3)"),
+         "INCOMPLETE (A/A)" if incomplete else f"{'HIT' if both_profiles >= 2 else 'MISS'} ({both_profiles}/3)"),
         ("Interactive 16 KiB less than half the fast bytes on both genomes", "90%",
-         f"{'HIT' if smaller == 6 else 'MISS'} ({smaller}/6)"),
+         "INCOMPLETE (A/A)" if incomplete else f"{'HIT' if smaller == 6 else 'MISS'} ({smaller}/6)"),
     ))
     return "\n\n".join(md) + "\n", "\n".join(page)
 
