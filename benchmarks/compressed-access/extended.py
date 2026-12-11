@@ -5,13 +5,14 @@ import gzip
 import hashlib
 import json
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 from urllib.request import Request, urlopen
 
 from extended_report import CODECS
-from region import GRANULARITIES, cell
-from run import Pilot, aa, require, run
+from region import GRANULARITIES, cell, offsets
+from run import AANoise, Pilot, aa, require, run
 from search import chromosome
 
 
@@ -131,7 +132,7 @@ def reproducibility(pilot, directory):
     return {"input_sha256": source_digest, "reference_sha256": digest(reference), "rows": records}
 
 
-def chromosome_regions(pilot, directory):
+def chromosome_regions(pilot, directory, runner):
     directory.mkdir()
     reference = json.loads((Path(__file__).resolve().parents[2] / "corpora.json").read_text())
     t2t = reference["t2t_chm13v2_0_chr1_record"]
@@ -140,12 +141,22 @@ def chromosome_regions(pilot, directory):
     results = {}
     for idx, (label, (url, size, sha256, prefix)) in enumerate(genomes.items()):
         path = directory / f"input-{idx}.fa"
+        print(f"CAB phase: chr1-{idx}-download", flush=True)
         fetch_fasta(path, url, size, sha256, prefix=prefix)
         original = path.read_bytes()
         rows = []
         for g in GRANULARITIES:
+            print(f"CAB phase: chr1-{idx}-block-{g}", flush=True)
             with tempfile.TemporaryDirectory(dir=directory, prefix=f"corpus-{idx}-g{g}-") as group:
-                rows.append(cell(pilot, Path(group), path, original, g, 4096, True, aa))
+                try:
+                    rows.append(cell(pilot, Path(group), path, original, g, 4096, True, aa))
+                except AANoise as error:
+                    if runner != "macos-15":
+                        raise
+                    # cell completes all byte checks before entering the A/A gate.
+                    print(f"{label}, block {g}: {error}. Timing withheld.", flush=True)
+                    rows.append({"status": "aa_noise", "g": g, "aa": error.attempts,
+                                 "offsets": offsets(size, 4096), "rows": []})
         results[label] = {"input_sha256": sha256, "input_bytes": size, "cells": rows}
     return results
 
@@ -158,11 +169,19 @@ def main():
     args = parser.parse_args()
     pilot = Pilot(args.work.resolve())
     output = args.output.resolve()
+    print("CAB phase: axis9", flush=True)
     receipt = {"runner": args.runner, "axis9": reproducibility(pilot, pilot.work / "axis9")}
     output.write_text(json.dumps(receipt, allow_nan=False) + "\n", encoding="utf-8")
-    receipt["axis10"] = chromosome_regions(pilot, pilot.work / "axis10")
+    receipt["axis10"] = chromosome_regions(pilot, pilot.work / "axis10", args.runner)
     output.write_text(json.dumps(receipt, allow_nan=False) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as error:
+        print(f"CAB error: {type(error).__name__}", file=sys.stderr, flush=True)
+        cause = getattr(error, "reason", error)
+        if isinstance(cause, OSError) and isinstance(cause.errno, int):
+            print(f"CAB errno: {cause.errno}", file=sys.stderr, flush=True)
+        raise

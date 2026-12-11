@@ -18,13 +18,13 @@ from pathlib import Path
 import rapidgzip
 
 from region import GRANULARITIES, cell as region_cell
+from report import AA_ATTEMPTS, AA_LIMIT
 from search import Search, benchmark as search_benchmark
 
 
 MEDIAN = statistics.median
 WORKERS = (1, 2, 4)
 SCREEN = 0.15
-AA_LIMIT = 0.05
 BATCH = 0.25
 AXES = ("region", "parallel", "search")
 
@@ -128,16 +128,22 @@ def batches(cases):
     return samples
 
 
+class AANoise(RuntimeError):
+    def __init__(self, attempts):
+        self.attempts = attempts
+        super().__init__(f"A/A exceeds 5%: {[round(a['gap'] * 100, 3) for a in attempts]}")
+
+
 def aa(test):
     attempts = []
-    for _ in range(3):
+    for _ in range(AA_ATTEMPTS):
         a, b = test()
         ma, mb = MEDIAN(a), MEDIAN(b)
         gap = abs(ma - mb) / ((ma + mb) / 2)
         attempts.append({"a": a, "b": b, "gap": gap})
         if gap <= AA_LIMIT:
             return attempts
-    raise RuntimeError(f"A/A exceeds 5%: {[round(a['gap'] * 100, 3) for a in attempts]}")
+    raise AANoise(attempts)
 
 
 def result(rows, attempts, effect):

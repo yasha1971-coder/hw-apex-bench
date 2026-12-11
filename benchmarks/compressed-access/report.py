@@ -9,6 +9,8 @@ from pathlib import Path
 
 
 RUNNERS = ("ubuntu-24.04", "ubuntu-24.04-arm", "macos-15")
+AA_LIMIT = 0.05
+AA_ATTEMPTS = 3
 AXES = {
     "region": ("1 · Region Pareto points for 4 KiB reads", (("p50", "p50 µs"), ("p99", "p99 µs"))),
     "parallel": ("2 · Parallel single-archive decompression", (("mb_s", "D MB/s"),)),
