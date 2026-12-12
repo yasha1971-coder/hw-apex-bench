@@ -78,4 +78,45 @@ esac
         self.assertFalse((self.work/'check.json').exists())
         self.assertFalse(list(self.work.glob('fixtures-*')))
 
+
+    def python_adapter(self, wrong=False, timed=False):
+        text=self.adapter_text()
+        if not timed:
+            text=text.replace('echo decode;', 'echo ratio;').replace('"ratio": "not implemented by this CLI-only fixture"', '"decode": "not implemented by this CLI-only fixture"')
+        extra=r'''
+codec_configuration() { echo '{"reader_backend":"python-correctness","granularity":16384}'; }
+codec_region() { dd if="$1" of="$4" bs=1 skip="$2" count="$3" status=none; }
+'''
+        if wrong:
+            extra=extra.replace('dd if="$1" of="$4" bs=1 skip="$2" count="$3" status=none','printf bad > "$4"')
+        return text.replace('if [[ "${BASH_SOURCE[0]}" != "$0" ]]',extra+'if [[ "${BASH_SOURCE[0]}" != "$0" ]]')
+
+    def test_python_regions_are_verified_but_do_not_enable_native_axis(self):
+        from qualification import require_current
+        self.adapter.write_text(self.python_adapter())
+        self.execute()
+        receipt,_=require_current(self.adapter,self.work)
+        self.assertFalse(receipt['timings_collected'])
+        self.assertIsNone(receipt['native_library_sha256'])
+        self.assertTrue(receipt['capabilities']['region'].startswith('n/a'))
+        self.assertEqual(receipt['cases'][2]['python_regions'],[[0,0]])
+        self.assertGreater(len(receipt['cases'][0]['python_regions']),1)
+        self.assertEqual(len(receipt['cases'][0]['artifact_bytes']),1)
+        receipt['cases'][0]['python_regions']=[]
+        (self.work/'check.json').write_text(json.dumps(receipt))
+        with self.assertRaisesRegex(ValueError,'no verified Python region'):
+            require_current(self.adapter,self.work)
+
+    def test_python_region_mismatch_has_no_receipt(self):
+        self.adapter.write_text(self.python_adapter(wrong=True))
+        with self.assertRaisesRegex(ValueError,'Python region differs'):
+            self.execute()
+        self.assertFalse((self.work/'check.json').exists())
+
+    def test_python_adapter_cannot_advertise_timed_axis(self):
+        self.adapter.write_text(self.python_adapter(timed=True))
+        with self.assertRaisesRegex(ValueError,'cannot advertise native or timed axes'):
+            self.execute()
+        self.assertFalse((self.work/'check.json').exists())
+
 if __name__=='__main__': unittest.main()
