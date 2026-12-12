@@ -7,7 +7,7 @@ evidence=$work/evidence
 mkdir -p "$evidence"
 cd "$work"
 tb=9dea46e149a5d2f6481ab18475b718e7236aace5
-ace=d70c5a08ce709fb5ff84ed882f533e862e19178f
+ace=372c6f584d2971863e31089dba07535fd944bd42
 corpus=a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2
 case $(uname -m) in aarch64|arm64) ;; *) exit 2 ;; esac
 pin=(env)
@@ -48,14 +48,22 @@ while IFS=$'\t' read -r object name; do
 done < <(git ls-tree -r HEAD)
 python3 - <<'PY'
 from pathlib import Path
+import platform
 
 p = Path('plugin.cc')
 d = p.read_bytes()
 old = b'"1,2,3,4,11,12,13,14,15,16,17,18,21/t#"'
 assert d.count(old) == 1
 p.write_bytes(d.replace(old, b'"1,2,3,4,9,11,12,13,14,15,16,17,18,21/t#"'))
+
+if platform.system() == 'Darwin':
+    p = Path('turbobench.c')
+    d = p.read_bytes()
+    line = b'#define _GNU_SOURCE'
+    assert d.count(line) == 1
+    p.write_bytes(d.replace(line, b'#define _DARWIN_C_SOURCE\n' + line))
 PY
-git diff -- plugin.cc >"$evidence/registry.patch"
+git diff -- plugin.cc turbobench.c >"$evidence/registry.patch"
 {
     date -u
     uname -a
@@ -69,6 +77,9 @@ git diff -- plugin.cc >"$evidence/registry.patch"
 make -j2 -C Turbo-Range-Coder BUILD="$PWD/build/Turbo-Range-Coder" DEFS=-D_NQUANT
 make -j2 STATIC=1 PHAZ=0 RUST=0 CG="$CC"
 shasum -a 256 turbobench >>"$evidence/build-provenance.txt"
+"$CXX" -O2 -std=c++17 -Iaceapex/src "$script/profile_check.cpp" \
+    build/aceapex/src/aceapex_api.o build/zstd/libzstd.a -pthread -o "$work/profile-check"
+"$work/profile-check" >"$evidence/profile-check.txt"
 cd "$work"
 
 curl -fsSL --retry 3 --max-time 240 \
