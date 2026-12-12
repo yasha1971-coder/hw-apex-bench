@@ -17,7 +17,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15, ubuntu-24.04-arm]
+        include:
+          - os: macos-15
+            mode: compare
+          - os: ubuntu-24.04-arm
+            mode: profile
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -26,7 +30,7 @@ jobs:
         working-directory: evidence/hw-fast9-arm-1
         run: |
           mkdir -p "$RUNNER_TEMP/fast9-arm/evidence"
-          bash run.sh "$RUNNER_TEMP/fast9-arm" > "$RUNNER_TEMP/fast9-arm/evidence/run.log" 2>&1
+          bash run.sh "$RUNNER_TEMP/fast9-arm" '${{ matrix.mode }}' > "$RUNNER_TEMP/fast9-arm/evidence/run.log" 2>&1
       - name: Seal receipts
         if: always()
         working-directory: evidence/hw-fast9-arm-1

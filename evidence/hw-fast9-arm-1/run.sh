@@ -3,6 +3,7 @@ set -euo pipefail
 export LC_ALL=C
 script=$(cd "$(dirname "$0")" && pwd)
 work=$1
+mode=$2
 evidence=$work/evidence
 mkdir -p "$evidence"
 cd "$work"
@@ -11,6 +12,7 @@ ace=372c6f584d2971863e31089dba07535fd944bd42
 corpus=a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2
 case $(uname -m) in aarch64|arm64) ;; *) exit 2 ;; esac
 pin=(env)
+make_args=(PHAZ=0 RUST=0)
 case $(uname -s) in
     Darwin)
         export HOMEBREW_NO_AUTO_UPDATE=1
@@ -25,6 +27,7 @@ case $(uname -s) in
         export CC=gcc CXX=g++
         core=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
         pin=(taskset -c "$core")
+        make_args+=(STATIC=1)
         lscpu >"$evidence/cpu.txt"
         ;;
     *) exit 2 ;;
@@ -75,7 +78,7 @@ git diff -- plugin.cc turbobench.c >"$evidence/registry.patch"
     "$CXX" --version
 } >"$evidence/build-provenance.txt"
 make -j2 -C Turbo-Range-Coder BUILD="$PWD/build/Turbo-Range-Coder" DEFS=-D_NQUANT
-make -j2 STATIC=1 PHAZ=0 RUST=0 CG="$CC"
+make -j2 "${make_args[@]}" CG="$CC"
 shasum -a 256 turbobench >>"$evidence/build-provenance.txt"
 "$CXX" -O2 -std=c++17 -Iaceapex/src "$script/profile_check.cpp" \
     build/aceapex/src/aceapex_api.o build/zstd/libzstd.a -pthread -o "$work/profile-check"
@@ -86,6 +89,16 @@ curl -fsSL --retry 3 --max-time 240 \
     https://raw.githubusercontent.com/DataCompression/corpus-collection/0aa6db9f65ba775bbd04a980a371db48dcb291da/Silesia-Corpus/silesia.tar.gz \
     | gzip -dc > silesia.tar
 printf '%s  silesia.tar\n' "$corpus" | shasum -a 256 -c
+
+if [[ $mode == profile ]]; then
+    cd "$work/tb"
+    "$CXX" -O2 -g -no-pie -std=c++17 -Iaceapex/src -Imisa77/include "$script/decode_profile.cpp" \
+        build/aceapex/src/aceapex_api.o build/misa77/libmisa77.a build/zstd/libzstd.a -pthread -o "$work/decode-profile"
+    nm -n -C "$work/decode-profile" >"$evidence/profile-symbols.txt"
+    "${pin[@]}" "$work/decode-profile" "$work/silesia.tar" >"$evidence/profile.tsv"
+    exit 0
+fi
+[[ $mode == compare ]]
 head -c 2097152 silesia.tar >smoke-input.tar
 
 run_case() (
