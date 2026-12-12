@@ -1,0 +1,153 @@
+env 2026-12-03T09:32:12Z AMD EPYC 4344P 8-Core Processor nproc 16 gcc 11.4.0 want silesia a667bac80089b3d0 enwik8 2b49720ec4d78c3c
+bin lb64 3990511975aff2fa
+bin lb4k d4f1af1b2c598274
+bin lb16k ab349a913bf2e76e
+bin lb64k faf98b3d1a6ab897
+bin lb64k_aa faf98b3d1a6ab897
+bin lb128k 5e2db1e1f69ceacf
+bin presplit 63f21642feb1d57e
+QUIET silesia.ref.tar.1.oneshot 2026-12-03T09:32:15Z load1 0.25
+LBRUN	silesia.ref.tar	1	oneshot	1	presplit	0.094877	2233.93	a667bac80089b3d0	161480
+LBRUN	silesia.ref.tar	1	oneshot	1	lb64k	0.092807	2283.75	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	1	oneshot	1	lb128k	0.092565	2289.72	a667bac80089b3d0	161520
+LBRUN	silesia.ref.tar	1	oneshot	1	lb64k_aa	0.098389	2154.19	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	1	oneshot	1	lb64	0.092803	2283.85	a667bac80089b3d0	30512
+LBRUN	silesia.ref.tar	1	oneshot	1	lb4k	0.092980	2279.49	a667bac80089b3d0	34544
+LBRUN	silesia.ref.tar	1	oneshot	1	lb16k	0.092883	2281.89	a667bac80089b3d0	46832
+QUIET silesia.ref.tar.1.stream 2026-12-03T09:32:37Z load1 0.24
+LBRUN	silesia.ref.tar	1	stream	1	lb64k	0.107858	1965.06	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	1	stream	1	lb4k	0.109395	1937.46	a667bac80089b3d0	34544
+LBRUN	silesia.ref.tar	1	stream	1	lb128k	0.107282	1975.61	a667bac80089b3d0	161520
+LBRUN	silesia.ref.tar	1	stream	1	presplit	0.110605	1916.26	a667bac80089b3d0	161480
+LBRUN	silesia.ref.tar	1	stream	1	lb64k_aa	0.108461	1954.14	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	1	stream	1	lb64	0.110409	1919.65	a667bac80089b3d0	30512
+LBRUN	silesia.ref.tar	1	stream	1	lb16k	0.107820	1965.75	a667bac80089b3d0	46832
+QUIET silesia.ref.tar.1.stable 2026-12-03T09:33:10Z load1 0.24
+LBRUN	silesia.ref.tar	1	stable	1	lb64	0.092829	2283.20	a667bac80089b3d0	30512
+LBRUN	silesia.ref.tar	1	stable	1	lb4k	0.092575	2289.46	a667bac80089b3d0	34544
+LBRUN	silesia.ref.tar	1	stable	1	lb64k_aa	0.093138	2275.63	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	1	stable	1	lb16k	0.093456	2267.88	a667bac80089b3d0	46832
+LBRUN	silesia.ref.tar	1	stable	1	lb128k	0.093434	2268.41	a667bac80089b3d0	161520
+LBRUN	silesia.ref.tar	1	stable	1	lb64k	0.093236	2273.24	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	1	stable	1	presplit	0.096872	2187.91	a667bac80089b3d0	161480
+QUIET silesia.ref.tar.3.oneshot 2026-12-03T09:34:23Z load1 0.32
+LBRUN	silesia.ref.tar	3	oneshot	1	lb64k	0.103256	2052.65	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	3	oneshot	1	lb16k	0.101795	2082.10	a667bac80089b3d0	46832
+LBRUN	silesia.ref.tar	3	oneshot	1	lb64	0.102586	2066.05	a667bac80089b3d0	30512
+LBRUN	silesia.ref.tar	3	oneshot	1	lb128k	0.102404	2069.71	a667bac80089b3d0	161520
+LBRUN	silesia.ref.tar	3	oneshot	1	presplit	0.105266	2013.45	a667bac80089b3d0	161480
+LBRUN	silesia.ref.tar	3	oneshot	1	lb64k_aa	0.102393	2069.94	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	3	oneshot	1	lb4k	0.102813	2061.49	a667bac80089b3d0	34544
+QUIET silesia.ref.tar.3.stream 2026-12-03T09:35:06Z load1 0.24
+LBRUN	silesia.ref.tar	3	stream	1	presplit	0.124915	1696.73	a667bac80089b3d0	161480
+LBRUN	silesia.ref.tar	3	stream	1	lb16k	0.121317	1747.06	a667bac80089b3d0	46832
+LBRUN	silesia.ref.tar	3	stream	1	lb64k	0.121264	1747.82	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	3	stream	1	lb4k	0.123384	1717.78	a667bac80089b3d0	34544
+LBRUN	silesia.ref.tar	3	stream	1	lb64k_aa	0.121866	1739.18	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	3	stream	1	lb128k	0.120752	1755.24	a667bac80089b3d0	161520
+LBRUN	silesia.ref.tar	3	stream	1	lb64	0.123756	1712.62	a667bac80089b3d0	30512
+QUIET silesia.ref.tar.3.stable 2026-12-03T09:35:40Z load1 0.25
+LBRUN	silesia.ref.tar	3	stable	1	lb128k	0.101370	2090.84	a667bac80089b3d0	161520
+LBRUN	silesia.ref.tar	3	stable	1	lb16k	0.102323	2071.37	a667bac80089b3d0	46832
+LBRUN	silesia.ref.tar	3	stable	1	lb64k_aa	0.103921	2039.51	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	3	stable	1	lb64k	0.102527	2067.24	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	3	stable	1	presplit	0.106445	1991.15	a667bac80089b3d0	161480
+LBRUN	silesia.ref.tar	3	stable	1	lb4k	0.103106	2055.62	a667bac80089b3d0	34544
+LBRUN	silesia.ref.tar	3	stable	1	lb64	0.108348	1956.17	a667bac80089b3d0	30512
+QUIET silesia.ref.tar.19.oneshot 2026-12-03T09:36:12Z load1 0.24
+LBRUN	silesia.ref.tar	19	oneshot	1	lb16k	0.100742	2103.87	a667bac80089b3d0	46832
+LBRUN	silesia.ref.tar	19	oneshot	1	lb4k	0.101735	2083.33	a667bac80089b3d0	34544
+LBRUN	silesia.ref.tar	19	oneshot	1	lb64	0.101842	2081.14	a667bac80089b3d0	30512
+LBRUN	silesia.ref.tar	19	oneshot	1	lb64k_aa	0.102622	2065.33	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	19	oneshot	1	lb128k	0.102456	2068.66	a667bac80089b3d0	161520
+LBRUN	silesia.ref.tar	19	oneshot	1	lb64k	0.102250	2072.85	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	19	oneshot	1	presplit	0.106424	1991.54	a667bac80089b3d0	161480
+QUIET silesia.ref.tar.19.stream 2026-12-03T09:36:45Z load1 0.26
+LBRUN	silesia.ref.tar	19	stream	1	lb128k	0.118976	1781.44	a667bac80089b3d0	161520
+LBRUN	silesia.ref.tar	19	stream	1	lb16k	0.120963	1752.17	a667bac80089b3d0	46832
+LBRUN	silesia.ref.tar	19	stream	1	presplit	0.126881	1670.44	a667bac80089b3d0	161480
+LBRUN	silesia.ref.tar	19	stream	1	lb4k	0.123405	1717.49	a667bac80089b3d0	34544
+LBRUN	silesia.ref.tar	19	stream	1	lb64k_aa	0.120491	1759.03	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	19	stream	1	lb64	0.121889	1738.85	a667bac80089b3d0	30512
+LBRUN	silesia.ref.tar	19	stream	1	lb64k	0.123867	1711.09	a667bac80089b3d0	95984
+QUIET silesia.ref.tar.19.stable 2026-12-03T09:37:29Z load1 0.25
+LBRUN	silesia.ref.tar	19	stable	1	lb64k	0.100968	2099.16	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	19	stable	1	presplit	0.106053	1998.51	a667bac80089b3d0	161480
+LBRUN	silesia.ref.tar	19	stable	1	lb128k	0.102458	2068.64	a667bac80089b3d0	161520
+LBRUN	silesia.ref.tar	19	stable	1	lb16k	0.102145	2074.97	a667bac80089b3d0	46832
+LBRUN	silesia.ref.tar	19	stable	1	lb4k	0.102025	2077.40	a667bac80089b3d0	34544
+LBRUN	silesia.ref.tar	19	stable	1	lb64k_aa	0.102579	2066.18	a667bac80089b3d0	95984
+LBRUN	silesia.ref.tar	19	stable	1	lb64	0.102356	2070.69	a667bac80089b3d0	30512
+QUIET enwik8.1.oneshot 2026-12-03T09:38:01Z load1 0.24
+LBRUN	enwik8	1	oneshot	1	presplit	0.048745	2051.48	2b49720ec4d78c3c	161480
+LBRUN	enwik8	1	oneshot	1	lb64	0.047479	2106.19	2b49720ec4d78c3c	30512
+LBRUN	enwik8	1	oneshot	1	lb16k	0.047729	2095.15	2b49720ec4d78c3c	46832
+LBRUN	enwik8	1	oneshot	1	lb64k_aa	0.047921	2086.79	2b49720ec4d78c3c	95984
+LBRUN	enwik8	1	oneshot	1	lb128k	0.047929	2086.41	2b49720ec4d78c3c	161520
+LBRUN	enwik8	1	oneshot	1	lb64k	0.047799	2092.12	2b49720ec4d78c3c	95984
+LBRUN	enwik8	1	oneshot	1	lb4k	0.047849	2089.89	2b49720ec4d78c3c	34544
+QUIET enwik8.1.stream 2026-12-03T09:38:19Z load1 0.26
+LBRUN	enwik8	1	stream	1	lb64k_aa	0.054502	1834.81	2b49720ec4d78c3c	95984
+LBRUN	enwik8	1	stream	1	lb4k	0.055559	1799.87	2b49720ec4d78c3c	34544
+LBRUN	enwik8	1	stream	1	lb16k	0.055366	1806.16	2b49720ec4d78c3c	46832
+LBRUN	enwik8	1	stream	1	lb64k	0.055118	1814.30	2b49720ec4d78c3c	95984
+LBRUN	enwik8	1	stream	1	lb64	0.055626	1797.71	2b49720ec4d78c3c	30512
+LBRUN	enwik8	1	stream	1	lb128k	0.055185	1812.08	2b49720ec4d78c3c	161520
+LBRUN	enwik8	1	stream	1	presplit	0.056818	1760.01	2b49720ec4d78c3c	161480
+QUIET enwik8.1.stable 2026-12-03T09:38:47Z load1 0.27
+LBRUN	enwik8	1	stable	1	lb128k	0.047351	2111.89	2b49720ec4d78c3c	161520
+LBRUN	enwik8	1	stable	1	lb64k_aa	0.047414	2109.09	2b49720ec4d78c3c	95984
+LBRUN	enwik8	1	stable	1	lb4k	0.047456	2107.20	2b49720ec4d78c3c	34544
+LBRUN	enwik8	1	stable	1	presplit	0.049372	2025.46	2b49720ec4d78c3c	161480
+LBRUN	enwik8	1	stable	1	lb64	0.047708	2096.08	2b49720ec4d78c3c	30512
+LBRUN	enwik8	1	stable	1	lb64k	0.047749	2094.30	2b49720ec4d78c3c	95984
+LBRUN	enwik8	1	stable	1	lb16k	0.047794	2092.33	2b49720ec4d78c3c	46832
+QUIET enwik8.3.oneshot 2026-12-03T09:39:05Z load1 0.28
+LBRUN	enwik8	3	oneshot	1	lb64	0.052987	1887.24	2b49720ec4d78c3c	30512
+LBRUN	enwik8	3	oneshot	1	lb64k	0.053424	1871.82	2b49720ec4d78c3c	95984
+LBRUN	enwik8	3	oneshot	1	lb4k	0.053626	1864.77	2b49720ec4d78c3c	34544
+LBRUN	enwik8	3	oneshot	1	lb128k	0.053654	1863.78	2b49720ec4d78c3c	161520
+LBRUN	enwik8	3	oneshot	1	lb64k_aa	0.053903	1855.18	2b49720ec4d78c3c	95984
+LBRUN	enwik8	3	oneshot	1	presplit	0.056562	1767.98	2b49720ec4d78c3c	161480
+LBRUN	enwik8	3	oneshot	1	lb16k	0.053902	1855.21	2b49720ec4d78c3c	46832
+QUIET enwik8.3.stream 2026-12-03T09:39:23Z load1 0.26
+LBRUN	enwik8	3	stream	1	presplit	0.067270	1486.55	2b49720ec4d78c3c	161480
+LBRUN	enwik8	3	stream	1	lb64k	0.064551	1549.17	2b49720ec4d78c3c	95984
+LBRUN	enwik8	3	stream	1	lb4k	0.066290	1508.51	2b49720ec4d78c3c	34544
+LBRUN	enwik8	3	stream	1	lb128k	0.063889	1565.22	2b49720ec4d78c3c	161520
+LBRUN	enwik8	3	stream	1	lb16k	0.064164	1558.50	2b49720ec4d78c3c	46832
+LBRUN	enwik8	3	stream	1	lb64	0.065666	1522.86	2b49720ec4d78c3c	30512
+LBRUN	enwik8	3	stream	1	lb64k_aa	0.064437	1551.91	2b49720ec4d78c3c	95984
+QUIET enwik8.3.stable 2026-12-03T09:39:41Z load1 0.25
+LBRUN	enwik8	3	stable	1	lb4k	0.053166	1880.89	2b49720ec4d78c3c	34544
+LBRUN	enwik8	3	stable	1	lb128k	0.053581	1866.32	2b49720ec4d78c3c	161520
+LBRUN	enwik8	3	stable	1	presplit	0.055932	1787.88	2b49720ec4d78c3c	161480
+LBRUN	enwik8	3	stable	1	lb64	0.053682	1862.81	2b49720ec4d78c3c	30512
+LBRUN	enwik8	3	stable	1	lb64k	0.053708	1861.91	2b49720ec4d78c3c	95984
+LBRUN	enwik8	3	stable	1	lb64k_aa	0.053786	1859.20	2b49720ec4d78c3c	95984
+LBRUN	enwik8	3	stable	1	lb16k	0.053746	1860.60	2b49720ec4d78c3c	46832
+QUIET enwik8.19.oneshot 2026-12-03T09:39:59Z load1 0.26
+LBRUN	enwik8	19	oneshot	1	lb128k	0.050542	1978.56	2b49720ec4d78c3c	161520
+LBRUN	enwik8	19	oneshot	1	lb16k	0.051331	1948.15	2b49720ec4d78c3c	46832
+LBRUN	enwik8	19	oneshot	1	lb4k	0.051140	1955.42	2b49720ec4d78c3c	34544
+LBRUN	enwik8	19	oneshot	1	lb64k_aa	0.051306	1949.10	2b49720ec4d78c3c	95984
+LBRUN	enwik8	19	oneshot	1	presplit	0.054161	1846.36	2b49720ec4d78c3c	161480
+LBRUN	enwik8	19	oneshot	1	lb64k	0.051435	1944.22	2b49720ec4d78c3c	95984
+LBRUN	enwik8	19	oneshot	1	lb64	0.051721	1933.46	2b49720ec4d78c3c	30512
+QUIET enwik8.19.stream 2026-12-03T09:40:17Z load1 0.25
+LBRUN	enwik8	19	stream	1	lb4k	0.064463	1551.28	2b49720ec4d78c3c	34544
+LBRUN	enwik8	19	stream	1	lb64	0.066043	1514.16	2b49720ec4d78c3c	30512
+LBRUN	enwik8	19	stream	1	lb16k	0.065090	1536.34	2b49720ec4d78c3c	46832
+LBRUN	enwik8	19	stream	1	lb128k	0.064776	1543.79	2b49720ec4d78c3c	161520
+LBRUN	enwik8	19	stream	1	lb64k	0.064721	1545.09	2b49720ec4d78c3c	95984
+LBRUN	enwik8	19	stream	1	lb64k_aa	0.064602	1547.93	2b49720ec4d78c3c	95984
+LBRUN	enwik8	19	stream	1	presplit	0.068657	1456.51	2b49720ec4d78c3c	161480
+QUIET enwik8.19.stable 2026-12-03T09:42:17Z load1 0.27
+LBRUN	enwik8	19	stable	1	lb128k	0.050858	1966.26	2b49720ec4d78c3c	161520
+LBRUN	enwik8	19	stable	1	lb64	0.050878	1965.47	2b49720ec4d78c3c	30512
+LBRUN	enwik8	19	stable	1	presplit	0.054163	1846.27	2b49720ec4d78c3c	161480
+LBRUN	enwik8	19	stable	1	lb16k	0.051683	1934.89	2b49720ec4d78c3c	46832
+LBRUN	enwik8	19	stable	1	lb4k	0.051303	1949.20	2b49720ec4d78c3c	34544
+LBRUN	enwik8	19	stable	1	lb64k	0.052295	1912.23	2b49720ec4d78c3c	95984
+LBRUN	enwik8	19	stable	1	lb64k_aa	0.051335	1947.97	2b49720ec4d78c3c	95984
+end 2026-12-03T09:42:22Z load 0.32 0.39 0.47

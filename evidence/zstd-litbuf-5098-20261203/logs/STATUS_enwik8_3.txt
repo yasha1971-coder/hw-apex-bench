@@ -1,0 +1,3 @@
+[2026-12-03T10:26:54Z] CALIBRATION gate OK for 'ZSTD-LITBUF-5098' — опора/потолок/вероятность, убийственный критерий, правило подсчёта present; committed in 8f0c083 (HW-APEX-BENCH/CALIBRATION.md)
+[2026-12-03T10:26:54Z] START 'ZSTD-LITBUF-5098': env ROUNDS=9 FILES=enwik8 LEVELS=3 bash /home/aeterna/pubrepo/.wk/zstd5098-bench/lb_run.sh /home/aeterna/pubrepo/.wk/zstd5098-bench/out
+[2026-12-03T10:31:47Z] DONE 'ZSTD-LITBUF-5098' rc=0
