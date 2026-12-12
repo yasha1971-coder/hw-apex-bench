@@ -21,6 +21,9 @@ class Capabilities(unittest.TestCase):
                     self.assertTrue(all(value.startswith('n/a — ') for value in axes.values()))
                     with self.assertRaisesRegex(ValueError,'generic byte'):
                         require_byte_domain(config)
+                elif config.get('reader_backend')=='python-correctness':
+                    require_byte_domain(config)
+                    self.assertTrue(all(status.startswith('n/a — ') for axis,status in axes.items() if axis!='ratio'))
                 else:
                     require_byte_domain(config)
                     self.assertEqual(axes['region'],'available')

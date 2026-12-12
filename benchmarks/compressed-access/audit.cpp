@@ -1,0 +1,117 @@
+#include "aceapex.h"
+
+#include <algorithm>
+#include <atomic>
+#include <chrono>
+#include <cstdint>
+#include <cstring>
+#include <ctime>
+#include <fstream>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+#include <thread>
+#include <vector>
+
+uint64_t thread_cpu_ns();
+void reset_worker_cpu();
+std::vector<uint64_t> spawned_worker_cpu();
+
+using Clock = std::chrono::steady_clock;
+using namespace std::chrono_literals;
+
+static double seconds(Clock::duration elapsed) {
+    return std::chrono::duration<double>(elapsed).count();
+}
+
+static void require(bool ok, const char* error) {
+    if (!ok) throw std::runtime_error(error);
+}
+
+static void probe(const char* path, const char* expected, int workers) {
+    std::ifstream in(path, std::ios::binary | std::ios::ate);
+    require(bool(in), "open ACEAPEX archive for audit");
+    std::vector<char> archive(static_cast<size_t>(in.tellg()));
+    in.seekg(0);
+    require(bool(in.read(archive.data(), archive.size())) && archive.size() >= 68, "read ACEAPEX archive");
+    uint64_t original;
+    std::memcpy(&original, archive.data() + 12, sizeof(original));
+    std::vector<char> output(original);
+    std::vector<uint64_t> snapshot;
+    const auto begin = Clock::now();
+    const auto cpu = std::clock();
+    size_t loops = 0;
+    int64_t decoded;
+    do {
+        reset_worker_cpu();
+        const auto leader_before = thread_cpu_ns();
+        decoded = aceapex_decompress_mt(archive.data(), archive.size(), output.data(), output.size(), workers);
+        auto invocation = spawned_worker_cpu();
+        invocation.push_back(thread_cpu_ns() - leader_before);
+        std::sort(invocation.begin(), invocation.end());
+        if (invocation.size() > snapshot.size() || (invocation.size() == snapshot.size() && snapshot < invocation))
+            snapshot = std::move(invocation);
+        ++loops;
+    } while (decoded == static_cast<int64_t>(output.size()) && Clock::now() - begin < 600ms);
+    const auto end = Clock::now();
+    const auto used = std::clock() - cpu;
+    require(decoded == static_cast<int64_t>(output.size()), "ACEAPEX audit decode");
+    std::ifstream raw(expected, std::ios::binary | std::ios::ate);
+    require(bool(raw) && raw.tellg() == static_cast<std::streamoff>(output.size()), "ACEAPEX audit original size");
+    raw.seekg(0);
+    std::vector<char> original_bytes(output.size());
+    require(bool(raw.read(original_bytes.data(), original_bytes.size())) && output == original_bytes, "ACEAPEX audit byte mismatch");
+    std::cout << "{\"samples\":" << loops << ",\"wall_ms\":" << seconds(end - begin) * 1000
+              << ",\"process_cpu_ms\":" << 1000.0 * used / CLOCKS_PER_SEC
+              << ",\"decode_mb_s\":" << original * loops / seconds(end - begin) / 1e6 << ",\"worker_cpu_ns\":[";
+    for (size_t i = 0; i < snapshot.size(); ++i) std::cout << (i ? "," : "") << snapshot[i];
+    std::cout << "]}\n";
+}
+
+static void memory_copy(int n) {
+    constexpr size_t bytes = size_t{128} << 20;
+    std::vector<char> source(bytes, 17), target(bytes, 0);
+    std::vector<uint64_t> counts(n);
+    std::vector<std::thread> pool;
+    std::atomic<int> ready{0};
+    std::atomic<bool> start{false};
+    Clock::time_point stop;
+    for (int i = 0; i < n; ++i) {
+        pool.emplace_back([&, i] {
+            const size_t span = bytes / n;
+            const size_t pos = span * i;
+            std::memcpy(target.data() + pos, source.data() + pos, span);
+            ready.fetch_add(1);
+            while (!start.load(std::memory_order_acquire)) std::this_thread::yield();
+            do {
+                std::memcpy(target.data() + pos, source.data() + pos, span);
+                asm volatile("" ::: "memory");
+                counts[i] += span;
+            } while (Clock::now() < stop);
+        });
+    }
+    while (ready.load() != n) std::this_thread::yield();
+    const auto begin = Clock::now();
+    stop = begin + 500ms;
+    start.store(true, std::memory_order_release);
+    for (auto& worker : pool) worker.join();
+    const auto elapsed = Clock::now() - begin;
+    require(target == source, "RAM-copy output differs");
+    uint64_t copied = 0;
+    for (uint64_t count : counts) copied += count;
+    std::cout << copied / seconds(elapsed) / 1e6 << '\n';
+}
+
+int main(int argc, char** argv) {
+    try {
+        const std::string mode = argc > 1 ? argv[1] : "";
+        require((mode == "ace" && argc == 5) || (mode == "copy" && argc == 3), "audit ace ARCHIVE RAW N; audit copy N");
+        const int threads = std::stoi(argv[argc - 1]);
+        require(threads == 1 || threads == 2 || threads == 4, "invalid worker count");
+        if (mode == "ace") probe(argv[2], argv[3], threads);
+        else memory_copy(threads);
+    } catch (const std::exception& error) {
+        std::cerr << error.what() << '\n';
+        return 1;
+    }
+}
