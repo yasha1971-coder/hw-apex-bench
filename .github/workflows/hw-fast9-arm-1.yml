@@ -1,0 +1,51 @@
+name: HW-FAST9-ARM-1
+
+on:
+  push:
+    branches: [codex/hw-fast9-arm-1]
+    paths: [.github/workflows/hw-fast9-arm-1.yml, 'evidence/hw-fast9-arm-1/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Compare · ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build, verify and compare
+        working-directory: evidence/hw-fast9-arm-1
+        run: |
+          mkdir -p "$RUNNER_TEMP/fast9-arm/evidence"
+          bash run.sh "$RUNNER_TEMP/fast9-arm" > "$RUNNER_TEMP/fast9-arm/evidence/run.log" 2>&1
+      - name: Seal receipts
+        if: always()
+        working-directory: evidence/hw-fast9-arm-1
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/fast9-arm"
+          test -d "$work/evidence" || exit 0
+          tar -C "$work" -czf "$work/evidence.tgz" evidence
+          if [[ $(uname -s) == Darwin ]]; then
+            openssl="$(brew --prefix openssl@3)/bin/openssl"
+          else
+            openssl=openssl
+          fi
+          "$openssl" cms -encrypt -binary -aes-256-gcm -in "$work/evidence.tgz" -outform DER \
+            -out "$work/evidence.cms" recipient.pem
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: hw-fast9-arm-1-${{ matrix.os }}
+          path: ${{ runner.temp }}/fast9-arm/evidence.cms
+          if-no-files-found: error
+          retention-days: 7
