@@ -47,3 +47,21 @@ Forecasts all passed. At g=16 KiB, chr1 interactive used 28.00% of fast 3's stor
 | fixture | 64 | 4 | rapidgzip | 12,675,894 | 50.369 | 50.244 | 101.130 | 32,994.0 | 65,536 |  |  |
 
 [Individual samples and counters](density.json). [Preregistered method](../../benchmarks/compressed-access/REGION_CHECK_CALIBRATION.md).
+
+## 2026-12-12 · chr1, 4 KiB reads with indexed_gzip and Blosc2
+
+Same-run comparison on one pinned ace-core CPU, with archives resident in RAM. Native rows use 16 KiB archive blocks. This series uses the 1,000-offset HW-RAPIDGZ-1 trace for each of five rounds. Both Pareto fronts are scoped to this table. [Full method and controls](../hw-adapt-meas-1/RESULTS.md).
+
+| Reader | Block / spacing | Archive B | Sidecar B | Total B | Stored % | p50 µs | p99 µs | Open/import µs | Size/p50 Pareto | Size/p99 Pareto |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---|---|
+| ACEAPEX interactive 2 | 16 KiB | 60,440,764 | 0 | 60,440,764 | 23.802 | 24.531 | 50.164 | — | Yes | Yes |
+| rapidgzip 4 MiB | 4 MiB target | 74,778,108 | 194,321 | 74,972,429 | 29.524 | 3043.972 | 3512.111 | 1218.958 |  |  |
+| indexed_gzip 4 MiB | 4 MiB target | 74,778,108 | 1,901,641 | 76,679,749 | 30.197 | 27175.172 | 31609.484 | 218.410 |  |  |
+| Blosc2 Zstd, 64 KiB | 64 KiB in 64 KiB chunks | 78,452,270 | 0 | 78,452,270 | 30.895 | 56.135 | 112.131 | 41.909 |  |  |
+| Blosc2 Zstd, 16 KiB | 16 KiB in 64 KiB chunks | 78,498,641 | 0 | 78,498,641 | 30.913 | 17.844 | 36.208 | 50.014 | Yes | Yes |
+| BGZF (htslib) | 16 KiB | 82,264,992 | 247,976 | 82,512,968 | 32.494 | 35.627 | 71.754 | — |  |  |
+| zstd-seekable 3 | 16 KiB | 83,924,167 | 0 | 83,924,167 | 33.049 | 20.589 | 41.779 | — |  |  |
+| indexed_gzip 256 KiB | 256 KiB target | 74,778,108 | 21,540,455 | 96,318,563 | 37.930 | 1957.678 | 2295.889 | 2496.564 |  |  |
+| Blosc2 LZ4, 64 KiB | 64 KiB in 64 KiB chunks | 160,617,523 | 0 | 160,617,523 | 63.251 | 29.535 | 58.680 | 64.821 |  |  |
+| Blosc2 LZ4, 16 KiB | 16 KiB in 64 KiB chunks | 166,137,718 | 0 | 166,137,718 | 65.425 | 8.466 | 16.381 | 115.998 | Yes | Yes |
+| ACEAPEX fast 3 | 16 KiB | 215,841,440 | 0 | 215,841,440 | 84.999 | 1.362 | 3.317 | — | Yes | Yes |
