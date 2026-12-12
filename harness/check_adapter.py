@@ -12,7 +12,8 @@ import subprocess
 import sys
 import tempfile
 from resident_probe import capabilities, require_byte_domain, discover_byte_adapters
-from qualification import PROTOCOL, clean_environment, snapshot, fingerprint, work_directory
+from qualification import (PROTOCOL, clean_environment, snapshot, fingerprint, work_directory,
+                           correctness_regions, validate_extra_index)
 
 ROOT=Path(__file__).resolve().parents[1]
 REQUIRED=('codec_name','codec_version','codec_build','codec_compress','codec_decompress','codec_region','codec_supports')
@@ -58,6 +59,12 @@ def check_locked(adapter,work):
         run(['bash','-c','source "$1"; shift; for fn in "$@"; do declare -F "$fn" >/dev/null || exit 2; done','contract',adapter,*REQUIRED])
         name=call('codec_name',capture=True); version=call('codec_version',capture=True)
         axes=capabilities(adapter,env)
+        python_regions=config.get('reader_backend')=='python-correctness'
+        if python_regions and any(state=='available' for axis,state in axes.items() if axis!='ratio'):
+            raise ValueError('Python correctness readers cannot advertise native or timed axes')
+        fixture_bytes=config.get('qualification_fixture_bytes',0) if python_regions else 0
+        if type(fixture_bytes) is not int or not 0<=fixture_bytes<=16*1024*1024:
+            raise ValueError('invalid optional qualification fixture size')
         limits=json.loads(call('codec_constraints',capture=True))
         g=limits['granularity']; minimum=limits['min_input_bytes']
         if not isinstance(g,int) or not 1<=g<=1048576 or minimum not in (0,1):
@@ -87,6 +94,9 @@ def check_locked(adapter,work):
             corpus=folder/'corpus'
             run([sys.executable,ROOT/'harness/resident_fixture.py',corpus])
             payload=corpus.read_bytes()*16 # Cross the pinned ACE FSE chunk boundary.
+            if fixture_bytes>len(payload):
+                import random
+                payload+=random.Random(8472).randbytes(fixture_bytes-len(payload))
             fixtures=[('mixed',payload),('one-byte',b'X'),('empty',b''),
                       ('exact-block',bytes(i%251 for i in range(g))),
                       ('cross-block',bytes(i%251 for i in range(3*g+17)))]
@@ -119,6 +129,20 @@ def check_locked(adapter,work):
                     out=folder/'region.out'
                     call('codec_region',archive,offset,length,out)
                     if out.read_bytes()!=raw[offset:offset+length]: raise ValueError('shell region differs')
+                elif python_regions:
+                    out=folder/'region.out'
+                    probes=correctness_regions(len(raw),g,config)
+                    for offset,length in probes:
+                        out.unlink(missing_ok=True)
+                        call('codec_region',archive,offset,length,out)
+                        if out.read_bytes()!=raw[offset:offset+length]:
+                            raise ValueError('Python region differs')
+                    if label=='mixed' and config.get('qualification_extra_index_check') is True:
+                        extra=json.loads(call('codec_check_regions_extra',archive,source,capture=True))
+                        validate_extra_index(extra,len(raw))
+                        item['extra_index_check']=extra
+                    item.update(python_regions=[list(t) for t in probes],
+                                artifact_bytes={p.name:p.stat().st_size for p in artifacts})
                 if {p.name:digest(p) for p in artifacts}!=archive_hashes:
                     raise ValueError('reader changed archive artifacts')
                 cases.append(item)
@@ -133,7 +157,9 @@ def check_locked(adapter,work):
                     commands=commands,timings_collected=False)
         temp=receipt.with_suffix('.tmp');temp.write_text(json.dumps(result,indent=2)+'\n');temp.replace(receipt)
         count=sum(x.get('native',{}).get('region_checks',0) for x in cases)
-        print(f'{name}: PASS; {sum(x["status"]=="pass" for x in cases)} restores; {count} native region checks',flush=True)
+        region_summary=(f'{sum(len(x.get("python_regions",[])) for x in cases)} untimed Python region checks'
+                        if python_regions else f'{count} native region checks')
+        print(f'{name}: PASS; {sum(x["status"]=="pass" for x in cases)} restores; {region_summary}',flush=True)
         print('Axes: '+', '.join(f'{a}: {s}' for a,s in axes.items()),flush=True)
         print('Receipt: '+str(receipt),flush=True)
 

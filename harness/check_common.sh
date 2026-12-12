@@ -33,7 +33,7 @@ hb_entry() {
   shift
   local op=${1:?missing operation}; shift
   case "$op" in
-    codec_name|codec_version|codec_supports|codec_unavailable|codec_build|codec_compress|codec_decompress|codec_region|codec_constraints|codec_library|codec_sidecar|codec_artifacts|codec_inputs|codec_build_artifacts|codec_configuration|codec_encode_command|codec_counter_library)
+    codec_name|codec_version|codec_supports|codec_unavailable|codec_build|codec_compress|codec_decompress|codec_region|codec_constraints|codec_library|codec_sidecar|codec_artifacts|codec_inputs|codec_build_artifacts|codec_configuration|codec_encode_command|codec_counter_library|codec_check_regions_extra)
       declare -F "$op" >/dev/null || { echo "missing function: $op" >&2; exit 2; }
       "$op" "$@"; exit $?;;
     *) echo 'unknown adapter operation' >&2; exit 2;;

@@ -1,0 +1,59 @@
+name: BENCH-AUTO-1 CPU
+
+on:
+  workflow_dispatch:
+    inputs:
+      dataset:
+        description: CPU run scope
+        type: choice
+        options: [smoke, silesia]
+        default: smoke
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-auto-1-cpu
+  cancel-in-progress: false
+
+jobs:
+  lzbench-cpu:
+    if: github.repository == 'yasha1971-coder/hw-apex-bench' && github.event.repository.private == false && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Enforce the Silesia publication date
+        if: inputs.dataset == 'silesia'
+        shell: bash
+        run: |
+          if [[ $(date -u +%F) < 2026-12-14 ]]; then
+            echo 'Silesia is available from 2026-12-14 UTC.'
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run CPU control or measurement
+        env:
+          BENCH_DATASET: ${{ inputs.dataset }}
+        run: >-
+          python3 benchmarks/bench-auto-1/cpu.py
+          --mode "$BENCH_DATASET"
+          --out "$RUNNER_TEMP/bench-auto-cpu-results"
+      - name: Verify the public table and write the job summary
+        if: success() && inputs.dataset == 'silesia'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/bench-auto-cpu-results/public"
+          sha256sum --strict --check --quiet SHA256SUMS
+          cat TABLE.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the public table and measurements
+        if: success() && inputs.dataset == 'silesia'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: bench-auto-cpu-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/bench-auto-cpu-results/public/
+          if-no-files-found: error
+          retention-days: 90

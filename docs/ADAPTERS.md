@@ -319,10 +319,43 @@ timings or rerunning the full benchmark.
 
 The original core has seven functions: codec_name, codec_version, codec_build,
 codec_compress, codec_decompress, codec_region and codec_supports. The current
-`hb_entry` dispatcher exposes17 named operations, including optional/default
+`hb_entry` dispatcher exposes 18 named operations, including optional/default
 hooks; it is not a fixed thirteen-function interface. Additional operations are
 codec_unavailable, codec_constraints, codec_library, codec_sidecar, codec_artifacts,
 codec_inputs, codec_build_artifacts, codec_configuration, codec_encode_command and
-codec_counter_library. Use check_common.sh defaults only where they describe your
+codec_counter_library, and codec_check_regions_extra. Use check_common.sh defaults only where they describe your
 adapter correctly. codec_context_build is a codec-local helper, not a dispatched
 operation. Native ABI entry points are a separate C interface.
+
+
+## Python byte readers: correctness-only regional reads
+
+A Python adapter may opt in with `reader_backend: "python-correctness"` in
+`codec_configuration`. It must implement `codec_region ARCHIVE OFFSET LENGTH OUTPUT`
+for byte ranges, including a zero-length read at EOF. The checker verifies complete
+restoration and shell region reads separately. It records the exact probe ranges
+and bytes of each stored artifact. A Python-region receipt does not qualify any
+timed or native axis. Only `ratio` may be declared via this path; it must count
+the full archive and every required sidecar. There is no change to native timing.
+
+An adapter can request an enlarged deterministic mixed input with
+`qualification_fixture_bytes` (at most 16 MiB). `index_spacing`, when supplied,
+adds ranges near that offset; it does not assert actual checkpoints occur at that
+offset. With `qualification_extra_index_check: true`, the adapter must also
+implement `codec_check_regions_extra ARCHIVE SOURCE` for the mixed fixture. The
+hook byte-checks indexed reads and reports JSON with a positive `checks` count
+and sorted, positive, actual `checkpoint_offsets` before EOF.
+
+Public first checks (Linux x86-64, CPython 3.12 with venv/ensurepip and network
+access to install hash-pinned wheels):
+
+```sh
+./run.sh --check codecs/indexed_gzip.sh
+./run.sh --check codecs/blosc2.sh
+```
+
+The `indexed_gzip` profile writes a plain gzip stream and accounts for its
+exported index sidecar. The 4 MiB value is requested index spacing, not gzip block
+size or a claim about exact checkpoint positions. The `python-blosc2` profile
+uses `SChunk.get_slice` with unsigned-byte input and accounts for the entire
+contiguous cframe, not just compressed chunk payloads.

@@ -90,6 +90,26 @@ def snapshot(adapter,work):
 def fingerprint(state):
     return hashlib.sha256(json.dumps(state,sort_keys=True,separators=(',',':')).encode()).hexdigest()
 
+def correctness_regions(size,granularity,config):
+    """Deterministic, bounded byte-range probes used only by the checker."""
+    step=config.get('index_spacing',0)
+    if type(step) is not int or not 0<=step<=16*1024*1024:
+        raise ValueError('invalid optional qualification index spacing')
+    offsets=[0,granularity-1,max(0,size-17)]
+    if step:
+        offsets.extend((step-1,step+1))
+    return list(dict.fromkeys((min(o,size),min(4096,size-min(o,size))) for o in offsets))
+
+def validate_extra_index(data,size):
+    """Sanity-check the additional adapter-owned indexed-read proof."""
+    if not isinstance(data,dict) or type(data.get('checks')) is not int or data['checks']<1:
+        raise ValueError('invalid additional indexed-read evidence')
+    offsets=data.get('checkpoint_offsets')
+    if (not isinstance(offsets,list) or not offsets
+        or any(type(o) is not int or not 0<o<size for o in offsets)
+        or offsets!=sorted(set(offsets))):
+        raise ValueError('invalid observed checkpoint offsets')
+
 def require_current(adapter,work):
     path=Path(work)/'check.json'
     if not path.is_file(): raise ValueError('no successful --check receipt; run --check first')
@@ -119,4 +139,17 @@ def require_current(adapter,work):
             if (native.get('full_restore')!='byte-exact' or native.get('version')!=state['version']
                 or type(native.get('region_checks')) is not int or native['region_checks']<1):
                 raise ValueError('receipt has no verified native region evidence')
+        elif state['configuration'].get('reader_backend')=='python-correctness':
+            size=case.get('input_bytes')
+            if type(size) is not int or size<0:
+                raise ValueError('receipt has an invalid input size')
+            expected=correctness_regions(size,state['constraints']['granularity'],state['configuration'])
+            if case.get('python_regions')!=[list(t) for t in expected]:
+                raise ValueError('receipt has no verified Python region evidence')
+            sizes=case.get('artifact_bytes')
+            if (not isinstance(sizes,dict) or set(sizes)!=set(case.get('artifacts',{}))
+                or any(type(n) is not int or n<0 for n in sizes.values()) or (size>0 and sum(sizes.values())<=0)):
+                raise ValueError('receipt has no complete stored footprint')
+            if case['fixture']=='mixed' and state['configuration'].get('qualification_extra_index_check') is True:
+                validate_extra_index(case.get('extra_index_check'),size)
     return receipt,state
