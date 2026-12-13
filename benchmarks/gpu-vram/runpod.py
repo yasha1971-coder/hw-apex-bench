@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""Run the pinned benchmark once on a bounded, ephemeral Runpod H100."""
+
+import argparse
+import hashlib
+import json
+import os
+import re
+import secrets
+import shlex
+import signal
+import time
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from urllib.error import HTTPError, URLError
+from urllib.parse import quote
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+
+
+API = 'https://api.runpod.io/v2'
+GPU = 'NVIDIA H100 80GB HBM3'
+POD_PORT = 8765
+MAX_RECEIPT = 32 * 1024 * 1024
+MAX_RATE = 4.39
+LIFECYCLE = {'policy': 'NEVER', 'terminateOnExit': True}
+
+
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, *_args, **_kwargs):
+        return None
+
+
+def fetch(url, method='GET', data=None, key=None, limit=MAX_RECEIPT):
+    headers = {'Accept': 'application/json' if key else 'application/octet-stream'}
+    if key:
+        headers['Authorization'] = f'Bearer {key}'
+    if data is not None:
+        headers['Content-Type'] = 'application/json'
+        data = json.dumps(data).encode()
+    request = Request(url, data=data, headers=headers, method=method)
+    try:
+        with build_opener(NoRedirect()).open(request, timeout=25) as response:
+            payload = response.read(limit + 1)
+            if len(payload) > limit:
+                raise ValueError('response exceeds the receipt size limit')
+            return response.status, payload
+    except HTTPError as e:
+        # Response payloads and URLs can contain the receipt credential.
+        return e.code, b''
+
+
+def api(key, method, route, expected, data=None):
+    status, payload = fetch(API + route, method, data, key)
+    if status not in expected:
+        raise RuntimeError(f'Runpod {method} returned HTTP {status}')
+    return status, json.loads(payload) if payload else None
+
+
+def create_request(name, image, benchmark_sha, codec_sha, receipt_key, stop_at):
+    if not re.fullmatch(r'nvidia/cuda:[\w.-]+@sha256:[0-9a-f]{64}', image):
+        raise ValueError('CUDA image must be pinned by digest')
+    if not all(re.fullmatch(r'[0-9a-f]{40}', sha) for sha in (benchmark_sha, codec_sha)):
+        raise ValueError('full source commits are required')
+    source = f'https://codeload.github.com/yasha1971-coder/hw-apex-bench/tar.gz/{benchmark_sha}'
+    worker = shlex.join(['bash', '-e', 'code/benchmarks/gpu-vram/worker.sh', codec_sha, benchmark_sha])
+    shell = ('unset RUNPOD_API_KEY; cd /root; mkdir code; '
+             'apt-get update -qq; apt-get install -y -qq ca-certificates curl; '
+             f'curl -fsSL --retry 3 --max-time 300 {shlex.quote(source)} '
+             '| tar -xz -C code --strip-components=1; '
+             f'exec {worker}')
+    return {
+        'name': name, 'image': image, 'cloud': 'SECURE', 'disk': 55,
+        'gpu': {'id': GPU, 'count': 1, 'minVcpuCountPerGpu': 16, 'minRamPerGpu': 48},
+        'ports': [f'{POD_PORT}/http'], 'stopAt': stop_at, 'restarts': LIFECYCLE,
+        'entrypoint': ['timeout', '--kill-after=30s', '150m', 'bash', '-euo', 'pipefail', '-c'],
+        'cmd': [shell], 'env': {'GPU_BENCH_RECEIPT_KEY': receipt_key},
+    }
+
+
+def check_created(pod, stop_at):
+    returned_deadline = datetime.fromisoformat(pod['stopAt'])
+    if returned_deadline != datetime.fromisoformat(stop_at):
+        raise RuntimeError('Runpod did not confirm the requested stop time')
+    restarts = pod['restarts']
+    if any(restarts.get(key) != value for key, value in LIFECYCLE.items()):
+        raise RuntimeError('Runpod did not confirm termination on container exit')
+    mounts = pod.get('mounts') or {}
+    if any(mounts.values()):
+        raise RuntimeError('Runpod attached persistent storage')
+    rate = float(pod['cost'])
+    if not 0 < rate <= MAX_RATE:
+        raise RuntimeError('provisioned H100 rate exceeds the registered ceiling')
+    return rate
+
+
+def pod_route(pod_id):
+    if not re.fullmatch(r'[a-z0-9]+', pod_id):
+        raise ValueError('invalid pod ID')
+    return f'/pods/{pod_id}'
+
+
+def delete(key, pod_id):
+    route = pod_route(pod_id)
+    for attempt in range(5):
+        try:
+            status, _ = api(key, 'DELETE', route, {200, 202, 204, 404, 409})
+            if status == 404:
+                return
+            time.sleep(2 + attempt)
+            status, _ = api(key, 'GET', route, {200, 404})
+            if status == 404:
+                return
+        except (URLError, TimeoutError, RuntimeError):
+            time.sleep(2 + attempt)
+    raise RuntimeError(f'pod deletion unverified: {pod_id}; native deadline remains armed')
+
+
+def lookup(key, name):
+    _, response = api(key, 'GET', '/pods?name=' + quote(name, safe=''), {200})
+    matched = [p for p in response['pods'] if p.get('name') == name]
+    if len(matched) > 1:
+        raise RuntimeError('multiple pods unexpectedly match the unique run name')
+    return matched[0]['id'] if matched else None
+
+
+def download_result(pod_id, receipt_key, deadline, out):
+    pod_route(pod_id)
+    endpoint = f'https://{pod_id}-{POD_PORT}.proxy.runpod.net/{receipt_key}'
+    while time.monotonic() < deadline:
+        try:
+            status, payload = fetch(endpoint)
+        except (URLError, TimeoutError):
+            status = 503
+        if status == 200:
+            if not payload.startswith(b'\x1f\x8b'):
+                raise ValueError('receipt transfer did not return a gzip archive')
+            out.write_bytes(payload)
+            return hashlib.sha256(payload).hexdigest()
+        if status not in {404, 425, 502, 503, 504, 520, 521, 522, 523, 524}:
+            raise RuntimeError(f'receipt endpoint returned HTTP {status}')
+        time.sleep(10)
+    raise TimeoutError('pod did not supply its receipt before the deadline')
+
+
+def run(args, key):
+    start = datetime.now(timezone.utc)
+    stop_at = (start + timedelta(minutes=165)).isoformat(timespec='seconds')
+    deadline = time.monotonic() + 156 * 60
+    name = f'hw-gpu-vram-{args.owner}-{secrets.token_hex(5)}'
+    receipt_key = secrets.token_urlsafe(32)
+    request = create_request(name, args.image, args.benchmark_sha, args.codec_sha, receipt_key, stop_at)
+    pod_id = None
+    ownership_uncertain = False
+    confirmed_deleted = False
+    rate = digest = None
+    try:
+        ownership_uncertain = True
+        status, pod = api(key, 'POST', '/pods', {201, 400, 401, 402, 403, 409, 422, 429}, request)
+        if status != 201:
+            ownership_uncertain = False
+            raise RuntimeError(f'pod creation rejected (HTTP {status})')
+        pod_id = pod['id']
+        rate = check_created(pod, stop_at)
+        print(f'H100 provisioned at ${rate:.2f}/h, native stop at {stop_at}', flush=True)
+        digest = download_result(pod_id, receipt_key, deadline, args.output / 'receipt.tar.gz')
+    finally:
+        try:
+            if not pod_id and ownership_uncertain:
+                for delay in (0, 3, 10):
+                    time.sleep(delay)
+                    pod_id = lookup(key, name)
+                    if pod_id:
+                        break
+            if pod_id:
+                delete(key, pod_id)
+                confirmed_deleted = True
+                print('Runpod confirmed pod absent; no persistent disk requested.', flush=True)
+        finally:
+            teardown = datetime.now(timezone.utc)
+            elapsed = (teardown - start).total_seconds()
+            (args.output / 'lifecycle.json').write_text(json.dumps({
+                'requested_at': start.isoformat(), 'native_stop_at': stop_at,
+                'controller_finished_at': teardown.isoformat(), 'compute_rate_usd_h': rate,
+                'controller_elapsed_s': elapsed, 'receipt_sha256': digest,
+                'confirmed_deleted': confirmed_deleted, 'persistent_storage_requested': False,
+                'compute_cost_upper_estimate_usd': rate * elapsed / 3600 if rate else None,
+            }, indent=2) + '\n', encoding='utf-8')
+
+
+def interrupted(_signum, _frame):
+    raise KeyboardInterrupt('controller interrupted')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--image', required=True)
+    parser.add_argument('--benchmark-sha', required=True)
+    parser.add_argument('--codec-sha', required=True)
+    parser.add_argument('--owner', required=True, help='GitHub run ID and attempt')
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    if not re.fullmatch(r'[0-9]+-[0-9]+', args.owner):
+        parser.error('--owner must be RUN_ID-RUN_ATTEMPT')
+    key = os.environ.pop('RUNPOD_API_KEY', '')
+    if not key:
+        parser.error('set RUNPOD_API_KEY in GitHub Actions Secrets')
+    args.output.mkdir(parents=True, exist_ok=False)
+    signal.signal(signal.SIGTERM, interrupted)
+    try:
+        run(args, key)
+    except RuntimeError as e:
+        parser.exit(1, f'{e}\n')
+    except (URLError, TimeoutError, ValueError, KeyError):
+        parser.exit(1, 'GPU run or receipt validation failed\n')
+
+
+if __name__ == '__main__':
+    main()

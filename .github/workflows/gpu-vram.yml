@@ -1,0 +1,30 @@
+name: GPU / VRAM preflight
+
+on:
+  push:
+    branches: [codex/hw-gpu-vram-1]
+  pull_request:
+    paths:
+      - benchmarks/gpu-vram/**
+      - .github/workflows/gpu-vram.yml
+
+permissions:
+  contents: read
+
+env:
+  ACEAPEX_GPU_SHA: 4c3b63778d0a68de013f44aca4b9327c3703b40a
+
+jobs:
+  preflight:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build and verify CPU round trip without GPU
+        run: bash benchmarks/gpu-vram/build.sh "$ACEAPEX_GPU_SHA" /tmp/gpu-vram-build
+      - name: Verify create, cleanup and failure paths without renting
+        run: python3 benchmarks/gpu-vram/check_runpod.py
