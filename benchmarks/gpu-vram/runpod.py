@@ -31,7 +31,8 @@ class NoRedirect(HTTPRedirectHandler):
 
 
 def fetch(url, method='GET', data=None, key=None, limit=MAX_RECEIPT):
-    headers = {'Accept': 'application/json' if key else 'application/octet-stream'}
+    headers = {'Accept': 'application/json' if key else 'application/octet-stream',
+               'User-Agent': 'hw-apex-bench-gpu/1'}
     if key:
         headers['Authorization'] = f'Bearer {key}'
     if data is not None:
@@ -242,9 +243,14 @@ def main():
     args = parser.parse_args()
     if not re.fullmatch(r'[0-9]+-[0-9]+', args.inspect or args.owner or ''):
         parser.error('supply --inspect or --owner in RUN_ID-RUN_ATTEMPT form')
-    key = os.environ.pop('RUNPOD_API_KEY', '')
+    configured = os.environ.pop('RUNPOD_API_KEY', '')
+    key = configured.strip()
     if not key:
         parser.error('set RUNPOD_API_KEY in GitHub Actions Secrets')
+    if any(char.isspace() for char in key):
+        parser.error('RUNPOD_API_KEY contains internal whitespace')
+    if args.inspect and configured != key:
+        print('Runpod credential contained surrounding whitespace; stripped before the request.', flush=True)
     signal.signal(signal.SIGTERM, interrupted)
     try:
         if args.inspect:
