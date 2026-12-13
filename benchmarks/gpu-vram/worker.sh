@@ -28,7 +28,8 @@ exec > >(tee -a "$results/worker.log") 2>&1
 
 date -u +%FT%TZ > "$results/start-utc.txt"
 nvidia-smi --query-gpu=name,driver_version,clocks.max.sm,clocks.max.mem,memory.total,power.limit --format=csv > "$results/gpu.csv"
-[[ $(wc -l < "$results/gpu.csv") == 2 ]] && grep -q 'H100' "$results/gpu.csv"
+[[ $(wc -l < "$results/gpu.csv") == 2 ]]
+grep -q '^NVIDIA H100 ' "$results/gpu.csv"
 lscpu > "$results/cpu.txt"
 uname -srmo > "$results/kernel.txt"
 awk '/Cpus_allowed_list/ {print}' /proc/self/status >> "$results/cpu.txt"
