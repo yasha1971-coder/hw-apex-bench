@@ -2,7 +2,7 @@ name: GPU / VRAM benchmark
 
 on:
   push:
-    branches: [codex/hw-gpu-vram-1, codex/hw-gpu-vram-1-first-run]
+    branches: [codex/hw-gpu-vram-1, codex/hw-gpu-vram-1-first-run, 'codex/hw-gpu-vram-1-inspect-*']
   pull_request:
     paths:
       - benchmarks/gpu-vram/**
@@ -26,7 +26,23 @@ env:
   CUDA_IMAGE: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
 
 jobs:
+  inspect:
+    if: >-
+      github.repository == 'yasha1971-coder/hw-apex-bench' && github.event_name == 'push' &&
+      github.actor == github.repository_owner && startsWith(github.ref_name, 'codex/hw-gpu-vram-1-inspect-')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Inspect only the selected benchmark run in Runpod inventory
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: python3 benchmarks/gpu-vram/runpod.py --inspect "${GITHUB_REF_NAME#codex/hw-gpu-vram-1-inspect-}"
+
   source:
+    if: ${{ !startsWith(github.ref_name, 'codex/hw-gpu-vram-1-inspect-') }}
     runs-on: ubuntu-24.04
     timeout-minutes: 3
     outputs:

@@ -53,7 +53,10 @@ def api(key, method, route, expected, data=None):
     status, payload = fetch(API + route, method, data, key)
     if status not in expected:
         raise RuntimeError(f'Runpod {method} returned HTTP {status}')
-    return status, json.loads(payload) if payload else None
+    try:
+        return status, json.loads(payload) if payload else None
+    except (ValueError, UnicodeDecodeError) as exc:
+        raise RuntimeError(f'Runpod {method} returned HTTP {status} with an invalid JSON body') from exc
 
 
 def create_request(name, image, benchmark_sha, codec_sha, receipt_key, stop_at):
@@ -116,11 +119,40 @@ def delete(key, pod_id):
 
 
 def lookup(key, name):
-    _, response = api(key, 'GET', '/pods?name=' + quote(name, safe=''), {200})
-    matched = [p for p in response['pods'] if p.get('name') == name]
+    matched = [p for p in owned_pods(key) if p.get('name') == name]
     if len(matched) > 1:
         raise RuntimeError('multiple pods unexpectedly match the unique run name')
     return matched[0]['id'] if matched else None
+
+
+def owned_pods(key):
+    route = '/pods?limit=1000'
+    cursors = set()
+    while True:
+        _, response = api(key, 'GET', route, {200})
+        if not isinstance(response, dict) or not isinstance(response.get('pods'), list):
+            raise RuntimeError('Runpod returned an invalid v2 pod inventory shape')
+        yield from response['pods']
+        pagination = response.get('pagination') or {}
+        if not pagination.get('hasNextPage'):
+            break
+        cursor = pagination.get('nextCursor')
+        if not cursor or cursor in cursors:
+            raise RuntimeError('Runpod returned an invalid v2 pod inventory cursor')
+        cursors.add(cursor)
+        route = '/pods?limit=1000&cursor=' + quote(cursor, safe='')
+
+
+def inspect(key, owner):
+    prefix = f'hw-gpu-vram-{owner}-'
+    matches = [p for p in owned_pods(key)
+               if isinstance(p.get('name'), str) and p['name'].startswith(prefix)]
+    print(json.dumps({'owner': owner, 'v2_inventory_accessible': True,
+                      'matching_pods': [{
+                          'status': p.get('status'), 'created_at': p.get('createdAt'),
+                          'deadline_set': p.get('stopAt') is not None,
+                          'ephemeral': not any((p.get('mounts') or {}).values()),
+                      } for p in matches]}), flush=True)
 
 
 def download_result(pod_id, receipt_key, deadline, out):
@@ -153,16 +185,23 @@ def run(args, key):
     ownership_uncertain = False
     confirmed_deleted = False
     rate = digest = None
+    stage = 'create'
     try:
         ownership_uncertain = True
         status, pod = api(key, 'POST', '/pods', {201, 400, 401, 402, 403, 409, 422, 429}, request)
         if status != 201:
             ownership_uncertain = False
             raise RuntimeError(f'pod creation rejected (HTTP {status})')
+        if not isinstance(pod, dict) or not isinstance(pod.get('id'), str):
+            raise RuntimeError('Runpod responded HTTP 201 without a pod ID')
         pod_id = pod['id']
+        print('Runpod created the requested pod; validating its lifecycle.', flush=True)
+        stage = 'confirm_lifecycle'
         rate = check_created(pod, stop_at)
         print(f'H100 provisioned at ${rate:.2f}/h, native stop at {stop_at}', flush=True)
+        stage = 'fetch_receipt'
         digest = download_result(pod_id, receipt_key, deadline, args.output / 'receipt.tar.gz')
+        stage = 'complete'
     finally:
         try:
             if not pod_id and ownership_uncertain:
@@ -183,6 +222,7 @@ def run(args, key):
                 'controller_finished_at': teardown.isoformat(), 'compute_rate_usd_h': rate,
                 'controller_elapsed_s': elapsed, 'receipt_sha256': digest,
                 'confirmed_deleted': confirmed_deleted, 'persistent_storage_requested': False,
+                'last_stage': stage, 'owner': args.owner,
                 'compute_cost_upper_estimate_usd': rate * elapsed / 3600 if rate else None,
             }, indent=2) + '\n', encoding='utf-8')
 
@@ -193,25 +233,34 @@ def interrupted(_signum, _frame):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--image', required=True)
-    parser.add_argument('--benchmark-sha', required=True)
-    parser.add_argument('--codec-sha', required=True)
-    parser.add_argument('--owner', required=True, help='GitHub run ID and attempt')
-    parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--image')
+    parser.add_argument('--benchmark-sha')
+    parser.add_argument('--codec-sha')
+    parser.add_argument('--owner', help='GitHub run ID and attempt')
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--inspect', metavar='RUN_ID-ATTEMPT', help='read-only inventory for one benchmark run')
     args = parser.parse_args()
-    if not re.fullmatch(r'[0-9]+-[0-9]+', args.owner):
-        parser.error('--owner must be RUN_ID-RUN_ATTEMPT')
+    if not re.fullmatch(r'[0-9]+-[0-9]+', args.inspect or args.owner or ''):
+        parser.error('supply --inspect or --owner in RUN_ID-RUN_ATTEMPT form')
     key = os.environ.pop('RUNPOD_API_KEY', '')
     if not key:
         parser.error('set RUNPOD_API_KEY in GitHub Actions Secrets')
-    args.output.mkdir(parents=True, exist_ok=False)
     signal.signal(signal.SIGTERM, interrupted)
     try:
-        run(args, key)
+        if args.inspect:
+            inspect(key, args.inspect)
+        else:
+            if not all((args.image, args.benchmark_sha, args.codec_sha, args.output)):
+                parser.error('a launch requires --image, --benchmark-sha, --codec-sha and --output')
+            args.output.mkdir(parents=True, exist_ok=False)
+            run(args, key)
     except RuntimeError as e:
         parser.exit(1, f'{e}\n')
-    except (URLError, TimeoutError, ValueError, KeyError):
-        parser.exit(1, 'GPU run or receipt validation failed\n')
+    except URLError as e:
+        parser.exit(1, f'Runpod connection failed: {type(e.reason).__name__}, errno {getattr(e.reason, "errno", None)}\n')
+    except (TimeoutError, ValueError, KeyError) as e:
+        field = f' ({e.args[0]})' if isinstance(e, KeyError) and e.args[0] in {'stopAt', 'restarts', 'cost'} else ''
+        parser.exit(1, f'GPU run or receipt validation failed: {type(e).__name__}{field}\n')
 
 
 if __name__ == '__main__':
