@@ -240,6 +240,7 @@ def main():
     parser.add_argument('--owner', help='GitHub run ID and attempt')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--inspect', metavar='RUN_ID-ATTEMPT', help='read-only inventory for one benchmark run')
+    parser.add_argument('--check-volume-read', action='store_true', help='check network-volume read scope without showing inventory')
     args = parser.parse_args()
     if not re.fullmatch(r'[0-9]+-[0-9]+', args.inspect or args.owner or ''):
         parser.error('supply --inspect or --owner in RUN_ID-RUN_ATTEMPT form')
@@ -255,6 +256,11 @@ def main():
     try:
         if args.inspect:
             inspect(key, args.inspect)
+            if args.check_volume_read:
+                status, _ = api(key, 'GET', '/network-volumes?limit=1', {200, 401, 403})
+                print(f'Runpod network volumes GET HTTP {status}', flush=True)
+                if status != 200:
+                    raise RuntimeError(f'Runpod network-volume read rejected (HTTP {status}, scope volumes:read)')
         else:
             if not all((args.image, args.benchmark_sha, args.codec_sha, args.output)):
                 parser.error('a launch requires --image, --benchmark-sha, --codec-sha and --output')
