@@ -75,5 +75,23 @@ cmp "$raw/chr1.fa" "$work/chr1.cpu.fa"
 ) > "$results/g1-cpu.txt"
 "$gpu" "$work/chr1.aet" "$raw/chr1.fa" > "$results/chr1-aceapex.jsonl"
 "$build/nv_gpu" "$raw/chr1.fa" > "$results/chr1-nvcomp.jsonl"
+"$build/diet_gpu" "$raw/chr1.fa" > "$results/chr1-dietgpu.jsonl"
+"$build/windows" "$work/chr1.aet" "$raw/chr1.fa" - 10000 16384 50 16 > "$results/chr1-windows.txt"
 python3 "$bench/cpu.py" "$build/libaceapex-bench.so" "$raw/silesia.ref.tar" "$results/cpu-abba.jsonl"
+
+bash "$bench/prepare_cold.sh" "$raw/cold"
+for corpus in hprc-prefixes.fa git-snapshots.tar-concat nasa-http-jul95.log; do
+  input="$raw/cold/$corpus"
+  archive="$work/$corpus.aet"
+  long="$work/$corpus.zst"
+  (
+    cd "$raw/cold"
+    sha256sum "$corpus"
+    wc -c "$corpus"
+  ) > "$results/$corpus.input.txt"
+  AX_PROFILE=open "$ace" c --level 12 --threads 16 --in "$input" --out "$archive"
+  zstd -q -T1 -3 --long=31 "$input" -o "$long"
+  "$build/ace_cold" "$input" "$archive" "$long" > "$results/$corpus.disk.jsonl"
+  "$build/nv_gpu" "$input" "$work/$corpus.nvcomp" >> "$results/$corpus.disk.jsonl"
+done
 date -u +%FT%TZ > "$results/end-utc.txt"

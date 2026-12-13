@@ -1,4 +1,4 @@
-#include "gpu_common.cuh"
+#include "cold.cuh"
 
 #include <nvcomp/ans.h>
 #include <nvcomp/gdeflate.h>
@@ -35,7 +35,7 @@ static size_t align(size_t bytes) {
 
 template <typename C, typename D, typename MaxOutput, typename CT, typename DT, typename Enc, typename Dec>
 static void run(const char* codec, const std::vector<char>& raw, C copt, D dopt, MaxOutput max_output,
-                CT compress_temp, DT decode_temp, Enc encode, Dec decode) {
+                CT compress_temp, DT decode_temp, Enc encode, Dec decode, const char* cold_path = nullptr) {
     auto n = (raw.size() + CHUNK - 1) / CHUNK;
     DeviceBuffer plain(raw.size()), restored(raw.size());
     std::vector<void*> source(n), sink(n), compressed(n);
@@ -99,34 +99,67 @@ static void run(const char* codec, const std::vector<char>& raw, C copt, D dopt,
                         d_scratch.get(), dtemp, static_cast<void**>(d_sink.get()), dopt,
                         static_cast<nvcompStatus_t*>(d_statuses.get()), stream));
     };
-    auto samples = measure(stream, decode_once);
-    download(statuses, d_statuses);
-    download(produced, d_produced);
-    for (auto code : statuses) nv_check(code);
-    if (produced != original) throw std::runtime_error("nvCOMP decoded sizes differ");
-    exact(restored, raw.data(), raw.size());
-    row(codec, raw.size(), archive, dtemp, 0, samples);
+    auto judge = [&] {
+        download(statuses, d_statuses);
+        download(produced, d_produced);
+        for (auto code : statuses) nv_check(code);
+        if (produced != original) throw std::runtime_error("nvCOMP decoded sizes differ");
+        exact(restored, raw.data(), raw.size());
+    };
+    if (cold_path) {
+        std::vector<char> packed(archive);
+        cuda_check(cudaMemcpy(packed.data(), compact.get(), archive, cudaMemcpyDeviceToHost));
+        const uint64_t header[] = {raw.size(), n};
+        std::memcpy(packed.data(), header, 16);
+        std::memcpy(packed.data() + 16, offsets.data(), size_bytes);
+        std::memcpy(packed.data() + 16 + size_bytes, lengths.data(), size_bytes);
+        {
+            std::ofstream file(cold_path, std::ios::binary | std::ios::trunc);
+            if (!file.write(packed.data(), packed.size())) throw std::runtime_error("nvCOMP archive write failed");
+            file.close();
+            if (!file) throw std::runtime_error("nvCOMP archive close failed");
+        }
+        ColdInput input(cold_path);
+        cold(codec, input, raw.size(), [&] {
+            const auto* data = input.data();
+            if (std::memcmp(data, header, 16) || std::memcmp(data + 16, offsets.data(), size_bytes))
+                throw std::runtime_error("nvCOMP archive offsets changed");
+            cuda_check(cudaMemcpyAsync(compact.get(), data, archive, cudaMemcpyHostToDevice, stream));
+            cuda_check(cudaMemcpyAsync(d_lengths.get(), data + 16 + size_bytes, size_bytes,
+                                       cudaMemcpyHostToDevice, stream));
+            decode_once();
+            cuda_check(cudaStreamSynchronize(stream));
+        }, judge);
+    } else {
+        auto samples = measure(stream, decode_once);
+        judge();
+        row(codec, raw.size(), archive, dtemp, 0, samples);
+    }
     cuda_check(cudaStreamDestroy(stream));
 }
 
-#define NVCOMP_CASE(Name, label) \
+#define NVCOMP_CASE(Name, label, disk_path) \
     run(label, raw, nvcompBatched##Name##CompressDefaultOpts, nvcompBatched##Name##DecompressDefaultOpts, \
         nvcompBatched##Name##CompressGetMaxOutputChunkSize, nvcompBatched##Name##CompressGetTempSize, \
         nvcompBatched##Name##DecompressGetTempSize, nvcompBatched##Name##CompressAsync, \
-        nvcompBatched##Name##DecompressAsync)
+        nvcompBatched##Name##DecompressAsync, disk_path)
 
 int main(int argc, char** argv) {
-    if (argc != 2) {
-        std::cerr << "usage: nv_gpu ORIGINAL\n";
+    if (argc != 2 && argc != 3) {
+        std::cerr << "usage: nv_gpu ORIGINAL [OUTPUT_FOR_COLD_ZSTD]\n";
         return 2;
     }
     try {
         std::cout << std::setprecision(10);
         auto raw = read(argv[1]);
-        NVCOMP_CASE(LZ4, "nvcomp-lz4-vram");
-        NVCOMP_CASE(Gdeflate, "nvcomp-gdeflate-vram");
-        NVCOMP_CASE(Zstd, "nvcomp-zstd-vram");
-        NVCOMP_CASE(ANS, "nvcomp-ans-vram");
+        if (argc == 3) {
+            NVCOMP_CASE(Zstd, "nvcomp-zstd-disk-h2d-decode", argv[2]);
+        } else {
+            NVCOMP_CASE(LZ4, "nvcomp-lz4-vram", nullptr);
+            NVCOMP_CASE(Gdeflate, "nvcomp-gdeflate-vram", nullptr);
+            NVCOMP_CASE(Zstd, "nvcomp-zstd-vram", nullptr);
+            NVCOMP_CASE(ANS, "nvcomp-ans-vram", nullptr);
+        }
     } catch (const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;
