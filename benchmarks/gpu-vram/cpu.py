@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Measure ACEAPEX CLI C/D into RAM on the CPU allocated to the CUDA pod."""
+"""Measure the ACEAPEX C ABI with all I/O buffers resident in RAM."""
 
 import argparse
+import ctypes as c
 import hashlib
 import json
 import os
-import subprocess
 import time
 from pathlib import Path
 
@@ -13,46 +13,49 @@ from pathlib import Path
 LEVELS = (1, 9, 13, 22)
 THREADS = (1, 2, 4, 8, 16)
 ORDER = 'ABBAAB'
-CHUNK = 1024 * 1024
 
 
-def digest(fd):
-    result = hashlib.sha256()
-    for offset in range(0, os.fstat(fd).st_size, CHUNK):
-        result.update(os.pread(fd, CHUNK, offset))
-    return result.hexdigest()
+def bind(library, name, args, result):
+    function = getattr(library, name)
+    function.argtypes = args
+    function.restype = result
+    return function
 
 
-def byte_equal(left, right):
-    size = os.fstat(left).st_size
-    return size == os.fstat(right).st_size and all(
-        os.pread(left, CHUNK, offset) == os.pread(right, CHUNK, offset)
-        for offset in range(0, size, CHUNK)
-    )
+class MemoryCodec:
+    def __init__(self, library, data):
+        codec = c.CDLL(str(library))
+        args = [c.c_void_p, c.c_size_t, c.c_void_p, c.c_size_t]
+        self.compress = bind(codec, 'aceapex_compress', args + [c.c_int, c.c_int], c.c_int64)
+        self.decompress = bind(codec, 'aceapex_decompress_mt', args + [c.c_int], c.c_int64)
+        bound = bind(codec, 'aceapex_compress_bound', [c.c_size_t], c.c_size_t)
+        self.memcmp = bind(c.CDLL(None), 'memcmp', [c.c_void_p, c.c_void_p, c.c_size_t], c.c_int)
+        self.raw = data
+        self.archive = c.create_string_buffer(bound(len(data)))
+        self.restored = c.create_string_buffer(len(data))
 
+    def encode(self, level, threads):
+        start = time.perf_counter_ns()
+        packed = self.compress(self.raw, len(self.raw), self.archive, len(self.archive), level, threads)
+        elapsed = time.perf_counter_ns() - start
+        if not 0 < packed <= len(self.archive):
+            raise RuntimeError(f'ACEAPEX L{level}/t{threads} compression error {packed}')
+        return elapsed, packed
 
-def run(cmd, fd_in, fd_out):
-    os.ftruncate(fd_out, 0)
-    os.lseek(fd_out, 0, os.SEEK_SET)
-    argv = [*cmd, '--in', f'/proc/self/fd/{fd_in}', '--out', f'/proc/self/fd/{fd_out}']
-    start = time.perf_counter_ns()
-    result = subprocess.run(argv, pass_fds=(fd_in, fd_out), stdout=subprocess.DEVNULL,
-                            stderr=subprocess.PIPE)
-    duration = time.perf_counter_ns() - start
-    if result.returncode:
-        raise RuntimeError(result.stderr.decode(errors='replace'))
-    return duration
+    def decode(self, packed, threads):
+        start = time.perf_counter_ns()
+        size = self.decompress(self.archive, packed, self.restored, len(self.restored), threads)
+        elapsed = time.perf_counter_ns() - start
+        if size != len(self.raw) or self.memcmp(self.raw, self.restored, size):
+            raise RuntimeError(f'ACEAPEX t{threads} decoded output differs from input')
+        return elapsed
 
-
-def sample(binary, level, threads, core_list, raw, archive, restored):
-    cpu_mask = ','.join(map(str, core_list[:threads]))
-    cmd = ['taskset', '-c', cpu_mask, str(binary)]
-    c = run([*cmd, 'c', '--level', str(level), '--threads', str(threads)], raw, archive)
-    d = run([*cmd, 'd', '--threads', str(threads)], archive, restored)
-    if not byte_equal(raw, restored):
-        raise RuntimeError(f'CPU round trip differs for L{level}/t{threads}')
-    return {'encode_ns': c, 'decode_ns': d, 'stored_bytes': os.fstat(archive).st_size,
-            'archive_sha256': digest(archive), 'byte_equal': True}
+    def sample(self, level, threads, group):
+        c_ns, packed = self.encode(level, threads)
+        d_ns = self.decode(packed, threads)
+        archive = (c.c_char * packed).from_buffer(self.archive)
+        return {'group': group, 'encode_ns': c_ns, 'decode_ns': d_ns, 'stored_bytes': packed,
+                'archive_sha256': hashlib.sha256(archive).hexdigest(), 'byte_equal': True}
 
 
 def cpu_capacity():
@@ -69,54 +72,54 @@ def cpu_capacity():
     return cpus, count
 
 
+def measure(codec, cpus, capacity, output):
+    raw = codec.raw
+    fixed_sha = hashlib.sha256(raw).hexdigest()
+    with output.open('x', encoding='utf-8') as stream:
+        for level in LEVELS:
+            for threads in THREADS:
+                pinned = cpus[:threads]
+                os.sched_setaffinity(0, pinned)
+                warmed_c = warmed_d = 0
+                while warmed_c < 250_000_000:
+                    elapsed, packed = codec.encode(level, threads)
+                    warmed_c += elapsed
+                while warmed_d < 250_000_000:
+                    warmed_d += codec.decode(packed, threads)
+                rows = [codec.sample(level, threads, group) for group in ORDER]
+                if len({(row['stored_bytes'], row['archive_sha256']) for row in rows}) != 1:
+                    raise RuntimeError(f'CPU archive varies across A/A for L{level}/t{threads}')
+                stream.write(json.dumps({'level': level, 'threads': threads, 'input_bytes': len(raw),
+                    'input_sha256': fixed_sha, 'cpus': pinned, 'cpu_capacity': capacity,
+                    'warm_decode_ns': warmed_d, 'warm_encode_ns': warmed_c, 'samples': rows}) + '\n')
+                stream.flush()
+                print(f'CPU L{level}/t{threads}: round trips verified', flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('binary', type=Path)
+    parser.add_argument('library', type=Path)
     parser.add_argument('input', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--smoke', action='store_true', help='round trip only; retain no timings')
     args = parser.parse_args()
-    if not args.smoke and args.output.exists():
-        parser.error('receipt already exists')
     cpus, capacity = cpu_capacity()
     if not args.smoke and capacity < 16:
         parser.error(f'need 16 CPUs within process affinity and cgroup quota; detected {capacity}')
-    raw, archive, restored = (os.memfd_create(name) for name in ('source', 'archive', 'decoded'))
+    raw = args.input.read_bytes()
+    if not raw:
+        parser.error('input is empty')
+    codec = MemoryCodec(args.library.resolve(strict=True), raw)
     try:
-        with args.input.open('rb') as source, open(raw, 'wb', closefd=False) as target:
-            while chunk := source.read(CHUNK):
-                target.write(chunk)
-        if not os.fstat(raw).st_size:
-            raise ValueError('input is empty')
-        binary = args.binary.resolve(strict=True)
         if args.smoke:
-            sample(binary, 1, 1, cpus, raw, archive, restored)
-            print('CPU smoke round trip: byte-equal')
-            return
-        fixed_sha = digest(raw)
-        with args.output.open('x', encoding='utf-8') as out:
+            os.sched_setaffinity(0, cpus[:1])
             for level in LEVELS:
-                for threads in THREADS:
-                    once = lambda: sample(binary, level, threads, cpus, raw, archive, restored)
-                    warm = {'encode_ns': 0, 'decode_ns': 0}
-                    while min(warm.values()) < 250_000_000:
-                        result = once()
-                        for phase in warm:
-                            warm[phase] += result[phase]
-                    rows = [dict(group=group, **once()) for group in ORDER]
-                    if len({(row['stored_bytes'], row['archive_sha256']) for row in rows}) != 1:
-                        raise RuntimeError(f'CPU archive varies across A/A for L{level}/t{threads}')
-                    out.write(json.dumps({
-                        'level': level, 'threads': threads, 'input_bytes': os.fstat(raw).st_size,
-                        'input_sha256': fixed_sha, 'cpus': cpus[:threads], 'cpu_capacity': capacity,
-                        'decode_ns': warm['decode_ns'], 'encode_ns': warm['encode_ns'],
-                        'samples': rows,
-                    }) + '\n')
-                    out.flush()
-                    print(f'CPU L{level}/t{threads}: round trips verified', flush=True)
+                codec.sample(level, 1, 'A')
+            print('CPU smoke round trips at all four levels: byte-equal')
+        else:
+            measure(codec, cpus, capacity, args.output)
     finally:
-        for fd in (raw, archive, restored):
-            os.close(fd)
+        os.sched_setaffinity(0, cpus)
 
 
 if __name__ == '__main__':

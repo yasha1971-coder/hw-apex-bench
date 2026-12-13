@@ -27,4 +27,6 @@ jobs:
       - name: Build and verify CPU round trip without GPU
         run: bash benchmarks/gpu-vram/build.sh "$ACEAPEX_GPU_SHA" /tmp/gpu-vram-build
       - name: Verify create, cleanup and failure paths without renting
-        run: python3 benchmarks/gpu-vram/check_runpod.py
+        run: |
+          bash -n benchmarks/gpu-vram/worker.sh
+          python3 benchmarks/gpu-vram/check_runpod.py
