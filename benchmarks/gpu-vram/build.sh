@@ -54,7 +54,8 @@ git init -q "$diet"
 git -C "$diet" fetch --no-tags --depth=1 https://github.com/facebookresearch/dietgpu.git "$diet_sha"
 git -C "$diet" checkout -q --detach FETCH_HEAD
 [[ $(git -C "$diet" rev-parse HEAD) == "$diet_sha" ]]
-nvcc -O3 -std=c++17 -arch=sm_90 -I"$diet" "$bench/diet_gpu.cu" \
+# DietGPU still uses the annotation removed from recent Thrust headers.
+nvcc -O3 -std=c++17 -arch=sm_90 -D__thrust_exec_check_disable__= -I"$diet" "$bench/diet_gpu.cu" \
   "$diet/dietgpu/ans/"{GpuANSDecode,GpuANSEncode,GpuANSInfo}.cu \
   "$diet/dietgpu/utils/"{DeviceUtils,StackDeviceMemory}.cpp -lglog -lpthread -o "$out/diet_gpu"
 {
