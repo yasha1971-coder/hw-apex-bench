@@ -1,0 +1,30 @@
+=== enwik8_4k rep 1
+IN enwik8_4k.bf16 n 117440512 frames 896 zstd 1.6.0 aceapex 2.9.1
+ROW zstd-1     ratio 1.3214 c_MBs 556.9 d_GBs med 1.696 min 1.585 max 1.699 exact 1
+ROW zstd-3     ratio 1.3625 c_MBs 372.1 d_GBs med 1.613 min 1.512 max 1.615 exact 1
+ROW zstd-5     ratio 1.3996 c_MBs 212.3 d_GBs med 2.278 min 1.994 max 2.279 exact 1
+ROW zstd-7     ratio 1.3864 c_MBs 114.9 d_GBs med 2.429 min 2.193 max 2.442 exact 1
+ROW zstd-9     ratio 1.3890 c_MBs 83.9 d_GBs med 2.578 min 2.313 max 2.593 exact 1
+ROW zstd-12    ratio 1.3891 c_MBs 40.8 d_GBs med 2.512 min 2.262 max 2.514 exact 1
+ROW zstd-19    ratio 1.4715 c_MBs 8.9 d_GBs med 1.822 min 1.692 max 1.825 exact 1
+ROW aceapex-13 ratio 1.4292 c_MBs 117.7 d_GBs med 2.280 min 2.019 max 2.291 exact 1
+=== enwik8_4k rep 2
+IN enwik8_4k.bf16 n 117440512 frames 896 zstd 1.6.0 aceapex 2.9.1
+ROW zstd-1     ratio 1.3214 c_MBs 551.5 d_GBs med 1.690 min 1.578 max 1.692 exact 1
+ROW zstd-3     ratio 1.3625 c_MBs 368.4 d_GBs med 1.608 min 1.396 max 1.611 exact 1
+ROW zstd-5     ratio 1.3996 c_MBs 212.2 d_GBs med 2.299 min 2.094 max 2.303 exact 1
+ROW zstd-7     ratio 1.3864 c_MBs 114.7 d_GBs med 2.456 min 2.217 max 2.462 exact 1
+ROW zstd-9     ratio 1.3890 c_MBs 82.0 d_GBs med 2.602 min 2.343 max 2.611 exact 1
+ROW zstd-12    ratio 1.3891 c_MBs 40.6 d_GBs med 2.527 min 2.283 max 2.531 exact 1
+ROW zstd-19    ratio 1.4715 c_MBs 8.9 d_GBs med 1.830 min 1.689 max 1.834 exact 1
+ROW aceapex-13 ratio 1.4292 c_MBs 119.4 d_GBs med 2.273 min 2.034 max 2.278 exact 1
+=== code_16k
+IN code_16k.bf16 n 469762048 frames 3584 zstd 1.6.0 aceapex 2.9.1
+ROW zstd-1     ratio 1.3204 c_MBs 555.3 d_GBs med 1.689 min 1.577 max 1.689 exact 1
+ROW zstd-3     ratio 1.3613 c_MBs 368.6 d_GBs med 1.592 min 1.495 max 1.593 exact 1
+ROW zstd-5     ratio 1.3984 c_MBs 211.7 d_GBs med 2.292 min 2.088 max 2.294 exact 1
+ROW zstd-7     ratio 1.3879 c_MBs 114.5 d_GBs med 2.202 min 2.015 max 2.204 exact 1
+ROW zstd-9     ratio 1.3903 c_MBs 83.3 d_GBs med 2.325 min 2.118 max 2.326 exact 1
+ROW zstd-12    ratio 1.3910 c_MBs 40.9 d_GBs med 2.208 min 2.023 max 2.209 exact 1
+ROW zstd-19    ratio 1.4681 c_MBs 8.9 d_GBs med 1.672 min 1.569 max 1.675 exact 1
+ROW aceapex-13 ratio 1.4286 c_MBs 125.4 d_GBs med 2.234 min 2.038 max 2.239 exact 1
