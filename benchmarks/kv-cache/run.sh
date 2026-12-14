@@ -105,9 +105,10 @@ zlib="$prefix/lib/libzstd.a"
 dietlib="$work/build-dietgpu/lib"
 "${CXX:-c++}" -std=c++17 -O3 -I"$ax/src" -I"$prefix/include" \
   "$here/kvcpu.cpp" "$axlib" "$zlib" -pthread -o "$bin/kvcpu"
-nvcc -std=c++17 -O3 -arch=native -DKV_ACE -I"$ax/src" -I"$diet" -I"$nvcomp/include" \
+nvcc -std=c++17 -O3 -arch=native -DKV_ACE -DAX_NO_BWT -DACEAPEX_ENV_TUNING \
+  -I"$ax/src" -I"$prefix/include" -I"$diet" -I"$nvcomp/include" \
   "$here/kvgpu.cu" "$ax/src/aceapex_gpu_lib.cu" "$ax/src/aceapex_gpu_abi.cpp" \
-  "$axlib" "$zlib" -L"$dietlib" -lgpu_ans -ldietgpu_utils \
+  "$ax/src/aceapex_api.cpp" "$zlib" -L"$dietlib" -lgpu_ans -ldietgpu_utils \
   -L"$nvlib" -l:libnvcomp.so.6 -lpthread -o "$bin/kvgpu"
 export LD_LIBRARY_PATH="$dietlib:$nvlib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 
