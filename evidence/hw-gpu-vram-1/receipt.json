@@ -1,0 +1,69 @@
+{
+  "run_id": 49237619112,
+  "actions_artifact_id": 16733969885,
+  "source_commits": {
+    "benchmark": "9347b4fe33039823850fa5409ca5cf56ff70b9ce",
+    "aceapex": "4c3b63778d0a68de013f44aca4b9327c3703b40a"
+  },
+  "worker_status": 0,
+  "lifecycle": {
+    "requested_at": "2026-12-14T07:48:36.271768+00:00",
+    "native_stop_at": "2026-12-14T10:33:36+00:00",
+    "controller_finished_at": "2026-12-14T09:36:41.069936+00:00",
+    "compute_rate_usd_h": 4.39,
+    "controller_elapsed_s": 6484.798168,
+    "confirmed_deleted": true,
+    "last_stage": "complete",
+    "compute_cost_upper_estimate_usd": 7.90785109931111
+  },
+  "receipt": {
+    "bytes": 15780,
+    "sha256": "fb2d2ff3f182654aeffd33f4cdc6b7d8c0419c4253b145d81655484ce3c84ff2"
+  },
+  "input_sha256_by_basename": {
+    "chr1.fa": "04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0",
+    "silesia.ref.tar": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2",
+    "HG00438.1.fa.gz": "a5840157a6995c5fbc08698e52b614fbdf6f57a7245db944edb328a0b3e23ff8",
+    "HG00438.2.fa.gz": "ca307e58dfba48336dd3a05d0ea59b87e3383a5a8c839e5b7c6e7ab6178d58ea",
+    "HG00621.1.fa.gz": "bb7d30232f423cabf8d2ebf7443d15aa42bdbfe826424e89ac5f0ee33b0bc780",
+    "clean.fastq": "4904f5398e602a1e7fb0f9490897f7dc2bbf36d4faf045e33dd8d0770284cf60"
+  },
+  "timing_members": {
+    "results/chr1-aceapex.jsonl": {
+      "bytes": 2117,
+      "sha256": "07c840a53d5a393e4bce52bfda7f425f2aa3cc91283d434de8cb0a985756a336"
+    },
+    "results/chr1-nvcomp.jsonl": {
+      "bytes": 1032,
+      "sha256": "a0204493b9533087ac3dab25a89a379ba0e5da02311f7e65a1b17af3ca155b35"
+    },
+    "results/chr1-dietgpu.jsonl": {
+      "bytes": 273,
+      "sha256": "9d9d04be404c1f884f75b45c196d73b9a4a846399c7ef2e65d81b111a2c3cbc2"
+    },
+    "results/chr1-windows.txt": {
+      "bytes": 8953,
+      "sha256": "945c1d6d7765298c35e8144d53d46267a4a49d80fd0b27bd4d5ecb0c62d12162"
+    },
+    "results/cpu-abba.jsonl": {
+      "bytes": 28813,
+      "sha256": "9721c55262a62e585e61c3d3d09de2299312f36ba6428b8bb6d27392e431e6e9"
+    },
+    "results/hprc-prefixes.fa.disk.jsonl": {
+      "bytes": 993,
+      "sha256": "ad26fb02cbcdadb5b18c2ee44027617cd2c32a3a3e7d5e9c35e0a7049645b446"
+    },
+    "results/git-snapshots.tar-concat.disk.jsonl": {
+      "bytes": 971,
+      "sha256": "17c6853fe8c274376d84ce641d2b9b652ad1bfafbe3932518d2b337931f8c2a3"
+    },
+    "results/nasa-http-jul95.log.disk.jsonl": {
+      "bytes": 978,
+      "sha256": "69dc028a2adc9335c0f9e719dd805ea68a28dc6927736988d10458903c9f0e55"
+    },
+    "results/clean.fastq.disk.jsonl": {
+      "bytes": 1034,
+      "sha256": "84dba58efcc36f87cce447fa02c66877fd6371943df2b38b6837b567e1a3aad6"
+    }
+  }
+}

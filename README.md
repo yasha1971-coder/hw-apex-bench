@@ -53,6 +53,10 @@ Same-run non-genome, g=16 KiB, ACEAPEX / zstd: [enwik8](evidence/hw-region-1/cas
 
 [Registered coordinate rows](evidence/hw-region-2/casefix/RESULTS.md) · [Separate reader change and audit](evidence/hw-region-2/binary-search/RESULTS.md).
 
+## GPU / VRAM — 2026-12-14 UTC
+
+One hg38 chr1 archive restored byte for byte on the CPU and NVIDIA H100. Tables cover resident decode, window batches, host-to-device transfers, cold disk and CPU throughput at 1–16 threads. [Results and receipt](evidence/hw-gpu-vram-1/RESULTS.md)
+
 ## Example pick frontier — chrX
 
 Retained PR #79 evidence (accepted attempt 2), CPU, 16 KiB reads; not a new benchmark.
@@ -114,19 +118,15 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for native companions and provenance.
 
 ## Read the evidence
 
-The overview is generated from [results.jsonl](results.jsonl), never edited by hand.
-The published 435 records retain their original bytes and separate evidence scopes. No rounded display value replaces the underlying record.
+The overview is generated from [results.jsonl](results.jsonl), whose 435 records retain their original bytes and separate evidence scopes.
 
-[PROVENANCE.md](docs/PROVENANCE.md) explains row identities, commands and hashes.
-[CODECS.md](docs/CODECS.md) explains configuration choices and backend differences.
-[AUDITS](docs/AUDITS/README.md) collects the checks behind the claims.
-[HISTORY.md](docs/HISTORY.md) preserves decisions, corrections and review boundaries.
+[PROVENANCE.md](docs/PROVENANCE.md) explains row identities, commands and hashes. [CODECS.md](docs/CODECS.md) explains configurations and backends. [AUDITS](docs/AUDITS/README.md) collects the checks. [HISTORY.md](docs/HISTORY.md) preserves decisions, corrections and review boundaries.
 
 The full migration comparison and untimed BGZF closure remain distinct receipts.
 Their deterministic checks do not assert byte-identical timing on different hosts.
 The strict c(g) run uses its own baseline and configuration; do not splice it
 into the interactive/dense CPU rows as though it were the same experiment.
-Current open-profile GPU rows are measured external Colab evidence with retained logs; older owner-declared GPU observations remain historical.
+Prior open-profile GPU rows are measured external Colab evidence with retained logs. Older owner-declared GPU observations remain historical.
 
 The Pages explorer selects only measured profile points, without interpolation. Unavailable comparisons stay visible with their reasons.
 Its tables provide the same values as the graph for keyboard and screen-reader users.
