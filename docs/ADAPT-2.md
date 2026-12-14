@@ -23,3 +23,31 @@ it is a different reader, not a new format or ratio result.
   Embedded indexes are already in the archive; never add them twice. Report
   embedded bytes separately where known; use unknown otherwise. An in-memory
   index is not extra stored bytes. Report no timing for unsupported axes.
+
+## Run the checks
+
+On Linux x86-64 with CPython 3.12:
+
+```sh
+./run.sh --check codecs/indexed_bzip2.sh
+./run.sh --check codecs/indexed_zstd.sh
+```
+
+The JSON receipt separates `first_checks`, `repeat_checks`, the ordered trace,
+and archive, external index and total stored bytes for the mixed fixture.
+Checks use the same common-prefix offsets, including when a reader has a
+longer fixture for extra index-specific probes.
+The checker also exercises the existing native byte readers and both existing
+Python byte readers in the two phases. The independent sequence-coordinate
+qualification is not part of this byte-range check.
+
+- **indexed_bzip2 2.0.1:** one worker, level-1 bzip2, native exported
+  `.bz2idx` charged in the total. The first phase imports that sidecar.
+- **indexed_zstd 1.7.2:** the same seekable zstd 1.5.7 encoder profile as
+  `zstd-seekable` (level 3, 16 KiB frames), with a distinct Python reader.
+  This reader builds its in-memory frame map on access. The stored archive
+  includes the encoder's embedded seek table, whether or not the reader uses it.
+
+Both adapters declare only the ratio axis. Byte-range checks do not qualify
+timed region, encode or decode axes. No performance or publication results
+are changed by this correctness check.

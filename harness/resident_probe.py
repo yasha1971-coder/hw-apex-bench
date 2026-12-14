@@ -139,7 +139,32 @@ if __name__=='__main__':
     p.add_argument('--original',required=True)
     p.add_argument('--granularity',type=int,required=True)
     p.add_argument('--sidecar')
+    p.add_argument('--region-phases',action='store_true')
     a=p.parse_args()
     axes=capabilities(a.adapter)
     result=probe(a.library,a.archive,a.original,a.granularity,a.sidecar)
+    if a.region_phases:
+        from contextlib import contextmanager
+        from region_phases import verify_phases
+
+        packed = Path(a.archive).read_bytes()
+
+        @contextmanager
+        def open_reader():
+            ctx = Context(a.library, packed, sidecar=a.sidecar)
+            try:
+                yield ctx
+            finally:
+                ctx.close()
+
+        def read_range(ctx, offset, length):
+            count, buf = ctx.region(offset, length)
+            if count != length:
+                raise ValueError('native region failed')
+            return buf
+
+        phase = verify_phases(a.original, open_reader, read_range)
+        phase.update(index_source='native-sidecar' if a.sidecar else 'native-archive',
+                     embedded_index_bytes=None)
+        result['region_phases'] = phase
     print(json.dumps(dict(result,capabilities=axes),sort_keys=True))

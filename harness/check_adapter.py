@@ -121,10 +121,13 @@ def check_locked(adapter,work):
                     sidecar=call('codec_sidecar',archive,capture=True)
                     argv=[sys.executable,ROOT/'harness/resident_probe.py','--adapter',adapter,'--library',library,
                           '--archive',archive,'--original',source,'--granularity',g]
+                    if label=='mixed': argv+=['--region-phases']
                     if sidecar: argv+=['--sidecar',sidecar]
                     native=json.loads(run(argv,True,120,reader=True))
                     if native['version']!=version: raise ValueError('native version differs from declared version')
                     item['native']=native
+                    if 'region_phases' in native:
+                        item['region_phases']=native.pop('region_phases')
                     offset=min(max(0,g-1),len(raw)); length=min(2*g+11,len(raw)-offset)
                     out=folder/'region.out'
                     call('codec_region',archive,offset,length,out)
@@ -143,6 +146,14 @@ def check_locked(adapter,work):
                         item['extra_index_check']=extra
                     item.update(python_regions=[list(t) for t in probes],
                                 artifact_bytes={p.name:p.stat().st_size for p in artifacts})
+                if label == 'mixed' and python_regions and config.get('qualification_region_phases'):
+                    item['region_phases'] = json.loads(call('codec_check_region_phases', archive, source, capture=True))
+                if 'region_phases' in item:
+                    archive_bytes = archive.stat().st_size
+                    total_bytes = sum(p.stat().st_size for p in artifacts)
+                    item['region_phases'].update(archive_bytes=archive_bytes,
+                                                 external_index_bytes=total_bytes-archive_bytes,
+                                                 total_stored_bytes=total_bytes)
                 if {p.name:digest(p) for p in artifacts}!=archive_hashes:
                     raise ValueError('reader changed archive artifacts')
                 cases.append(item)
