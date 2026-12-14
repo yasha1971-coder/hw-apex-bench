@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import math
+import re
 import tarfile
 from pathlib import Path
 from statistics import median
@@ -17,6 +18,7 @@ CORPORA = ('hprc-prefixes.fa', 'git-snapshots.tar-concat', 'nasa-http-jul95.log'
 DISK_PATHS = {'raw-disk-h2d', 'aceapex-disk-h2d-decode', 'zstd-long31-cpu-disk-h2d', 'nvcomp-zstd-disk-h2d-decode'}
 SILESIA = 'a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2'
 CHR1 = '04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0'
+VOLUME_FASTQ = '4904f5398e602a1e7fb0f9490897f7dc2bbf36d4faf045e33dd8d0770284cf60'
 
 
 def require(condition, message):
@@ -122,13 +124,16 @@ def cpu_table(bundle, lines, diagnostics):
                      f'{c_aa:.3%} | {d_aa:.3%} |')
 
 
-def disk_table(bundle, lines, diagnostics):
+def disk_table(bundle, lines, diagnostics, volume_backed):
     lines.extend(['', '## Container disk to ready bytes in VRAM', '',
                   '| Corpus | Path | Stored B | Read B p50 | p50 ms | p99 ms | A/A |',
                   '|---|---|---:|---:|---:|---:|---:|'])
-    for corpus in CORPORA:
+    corpora = CORPORA + (('clean.fastq',) if volume_backed else ())
+    for corpus in corpora:
         manifest = read(bundle, corpus + '.input.txt').splitlines()
         raw = int(manifest[1].split()[0])
+        if corpus == 'clean.fastq':
+            require(raw == 1339040170 and manifest[0].split()[0] == VOLUME_FASTQ, 'incorrect volume FASTQ')
         rows = json_lines(bundle, corpus + '.disk.jsonl')
         require(len(rows) == 4 and {r['path'] for r in rows} == DISK_PATHS, 'cold disk grid differs')
         for row in rows:
@@ -143,11 +148,19 @@ def disk_table(bundle, lines, diagnostics):
                          f'{round(median(reads)):,} | {med:.3f} | {p99:.3f} | {gap:.3%} |')
     lines.extend(['', 'HPRC comprises three prefixes of up to 128 MiB each. The Git corpus concatenates three source-tree '
                   'snapshots. Disk read bytes are kernel accounting on the pod, including read-ahead.'])
+    if volume_backed:
+        lines.append('The HPRC and FASTQ inputs were staged from the network volume to the same container disk used for timing.')
 
 
 def render(directory, expected_bench, expected_codec):
     lifecycle = json.loads((directory / 'lifecycle.json').read_text())
-    require(lifecycle['confirmed_deleted'] and not lifecycle['persistent_storage_requested'], 'pod teardown unverified')
+    require(lifecycle['confirmed_deleted'] is True, 'pod teardown unverified')
+    volume_backed = lifecycle['persistent_storage_requested']
+    if volume_backed:
+        run_directory = lifecycle['volume_receipt_directory']
+        require(lifecycle['network_volume_region'] == 'EUR-IS-3' and
+                re.fullmatch(r'hw-gpu-vram-[0-9]+-[0-9]+-[a-f0-9]{10}', run_directory),
+                'network volume provenance incomplete')
     receipt = directory / 'receipt.tar.gz'
     with receipt.open('rb') as inp:
         require(hashlib.file_digest(inp, 'sha256').hexdigest() == lifecycle['receipt_sha256'], 'receipt SHA-256 differs')
@@ -174,7 +187,7 @@ def render(directory, expected_bench, expected_codec):
         gpu_table(bundle, lines, diagnostics)
         windows_table(bundle, lines, diagnostics)
         cpu_table(bundle, lines, diagnostics)
-        disk_table(bundle, lines, diagnostics)
+        disk_table(bundle, lines, diagnostics, volume_backed)
     if diagnostics:
         lines.extend(['', '## Withheld timings', '', *(f'- {note}' for note in diagnostics)])
     (directory / 'TABLE.md').write_text('\n'.join(lines) + '\n', encoding='utf-8')

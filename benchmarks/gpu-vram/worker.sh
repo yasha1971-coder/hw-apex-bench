@@ -9,22 +9,44 @@ work=$(mktemp -d /root/gpu-vram.XXXXXXXX)
 raw="$work/input"
 results="$work/results"
 build="$work/build"
+volume_dir=
+volume_receipt=
 mkdir "$raw" "$results"
 
 finish() {
   local status=$?
   trap - EXIT
   set +e
+  exec 1>&3 2>&4
+  wait "$log_pid" || status=1
   printf '{"status":%d,"benchmark_sha":"%s","codec_sha":"%s"}\n' "$status" "$bench_sha" "$codec_sha" > "$results/state.json"
-  tar -czf "$work/receipt.tar.gz" -C "$work" results
-  if [[ $? == 0 && -n ${GPU_BENCH_RECEIPT_KEY:-} && -x $(command -v python3) ]]; then
+  tar -czf "$work/receipt.tar.gz" -C "$work" results || exit 1
+  if [[ -n $volume_receipt ]]; then
+    if cp -- "$work/receipt.tar.gz" "$volume_receipt/receipt.tar.gz.incomplete" &&
+      cmp -- "$work/receipt.tar.gz" "$volume_receipt/receipt.tar.gz.incomplete"; then
+      mv -- "$volume_receipt/receipt.tar.gz.incomplete" "$volume_receipt/receipt.tar.gz" ||
+        printf 'Could not finalize the volume receipt.\n' >&2
+    else
+      printf 'Could not verify the volume receipt.\n' >&2
+    fi
+  fi
+  if [[ -n ${GPU_BENCH_RECEIPT_KEY:-} && -x $(command -v python3) ]]; then
     python3 "$bench/serve_receipt.py" "$work/receipt.tar.gz" || status=1
   fi
   exit "$status"
 }
+exec 3>&1 4>&2
+exec > >(tee -a "$results/worker.log") 2>&1
+log_pid=$!
 trap finish EXIT
 trap 'exit 143' TERM
-exec > >(tee -a "$results/worker.log") 2>&1
+
+if [[ -n ${GPU_BENCH_VOLUME_RUN:-} ]]; then
+  [[ $GPU_BENCH_VOLUME_RUN =~ ^hw-gpu-vram-[0-9]+-[0-9]+-[a-f0-9]{10}$ ]]
+  volume_dir=/workspace
+  [[ ! -L $volume_dir ]]
+  awk '$5 == "/workspace" { mounted = 1 } END { exit !mounted }' /proc/self/mountinfo
+fi
 
 date -u +%FT%TZ > "$results/start-utc.txt"
 nvidia-smi --query-gpu=name,driver_version,clocks.max.sm,clocks.max.mem,memory.total,power.limit --format=csv > "$results/gpu.csv"
@@ -55,16 +77,36 @@ fetch_gzip() {
   return 1
 }
 
-fetch_gzip "$raw/chr1.fa" 04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0 \
-  https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr1.fa.gz \
-  https://hgdownload.gi.ucsc.edu/goldenPath/hg38/chromosomes/chr1.fa.gz
+chr1_sha=04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0
+if [[ -n $volume_dir ]]; then
+  cp -- "$volume_dir/data/chr1.fa" "$raw/chr1.fa"
+  checksum "$chr1_sha" "$raw/chr1.fa"
+  printf '%s  %s\n' "$chr1_sha" data/chr1.fa > "$results/volume-input-digests.txt"
+else
+  fetch_gzip "$raw/chr1.fa" "$chr1_sha" \
+    https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr1.fa.gz \
+    https://hgdownload.gi.ucsc.edu/goldenPath/hg38/chromosomes/chr1.fa.gz
+fi
 fetch_gzip "$raw/silesia.ref.tar" a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2 \
-  https://github.com/DataCompression/corpus-collection/raw/main/Silesia-Corpus/silesia.tar.gz
+  https://raw.githubusercontent.com/DataCompression/corpus-collection/0aa6db9f65ba775bbd04a980a371db48dcb291da/Silesia-Corpus/silesia.tar.gz
+[[ $(wc -c < "$raw/silesia.ref.tar") == 211947520 ]]
 (
   cd "$raw"
   sha256sum chr1.fa silesia.ref.tar
   wc -c chr1.fa silesia.ref.tar
 ) > "$results/input-digests.txt"
+
+bash "$bench/prepare_cold.sh" "$raw/cold" "$volume_dir" "$results/volume-input-digests.txt"
+corpora=(hprc-prefixes.fa git-snapshots.tar-concat nasa-http-jul95.log)
+if [[ -n $volume_dir ]]; then
+  corpora+=(clean.fastq)
+  receipt_root="$volume_dir/hw-gpu-vram-1"
+  [[ ! -L $receipt_root ]]
+  mkdir -p -- "$receipt_root"
+  candidate="$receipt_root/$GPU_BENCH_VOLUME_RUN"
+  mkdir -- "$candidate"
+  volume_receipt=$candidate
+fi
 
 AX_PROFILE=open "$ace" c --level 12 --threads 16 --in "$raw/chr1.fa" --out "$work/chr1.aet"
 "$ace" d --threads 16 --in "$work/chr1.aet" --out "$work/chr1.cpu.fa"
@@ -80,8 +122,7 @@ cmp "$raw/chr1.fa" "$work/chr1.cpu.fa"
 "$build/windows" "$work/chr1.aet" "$raw/chr1.fa" - 10000 16384 50 16 > "$results/chr1-windows.txt"
 python3 "$bench/cpu.py" "$build/libaceapex-bench.so" "$raw/silesia.ref.tar" "$results/cpu-abba.jsonl"
 
-bash "$bench/prepare_cold.sh" "$raw/cold"
-for corpus in hprc-prefixes.fa git-snapshots.tar-concat nasa-http-jul95.log; do
+for corpus in "${corpora[@]}"; do
   input="$raw/cold/$corpus"
   archive="$work/$corpus.aet"
   long="$work/$corpus.zst"

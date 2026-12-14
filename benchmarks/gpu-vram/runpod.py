@@ -25,6 +25,8 @@ MAX_RECEIPT = 32 * 1024 * 1024
 MAX_UNPACKED = 64 * 1024 * 1024
 MAX_RATE = 4.39
 LIFECYCLE = {'policy': 'NEVER', 'terminateOnExit': True}
+VOLUME_REGION = 'EUR-IS-3'
+VOLUME_PATH = '/workspace'
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -80,7 +82,7 @@ def api(key, method, route, expected, data=None):
         raise RuntimeError(f'Runpod {method} returned HTTP {status} with an invalid JSON body') from exc
 
 
-def create_request(name, image, benchmark_sha, codec_sha, receipt_key, stop_at):
+def create_request(name, image, benchmark_sha, codec_sha, receipt_key, stop_at, volume_id=None):
     if not re.fullmatch(r'nvidia/cuda:[\w.-]+@sha256:[0-9a-f]{64}', image):
         raise ValueError('CUDA image must be pinned by digest')
     if not all(re.fullmatch(r'[0-9a-f]{40}', sha) for sha in (benchmark_sha, codec_sha)):
@@ -92,25 +94,32 @@ def create_request(name, image, benchmark_sha, codec_sha, receipt_key, stop_at):
              f'curl -fsSL --retry 3 --max-time 300 {shlex.quote(source)} '
              '| tar -xz -C code --strip-components=1; '
              f'exec {worker}')
-    return {
+    request = {
         'name': name, 'image': image, 'cloud': 'SECURE', 'disk': 55,
         'gpu': {'id': GPU, 'count': 1, 'minVcpuCountPerGpu': 16, 'minRamPerGpu': 48},
         'ports': [f'{POD_PORT}/http'], 'stopAt': stop_at, 'restarts': LIFECYCLE,
         'entrypoint': ['timeout', '--kill-after=30s', '150m', 'bash', '-euo', 'pipefail', '-c'],
         'cmd': [shell], 'env': {'GPU_BENCH_RECEIPT_KEY': receipt_key},
     }
+    if volume_id:
+        request['dataCenterIds'] = [VOLUME_REGION]
+        request['mounts'] = {'network': [{'volumeId': volume_id, 'path': VOLUME_PATH}]}
+        request['env']['GPU_BENCH_VOLUME_RUN'] = name
+    return request
 
 
-def check_created(pod, stop_at):
+def check_created(pod, stop_at, expected_mounts):
     returned_deadline = datetime.fromisoformat(pod['stopAt'])
     if returned_deadline != datetime.fromisoformat(stop_at):
         raise RuntimeError('Runpod did not confirm the requested stop time')
     restarts = pod['restarts']
     if any(restarts.get(key) != value for key, value in LIFECYCLE.items()):
         raise RuntimeError('Runpod did not confirm termination on container exit')
-    mounts = pod.get('mounts') or {}
-    if any(mounts.values()):
-        raise RuntimeError('Runpod attached persistent storage')
+    mounts = {kind: mounts for kind, mounts in (pod.get('mounts') or {}).items() if mounts}
+    if mounts != expected_mounts:
+        raise RuntimeError('Runpod returned a different storage configuration')
+    if expected_mounts and pod.get('dataCenterId') != VOLUME_REGION:
+        raise RuntimeError('Runpod placed the volume-backed pod in a different data center')
     rate = float(pod['cost'])
     if not 0 < rate <= MAX_RATE:
         raise RuntimeError('provisioned H100 rate exceeds the registered ceiling')
@@ -178,9 +187,10 @@ def volume_read(key, volume_digest):
     status, volume = api(key, 'GET', path + '/' + quote(identifier, safe=''), {200, 401, 403, 404})
     if status != 200:
         raise RuntimeError(f'designated network volume GET failed (HTTP {status}, scope volumes:read)')
-    if volume.get('id') != identifier or volume.get('dataCenter') != 'EUR-IS-3':
+    if volume.get('id') != identifier or volume.get('dataCenter') != VOLUME_REGION:
         raise RuntimeError('Runpod returned different designated volume or data center')
-    print('Designated Runpod network volume GET HTTP 200; EUR-IS-3 verified.', flush=True)
+    print(f'Designated Runpod network volume GET HTTP 200; {VOLUME_REGION} verified.', flush=True)
+    return identifier
 
 
 def inspect(key, owner):
@@ -216,12 +226,13 @@ def download_result(pod_id, receipt_key, deadline, out):
 
 
 def run(args, key):
+    volume_id = volume_read(key, args.volume_id_sha256) if args.volume_id_sha256 else None
     start = datetime.now(timezone.utc)
     stop_at = (start + timedelta(minutes=165)).isoformat(timespec='seconds')
     deadline = time.monotonic() + 156 * 60
     name = f'hw-gpu-vram-{args.owner}-{secrets.token_hex(5)}'
     receipt_key = secrets.token_urlsafe(32)
-    request = create_request(name, args.image, args.benchmark_sha, args.codec_sha, receipt_key, stop_at)
+    request = create_request(name, args.image, args.benchmark_sha, args.codec_sha, receipt_key, stop_at, volume_id)
     pod_id = None
     ownership_uncertain = False
     confirmed_deleted = False
@@ -238,7 +249,7 @@ def run(args, key):
         pod_id = pod['id']
         print('Runpod created the requested pod; validating its lifecycle.', flush=True)
         stage = 'confirm_lifecycle'
-        rate = check_created(pod, stop_at)
+        rate = check_created(pod, stop_at, request.get('mounts', {}))
         print(f'H100 provisioned at ${rate:.2f}/h, native stop at {stop_at}', flush=True)
         stage = 'fetch_receipt'
         digest = download_result(pod_id, receipt_key, deadline, args.output / 'receipt.tar.gz')
@@ -262,7 +273,9 @@ def run(args, key):
                 'requested_at': start.isoformat(), 'native_stop_at': stop_at,
                 'controller_finished_at': teardown.isoformat(), 'compute_rate_usd_h': rate,
                 'controller_elapsed_s': elapsed, 'receipt_sha256': digest,
-                'confirmed_deleted': confirmed_deleted, 'persistent_storage_requested': False,
+                'confirmed_deleted': confirmed_deleted, 'persistent_storage_requested': bool(volume_id),
+                'network_volume_region': VOLUME_REGION if volume_id else None,
+                'volume_receipt_directory': name if volume_id else None,
                 'last_stage': stage, 'owner': args.owner,
                 'compute_cost_upper_estimate_usd': rate * elapsed / 3600 if rate else None,
             }, indent=2) + '\n', encoding='utf-8')
@@ -280,10 +293,12 @@ def main():
     parser.add_argument('--owner', help='GitHub run ID and attempt')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--inspect', metavar='RUN_ID-ATTEMPT', help='read-only inventory for one benchmark run')
-    parser.add_argument('--volume-id-sha256', help='verify read access to a designated volume without emitting its ID')
+    parser.add_argument('--volume-id-sha256', help='select an existing network volume by its hashed ID')
     args = parser.parse_args()
     if not re.fullmatch(r'[0-9]+-[0-9]+', args.inspect or args.owner or ''):
         parser.error('supply --inspect or --owner in RUN_ID-RUN_ATTEMPT form')
+    if args.volume_id_sha256 and not re.fullmatch(r'[a-f0-9]{64}', args.volume_id_sha256):
+        parser.error('--volume-id-sha256 takes a full SHA-256 digest')
     configured = os.environ.pop('RUNPOD_API_KEY', '')
     key = configured.strip()
     if not key:

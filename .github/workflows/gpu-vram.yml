@@ -13,6 +13,10 @@ on:
         description: Run one paid H100 benchmark on main
         type: boolean
         default: false
+      from_volume:
+        description: Use the designated existing network volume for input and receipt storage
+        type: boolean
+        default: false
   schedule:
     - cron: '17 3 1 * *'
   repository_dispatch:
@@ -116,9 +120,14 @@ jobs:
         env:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
           ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
+          FROM_VOLUME: ${{ github.event_name == 'workflow_dispatch' && inputs.from_volume }}
         run: |
+          volume=()
+          if [[ $FROM_VOLUME == true ]]; then
+            volume=(--volume-id-sha256 07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130)
+          fi
           python3 benchmarks/gpu-vram/runpod.py --image "$CUDA_IMAGE" --benchmark-sha "$GITHUB_SHA" \
-            --codec-sha "$ACEAPEX_GPU_SHA" --owner "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output gpu-receipt
+            --codec-sha "$ACEAPEX_GPU_SHA" --owner "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output gpu-receipt "${volume[@]}"
       - name: Validate and render accepted axes
         env:
           ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
