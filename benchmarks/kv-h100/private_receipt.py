@@ -136,7 +136,7 @@ def openssl(executable, args):
                    stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def serve_ciphertext(ciphertext, nonce, port, wait_seconds, bind="0.0.0.0"):
+def serve_ciphertext(ciphertext, nonce, port, wait_seconds, bind="0.0.0.0", *, worker_ok):
     digest = hashlib.sha256(ciphertext).hexdigest()
     lock = threading.Lock()
     acknowledged_at = None
@@ -167,7 +167,9 @@ def serve_ciphertext(ciphertext, nonce, port, wait_seconds, bind="0.0.0.0"):
                 self.reply(200, ciphertext, digest)
             elif self.path == "/status":
                 with lock:
-                    status = b"acknowledged\n" if acknowledged_at is not None else b"ready\n"
+                    status = b"ready\n"
+                    if acknowledged_at is not None:
+                        status = b"acknowledged\n" if worker_ok else b"acknowledged-failed\n"
                 self.reply(200, status)
             else:
                 self.reply(404)
@@ -206,6 +208,7 @@ def serve_ciphertext(ciphertext, nonce, port, wait_seconds, bind="0.0.0.0"):
 
 def serve(args):
     nonce = secrets.token_hex(32)
+    worker_ok = json.loads((args.results / "state.json").read_bytes()) == {"status": 0}
     with tempfile.TemporaryDirectory() as directory:
         directory = Path(directory)
         archive, encrypted = directory / "receipt.tar.gz", directory / "receipt.cms"
@@ -214,7 +217,8 @@ def serve(args):
                                "-out", str(encrypted), str(args.recipient)])
         require(0 < encrypted.stat().st_size <= MAX_CIPHERTEXT, "invalid ciphertext size")
         seconds = min(args.wait_seconds, args.started_at + MAX_DURATION - time.time())
-        return serve_ciphertext(encrypted.read_bytes(), nonce.encode("ascii"), args.port, seconds)
+        return serve_ciphertext(encrypted.read_bytes(), nonce.encode("ascii"), args.port, seconds,
+                                worker_ok=worker_ok)
 
 
 def read_ciphertext(opener, endpoint):
@@ -264,6 +268,7 @@ def save_verified(source, destination):
 def receive(args):
     endpoint = "https://" + args.host
     opener = build_opener(NoRedirect())
+    opener.addheaders = [("User-Agent", "hw-apex-bench-gpu/1")]
     deadline = time.monotonic() + args.wait_seconds
     with tempfile.TemporaryDirectory(dir=args.output.parent) as directory:
         directory = Path(directory)

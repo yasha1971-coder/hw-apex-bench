@@ -47,3 +47,18 @@ import pathlib, random, sys
 pathlib.Path(sys.argv[1]).write_bytes(random.Random(31415).randbytes(3 * 131072))
 PY
 python3 "$here/kv_cpu_pack.py" "$out/fixture.frames" "$out/fixture.pack" --build "$out" > "$out/fixture.cpu.jsonl"
+python3 - "$here" "$out" <<'PY'
+import hashlib
+import pathlib
+import sys
+
+sys.path.insert(0, sys.argv[1])
+from kv_data import save_frames
+
+root = pathlib.Path(sys.argv[2])
+frames = [b"aAbB", b"cCdD", b"eEfF"]
+record = save_frames(iter(frames), 4, root, "split-smoke")
+assert record["frames"] == 3 and record["sha256"] == hashlib.sha256(b"".join(frames)).hexdigest()
+assert (root / "split-smoke.kv").read_bytes() == b"aAbBcCdDeEfF"
+assert (root / "split-smoke.split").read_bytes() == b"ABabCDcdEFef"
+PY

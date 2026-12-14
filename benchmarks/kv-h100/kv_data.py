@@ -24,6 +24,45 @@ def layers(cache):
     return cache
 
 
+def save_frames(frames, frame_bytes, output, label):
+    sha, split_sha = hashlib.sha256(), hashlib.sha256()
+    count = 0
+    with (
+        (output / f"{label}.kv").open("xb") as raw,
+        (output / f"{label}.split").open("xb") as split,
+    ):
+        for frame in frames:
+            if len(frame) != frame_bytes:
+                raise ValueError("KV frame was truncated")
+            hi_lo = frame[1::2] + frame[0::2]
+            restored = bytearray(frame_bytes)
+            restored[0::2] = hi_lo[frame_bytes // 2:]
+            restored[1::2] = hi_lo[:frame_bytes // 2]
+            if restored != frame:
+                raise ValueError("BF16 layout round trip failed")
+            raw.write(frame)
+            split.write(hi_lo)
+            sha.update(frame)
+            split_sha.update(hi_lo)
+            count += 1
+    return {
+        "frame_bytes": frame_bytes, "frames": count, "bytes": count * frame_bytes,
+        "sha256": sha.hexdigest(), "split_sha256": split_sha.hexdigest(),
+    }
+
+
+def kv_frames(pairs, tokens, dtype):
+    import torch
+
+    for keys, values in pairs:
+        for tensor in (keys, values):
+            view = tensor[0].permute(1, 0, 2).contiguous()
+            if view.shape[0] != tokens or view.dtype != dtype:
+                raise ValueError("unexpected KV tensor geometry")
+            for offset in range(0, tokens, TOKENS_PER_FRAME):
+                yield view[offset:offset + TOKENS_PER_FRAME].view(torch.uint8).cpu().numpy().tobytes()
+
+
 def make_inputs(args):
     import torch
     import transformers
@@ -49,39 +88,12 @@ def make_inputs(args):
         with torch.inference_mode():
             cache = model(ids, use_cache=True).past_key_values
         pairs = layers(cache)
-        sha, split_sha = hashlib.sha256(), hashlib.sha256()
-        frame_bytes = frames = 0
-        with (args.output / f"{label}.kv").open("xb") as raw, +                (args.output / f"{label}.split").open("xb") as split:
-            for keys, values in pairs:
-                for tensor in (keys, values):
-                    view = tensor[0].permute(1, 0, 2).contiguous()
-                    if view.shape[0] != tokens or view.dtype != torch.bfloat16:
-                        raise ValueError("unexpected KV tensor geometry")
-                    row_bytes = view.shape[1] * view.shape[2] * 2
-                    size = row_bytes * TOKENS_PER_FRAME
-                    if frame_bytes not in (0, size):
-                        raise ValueError("KV frame size varies")
-                    frame_bytes = size
-                    for offset in range(0, tokens, TOKENS_PER_FRAME):
-                        frame = view[offset:offset + TOKENS_PER_FRAME].view(torch.uint8).cpu().numpy().tobytes()
-                        if len(frame) != size:
-                            raise ValueError("KV frame was truncated")
-                        hi_lo = frame[1::2] + frame[0::2]
-                        restored = bytearray(size)
-                        restored[0::2] = hi_lo[size // 2:]
-                        restored[1::2] = hi_lo[:size // 2]
-                        if restored != frame:
-                            raise ValueError("BF16 layout round trip failed")
-                        raw.write(frame)
-                        split.write(hi_lo)
-                        sha.update(frame)
-                        split_sha.update(hi_lo)
-                        frames += 1
-        if frames != len(pairs) * 2 * (tokens // TOKENS_PER_FRAME):
+        frame_bytes = pairs[0][0].shape[1] * pairs[0][0].shape[-1] * 2 * TOKENS_PER_FRAME
+        written = save_frames(kv_frames(pairs, tokens, torch.bfloat16), frame_bytes, args.output, label)
+        if written["frames"] != len(pairs) * 2 * (tokens // TOKENS_PER_FRAME):
             raise ValueError("incomplete KV frame grid")
         model_rows[label] = {
-            "tokens": tokens, "layers": len(pairs), "frame_bytes": frame_bytes, "frames": frames,
-            "bytes": frames * frame_bytes, "sha256": sha.hexdigest(), "split_sha256": split_sha.hexdigest(),
+            "tokens": tokens, "layers": len(pairs), **written,
             "token_sha256": hashlib.sha256(ids.cpu().numpy().tobytes()).hexdigest(),
         }
         del pairs, cache, ids

@@ -37,8 +37,8 @@ def wait_for_ack(pod_id, limit):
     while time.monotonic() < limit:
         try:
             status, data = runpod.fetch(endpoint, limit=64)
-            if status == 200 and data == b"acknowledged\n":
-                return
+            if status == 200 and data in (b"acknowledged\n", b"acknowledged-failed\n"):
+                return data == b"acknowledged\n"
         except (OSError, TimeoutError, URLError):
             pass
         time.sleep(5)
@@ -80,8 +80,9 @@ def run(key, recipient):
         runpod.check_created(pod, stop_at, {})
         print("Pod provisioned", flush=True)
         progress = mark_ready(owner, commit, pod_id)
-        wait_for_ack(pod_id, deadline)
-        success = True
+        success = wait_for_ack(pod_id, deadline)
+        if not success:
+            raise RuntimeError("worker failed and its receipt was acknowledged")
     finally:
         try:
             if possibly_created and not pod_id:
