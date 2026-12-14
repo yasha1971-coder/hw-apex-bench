@@ -42,3 +42,8 @@ printf 'KV smoke test\n%.0s' {1..2048} > "$out/fixture.bin"
 AX_PROFILE=open "$out/aceapex" c --level 12 --threads 1 --in "$out/fixture.bin" --out "$out/fixture.aet"
 "$out/aceapex" d --threads 1 --in "$out/fixture.aet" --out "$out/fixture.restored"
 cmp "$out/fixture.bin" "$out/fixture.restored"
+python3 - "$out/fixture.frames" <<'PY'
+import pathlib, random, sys
+pathlib.Path(sys.argv[1]).write_bytes(random.Random(31415).randbytes(3 * 131072))
+PY
+python3 "$here/kv_cpu_pack.py" "$out/fixture.frames" "$out/fixture.pack" --build "$out" > "$out/fixture.cpu.jsonl"
