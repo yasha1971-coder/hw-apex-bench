@@ -36,9 +36,11 @@ def prepare(root, summary, started, commit, run_id):
     run_url = f'{REPOSITORY}/actions/runs/{run_id}'
     snapshot = (
         f'# Latest results (nightly)\n\nRun started at {iso} UTC · benchmark commit `{commit}`.\n\n'
-        f'[Run and runner receipts]({run_url})\n'
-        + body
+        f'[Run and runner receipts]({run_url})'
     )
+    if (root / GPU_REPORT).is_file():
+        snapshot += f' · [H100 and CPU thread results]({REPOSITORY}/blob/main/{GPU_REPORT.as_posix()})'
+    snapshot += '\n' + body
     if latest.exists():
         previous = STAMP.search(latest.read_text(encoding='utf-8'))
         if not previous or previous[1] > iso:
@@ -67,6 +69,7 @@ def separate_diagnostics(text):
 
 def site(root, archive, output):
     import markdown
+    from report import SORT
 
     with archive.open('rb') as stream:
         if hashlib.file_digest(stream, 'sha256').hexdigest() != ARCHIVE_SHA256:
@@ -102,6 +105,20 @@ def site(root, archive, output):
         diagnostics += '\n\n' + gpu_diagnostics
     archive_link = f'<p><a href="{ARCHIVE_SLUG}/index.html">Archive: verified results 2026-11</a></p>'
     details = f'<details><summary>Diagnostics</summary>{render(diagnostics)}</details>'
+    sortable_headers = """<script>
+for (const cell of document.querySelectorAll('thead th')) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = cell.textContent;
+  cell.scope = 'col';
+  cell.replaceChildren(button);
+}
+for (const cell of document.querySelectorAll('tbody td')) {
+  const label = cell.textContent.trim();
+  const number = label.replaceAll(',', '').replace(/%$/, '');
+  cell.dataset.key = number && Number.isFinite(Number(number)) ? number : label;
+}
+</script>"""
     (output / 'index.html').write_text(
         '<!doctype html>\n<html lang="en"><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width, initial-scale=1">'
@@ -109,8 +126,11 @@ def site(root, archive, output):
         '<style>body{font:16px system-ui;max-width:80rem;margin:2rem auto;padding:0 1rem}'
         'table{border-collapse:collapse;display:block;overflow:auto;font-variant-numeric:tabular-nums;margin:1rem 0}'
         'td,th{padding:.4rem .6rem;border-bottom:1px solid #bbc;text-align:left}'
-        'thead{background:#edf3fa}details{margin:1rem 0}a{color:#17438a}</style>'
-        f'<body><main>{body}{details}{archive_link}</main></body></html>\n',
+        'thead{background:#edf3fa}details{margin:1rem 0}a{color:#17438a}'
+        'th button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}'
+        'th[aria-sort="ascending"] button::after{content:" ↑"}'
+        'th[aria-sort="descending"] button::after{content:" ↓"}</style>'
+        f'<body><main>{body}{details}{archive_link}</main>{sortable_headers}{SORT}\n',
         encoding='utf-8',
     )
 

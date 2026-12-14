@@ -130,12 +130,12 @@ jobs:
                       [.run_started_at, .head_sha] | join(" ")'
           )
           gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name compressed-access-report --dir "$RUNNER_TEMP/accepted"
+          if [[ -f evidence/hw-gpu-vram-1/RESULTS.md ]]; then
+            mkdir -p "$RUNNER_TEMP/preview/evidence/hw-gpu-vram-1"
+            cp evidence/hw-gpu-vram-1/RESULTS.md "$RUNNER_TEMP/preview/evidence/hw-gpu-vram-1/"
+          fi
           python3 benchmarks/compressed-access/nightly.py prepare "$RUNNER_TEMP/preview" \
             "$RUNNER_TEMP/accepted/SUMMARY.md" "$started" "$commit" "$RUN_ID"
-          if [[ -d evidence/hw-gpu-vram-1 ]]; then
-            mkdir -p "$RUNNER_TEMP/preview/evidence/hw-gpu-vram-1"
-            cp -a evidence/hw-gpu-vram-1/. "$RUNNER_TEMP/preview/evidence/hw-gpu-vram-1/"
-          fi
           gh release download site-real7f-2026-10-27 --repo "$GITHUB_REPOSITORY" --pattern site_real7d.tar.gz --dir "$RUNNER_TEMP"
       - name: Build the Pages preview
         run: |
