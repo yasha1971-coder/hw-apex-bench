@@ -6,7 +6,7 @@ on:
       mode:
         description: Control mode
         type: choice
-        options: [receipt-probe]
+        options: [receipt-probe, build-probe]
         default: receipt-probe
         required: true
 
@@ -32,3 +32,25 @@ jobs:
           sleep 90
           gh api "$endpoint/$check" --method PATCH -f status=completed -f conclusion=success --silent
           echo PASS
+
+  build-probe:
+    if: github.repository == 'yasha1971-coder/hw-apex-bench' && github.ref_name == 'codex/kvcache-pod-1' && github.actor == github.repository_owner && inputs.mode == 'build-probe'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    container:
+      image: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Compile drivers and verify a synthetic round trip
+        run: |
+          set -eu
+          if bash benchmarks/kv-h100/build.sh /tmp/kv-build >/tmp/kv-build.log 2>&1; then
+            echo PASS
+          else
+            echo FAIL
+            exit 1
+          fi
