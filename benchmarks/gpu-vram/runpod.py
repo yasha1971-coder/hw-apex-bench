@@ -10,6 +10,7 @@ import secrets
 import shlex
 import signal
 import time
+import zlib
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.error import HTTPError, URLError
@@ -21,6 +22,7 @@ API = 'https://api.runpod.io/v2'
 GPU = 'NVIDIA H100 80GB HBM3'
 POD_PORT = 8765
 MAX_RECEIPT = 32 * 1024 * 1024
+MAX_UNPACKED = 64 * 1024 * 1024
 MAX_RATE = 4.39
 LIFECYCLE = {'policy': 'NEVER', 'terminateOnExit': True}
 
@@ -30,7 +32,23 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def fetch(url, method='GET', data=None, key=None, limit=MAX_RECEIPT):
+class IncompleteReceipt(ValueError):
+    """The proxy did not deliver a complete copy of the pod's archive."""
+
+
+def verify_receipt(payload, length, digest):
+    if length != str(len(payload)) or digest != hashlib.sha256(payload).hexdigest():
+        raise IncompleteReceipt('receipt length or SHA-256 differs from the pod response')
+    archive = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        data = archive.decompress(payload, MAX_UNPACKED + 1)
+    except zlib.error as exception:
+        raise IncompleteReceipt('receipt gzip integrity failed') from exception
+    if not archive.eof or archive.unused_data or len(data) > MAX_UNPACKED:
+        raise IncompleteReceipt('receipt gzip stream is incomplete or oversized')
+
+
+def fetch(url, method='GET', data=None, key=None, limit=MAX_RECEIPT, receipt=False):
     headers = {'Accept': 'application/json' if key else 'application/octet-stream',
                'User-Agent': 'hw-apex-bench-gpu/1'}
     if key:
@@ -44,6 +62,8 @@ def fetch(url, method='GET', data=None, key=None, limit=MAX_RECEIPT):
             payload = response.read(limit + 1)
             if len(payload) > limit:
                 raise ValueError('response exceeds the receipt size limit')
+            if receipt and response.status == 200:
+                verify_receipt(payload, response.headers.get('Content-Length'), response.headers.get('X-Receipt-SHA256'))
             return response.status, payload
     except HTTPError as e:
         # Response payloads and URLs can contain the receipt credential.
@@ -126,22 +146,41 @@ def lookup(key, name):
     return matched[0]['id'] if matched else None
 
 
-def owned_pods(key):
-    route = '/pods?limit=1000'
+def inventory(key, path, collection):
+    route = path + '?limit=1000'
     cursors = set()
     while True:
         _, response = api(key, 'GET', route, {200})
-        if not isinstance(response, dict) or not isinstance(response.get('pods'), list):
-            raise RuntimeError('Runpod returned an invalid v2 pod inventory shape')
-        yield from response['pods']
+        if not isinstance(response, dict) or not isinstance(response.get(collection), list):
+            raise RuntimeError('Runpod returned an invalid v2 inventory shape')
+        yield from response[collection]
         pagination = response.get('pagination') or {}
         if not pagination.get('hasNextPage'):
             break
         cursor = pagination.get('nextCursor')
         if not cursor or cursor in cursors:
-            raise RuntimeError('Runpod returned an invalid v2 pod inventory cursor')
+            raise RuntimeError('Runpod returned an invalid v2 inventory cursor')
         cursors.add(cursor)
-        route = '/pods?limit=1000&cursor=' + quote(cursor, safe='')
+        route = path + '?limit=1000&cursor=' + quote(cursor, safe='')
+
+
+def owned_pods(key):
+    return inventory(key, '/pods', 'pods')
+
+
+def volume_read(key, volume_digest):
+    path = '/network-volumes'
+    matches = [volume for volume in inventory(key, path, 'networkVolumes')
+               if hashlib.sha256(volume['id'].encode()).hexdigest() == volume_digest]
+    if len(matches) != 1:
+        raise RuntimeError('designated network volume not visible to the Runpod key')
+    identifier = matches[0]['id']
+    status, volume = api(key, 'GET', path + '/' + quote(identifier, safe=''), {200, 401, 403, 404})
+    if status != 200:
+        raise RuntimeError(f'designated network volume GET failed (HTTP {status}, scope volumes:read)')
+    if volume.get('id') != identifier or volume.get('dataCenter') != 'EUR-IS-3':
+        raise RuntimeError('Runpod returned different designated volume or data center')
+    print('Designated Runpod network volume GET HTTP 200; EUR-IS-3 verified.', flush=True)
 
 
 def inspect(key, owner):
@@ -161,12 +200,13 @@ def download_result(pod_id, receipt_key, deadline, out):
     endpoint = f'https://{pod_id}-{POD_PORT}.proxy.runpod.net/{receipt_key}'
     while time.monotonic() < deadline:
         try:
-            status, payload = fetch(endpoint)
+            status, payload = fetch(endpoint, receipt=True)
+        except IncompleteReceipt:
+            print('Receipt was incomplete. Requesting another copy before deleting the pod.', flush=True)
+            status = 503
         except (URLError, TimeoutError):
             status = 503
         if status == 200:
-            if not payload.startswith(b'\x1f\x8b'):
-                raise ValueError('receipt transfer did not return a gzip archive')
             out.write_bytes(payload)
             return hashlib.sha256(payload).hexdigest()
         if status not in {404, 425, 502, 503, 504, 520, 521, 522, 523, 524}:
@@ -240,7 +280,7 @@ def main():
     parser.add_argument('--owner', help='GitHub run ID and attempt')
     parser.add_argument('--output', type=Path)
     parser.add_argument('--inspect', metavar='RUN_ID-ATTEMPT', help='read-only inventory for one benchmark run')
-    parser.add_argument('--check-volume-read', action='store_true', help='check network-volume read scope without showing inventory')
+    parser.add_argument('--volume-id-sha256', help='verify read access to a designated volume without emitting its ID')
     args = parser.parse_args()
     if not re.fullmatch(r'[0-9]+-[0-9]+', args.inspect or args.owner or ''):
         parser.error('supply --inspect or --owner in RUN_ID-RUN_ATTEMPT form')
@@ -256,11 +296,8 @@ def main():
     try:
         if args.inspect:
             inspect(key, args.inspect)
-            if args.check_volume_read:
-                status, _ = api(key, 'GET', '/network-volumes?limit=1', {200, 401, 403})
-                print(f'Runpod network volumes GET HTTP {status}', flush=True)
-                if status != 200:
-                    raise RuntimeError(f'Runpod network-volume read rejected (HTTP {status}, scope volumes:read)')
+            if args.volume_id_sha256:
+                volume_read(key, args.volume_id_sha256)
         else:
             if not all((args.image, args.benchmark_sha, args.codec_sha, args.output)):
                 parser.error('a launch requires --image, --benchmark-sha, --codec-sha and --output')

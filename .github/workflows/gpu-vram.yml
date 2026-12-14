@@ -39,7 +39,9 @@ jobs:
       - name: Inspect selected benchmark and network-volume access
         env:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-        run: python3 benchmarks/gpu-vram/runpod.py --inspect "${GITHUB_REF_NAME#codex/hw-gpu-vram-1-inspect-}" --check-volume-read
+        run: |
+          python3 benchmarks/gpu-vram/runpod.py --inspect "${GITHUB_REF_NAME#codex/hw-gpu-vram-1-inspect-}" \
+            --volume-id-sha256 07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130
 
   source:
     if: ${{ !startsWith(github.ref_name, 'codex/hw-gpu-vram-1-inspect-') }}

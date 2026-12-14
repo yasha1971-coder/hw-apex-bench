@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Probe lifecycle and ambiguous-create handling with no provider requests."""
 
+import gzip
+import hashlib
 import json
 import tempfile
 from pathlib import Path
@@ -61,3 +63,14 @@ if __name__ == '__main__':
     for scenario in ('normal', 'lost_create', 'rejected', 'failed_result', 'excess_rate'):
         check(scenario)
         print(scenario, 'PASS')
+    good = gzip.compress(b'receipt')
+    digest = hashlib.sha256(good).hexdigest()
+    runpod.verify_receipt(good, str(len(good)), digest)
+    for payload, length, sha in ((good[:-2], str(len(good)), digest),
+                                (good[:-2], str(len(good) - 2), hashlib.sha256(good[:-2]).hexdigest())):
+        try:
+            runpod.verify_receipt(payload, length, sha)
+        except runpod.IncompleteReceipt:
+            continue
+        raise AssertionError('accepted truncated receipt')
+    print('truncated transfer rejected PASS')
