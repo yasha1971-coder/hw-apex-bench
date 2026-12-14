@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: read
+  checks: write
 
 jobs:
   receipt-probe:
@@ -19,9 +20,15 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 4
     steps:
-      - name: Announce diagnostic progress
-        run: echo "::notice title=Receipt rendezvous::probe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-      - name: Hold the probe for live receipt discovery
-        run: sleep 90
-      - name: Probe complete
-        run: echo 'PASS'
+      - name: Probe live receipt discovery
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/check-runs"
+          check=$(gh api "$endpoint" -f name="KV receipt $GITHUB_RUN_ID" \
+            -f head_sha="$GITHUB_SHA" -f status=in_progress \
+            -f external_id="probe-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --jq .id)
+          sleep 90
+          gh api "$endpoint/$check" --method PATCH -f status=completed -f conclusion=success --silent
+          echo PASS
