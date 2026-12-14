@@ -22,11 +22,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  CUDA_IMAGE: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
+  CUDA_IMAGE: nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6
 
 jobs:
   receipt-probe:
-    if: github.repository == 'yasha1971-coder/hw-apex-bench' && github.ref_name == 'codex/kvcache-pod-1' && github.actor == github.repository_owner && inputs.mode == 'receipt-probe'
+    if: github.repository == 'yasha1971-coder/hw-apex-bench' && github.ref_name == 'codex/kvcache-pod-1b' && github.actor == github.repository_owner && inputs.mode == 'receipt-probe'
     permissions:
       contents: read
       checks: write
@@ -47,13 +47,13 @@ jobs:
           echo PASS
 
   build-probe:
-    if: github.repository == 'yasha1971-coder/hw-apex-bench' && github.ref_name == 'codex/kvcache-pod-1' && github.actor == github.repository_owner && (inputs.mode == 'build-probe' || inputs.mode == 'measure')
+    if: github.repository == 'yasha1971-coder/hw-apex-bench' && github.ref_name == 'codex/kvcache-pod-1b' && github.actor == github.repository_owner && (inputs.mode == 'build-probe' || inputs.mode == 'measure')
     permissions:
       contents: read
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
     container:
-      image: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
+      image: nvidia/cuda:13.0.2-devel-ubuntu24.04@sha256:5dc1bca23d05bd37b011be68ec470c03b403a5da07ec3a86e41af9470e9d0cc6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -61,6 +61,7 @@ jobs:
       - name: Compile drivers and verify a synthetic round trip
         run: |
           set -eu
+          test -s benchmarks/kv-cache/kvgpu.cu
           if bash benchmarks/kv-h100/build.sh /tmp/kv-build >/tmp/kv-build.log 2>&1; then
             echo PASS
           else
@@ -68,14 +69,32 @@ jobs:
             exit 1
           fi
 
+  generator-probe:
+    if: github.repository == 'yasha1971-coder/hw-apex-bench' && github.ref_name == 'codex/kvcache-pod-1b' && github.actor == github.repository_owner && (inputs.mode == 'build-probe' || inputs.mode == 'measure')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run the complete 0.5B generator on CPU and verify both outputs
+        run: |
+          set -eu
+          if bash benchmarks/kv-h100/generator_probe.sh benchmarks/kv-cache/gen.py >"${RUNNER_TEMP}/kv-generator.log" 2>&1; then
+            echo PASS
+          else
+            echo FAIL
+            exit 1
+          fi
+
   measure:
-    needs: build-probe
-    if: github.repository == 'yasha1971-coder/hw-apex-bench' && github.ref_name == 'codex/kvcache-pod-1' && github.actor == github.repository_owner && github.run_attempt == 1 && inputs.mode == 'measure' && inputs.recipient != ''
+    needs: [build-probe, generator-probe]
+    if: github.repository == 'yasha1971-coder/hw-apex-bench' && github.ref_name == 'codex/kvcache-pod-1b' && github.actor == github.repository_owner && github.run_attempt == 1 && inputs.mode == 'measure' && inputs.recipient != '' && needs.build-probe.result == 'success' && needs.generator-probe.result == 'success'
     permissions:
       contents: read
       checks: write
     runs-on: ubuntu-24.04
-    timeout-minutes: 175
+    timeout-minutes: 125
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

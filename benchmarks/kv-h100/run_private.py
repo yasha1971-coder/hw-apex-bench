@@ -17,6 +17,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "gpu-vram"))
 import runpod
 
 
+POD_STOP_MINUTES = 119
+CONTAINER_WALL_MINUTES = 116
+CONTROLLER_WAIT_MINUTES = 117
+WORKER_MEASURE_MINUTES = 101
+RECEIPT_WAIT_SECONDS = 900
+
+
 def gh(*args):
     return subprocess.run(["gh", *args], check=True, capture_output=True, text=True).stdout.strip()
 
@@ -52,21 +59,31 @@ def run(key, recipient):
         raise ValueError("unexpected run identity")
     if any(p.get("name", "").startswith("kv-receipt-") for p in runpod.owned_pods(key)):
         raise RuntimeError("an earlier KV pod is still listed")
+    started = time.monotonic()
     now = datetime.now(timezone.utc)
-    stop_at = (now + timedelta(minutes=165)).isoformat(timespec="seconds")
+    stop_at = (now + timedelta(minutes=POD_STOP_MINUTES)).isoformat(timespec="seconds")
     name = f"kv-receipt-{owner}-{secrets.token_hex(4)}"
     request = runpod.create_request(name, os.environ["CUDA_IMAGE"], commit, commit, "", stop_at)
+    request["gpu"]["minCudaVersion"] = "13.0"
     source = f"https://codeload.github.com/yasha1971-coder/hw-apex-bench/tar.gz/{commit}"
     worker = shlex.join(["bash", "/root/code/benchmarks/kv-h100/worker.sh"])
     request["cmd"] = [
         "unset RUNPOD_API_KEY GH_TOKEN; umask 077; cd /root; mkdir code; "
         "apt-get update -qq >/dev/null 2>&1; apt-get install -y -qq ca-certificates curl >/dev/null 2>&1; "
-        f"curl -fLsS --retry 2 --max-time 180 {shlex.quote(source)} | tar -xz -C code --strip-components=1; exec {worker}"
+        f"curl -fLsS --retry 2 --max-time 180 {shlex.quote(source)} | tar -xz -C code --strip-components=1; "
+        "test -s code/benchmarks/kv-cache/gen.py; test -s code/benchmarks/kv-cache/kvgpu.cu; "
+        f"exec {worker}"
     ]
-    request["env"] = {"KV_RECIPIENT_B64": recipient, "KV_RUN_ID": owner, "KV_START": str(int(now.timestamp()))}
-    # Keep the worker active for receipt pickup. The provider still enforces stopAt.
-    request["entrypoint"][2] = "160m"
-    deadline = time.monotonic() + 162 * 60
+    request["env"] = {
+        "KV_RECIPIENT_B64": recipient,
+        "KV_RUN_ID": owner,
+        "KV_START": str(int(now.timestamp())),
+        "KV_MEASURE_DEADLINE": str(int(now.timestamp()) + WORKER_MEASURE_MINUTES * 60),
+        "KV_RECEIPT_WAIT_SECONDS": str(RECEIPT_WAIT_SECONDS),
+    }
+    # Leave time for receipt pickup and API deletion before the provider stop.
+    request["entrypoint"][2] = f"{CONTAINER_WALL_MINUTES}m"
+    deadline = started + CONTROLLER_WAIT_MINUTES * 60
     pod_id = progress = None
     possibly_created = False
     success = False
