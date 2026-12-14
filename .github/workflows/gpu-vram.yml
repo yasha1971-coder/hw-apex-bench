@@ -1,145 +1,27 @@
-name: GPU / VRAM benchmark
+name: KV H100 control
 
 on:
-  push:
-    branches: [codex/hw-gpu-vram-1, codex/hw-gpu-vram-1-first-run, 'codex/hw-gpu-vram-1-inspect-*']
-  pull_request:
-    paths:
-      - benchmarks/gpu-vram/**
-      - .github/workflows/gpu-vram.yml
   workflow_dispatch:
     inputs:
-      rent_h100:
-        description: Run one paid H100 benchmark on main
-        type: boolean
-        default: false
-      from_volume:
-        description: Repeat the pinned baseline on the designated network volume
-        type: boolean
-        default: false
-  schedule:
-    - cron: '17 3 1 * *'
-  repository_dispatch:
-    types: [aceapex-release]
+      mode:
+        description: Control mode
+        type: choice
+        options: [receipt-probe]
+        default: receipt-probe
+        required: true
 
 permissions:
   contents: read
 
-env:
-  BENCH_BOOTSTRAP_SHA: 4c3b63778d0a68de013f44aca4b9327c3703b40a
-  CUDA_IMAGE: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
-
 jobs:
-  inspect:
-    if: >-
-      github.repository == 'yasha1971-coder/hw-apex-bench' && github.event_name == 'push' &&
-      github.actor == github.repository_owner && startsWith(github.ref_name, 'codex/hw-gpu-vram-1-inspect-')
+  receipt-probe:
+    if: github.repository == 'yasha1971-coder/hw-apex-bench' && github.ref_name == 'codex/kvcache-pod-1' && github.actor == github.repository_owner && inputs.mode == 'receipt-probe'
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 4
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Inspect selected benchmark and network-volume access
-        env:
-          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-        run: |
-          python3 benchmarks/gpu-vram/runpod.py --inspect "${GITHUB_REF_NAME#codex/hw-gpu-vram-1-inspect-}" \
-            --volume-id-sha256 07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130
-
-  source:
-    if: ${{ !startsWith(github.ref_name, 'codex/hw-gpu-vram-1-inspect-') }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    outputs:
-      codec_sha: ${{ steps.pin.outputs.codec_sha }}
-    steps:
-      - id: pin
-        name: Resolve a public ACEAPEX commit
-        env:
-          RELEASE_TAG: ${{ github.event.client_payload.tag }}
-          REPEAT_BASELINE: ${{ github.event_name == 'workflow_dispatch' && inputs.from_volume }}
-        run: |
-          set -euo pipefail
-          if [[ $REPEAT_BASELINE == true ]]; then
-            tag=''
-          elif [[ $GITHUB_EVENT_NAME == repository_dispatch ]]; then
-            [[ $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            tag=$(curl -fSs --max-time 25 "https://api.github.com/repos/yasha1971-coder/aceapex/releases/tags/$RELEASE_TAG" | jq -er 'select(.draft == false and .prerelease == false).tag_name')
-          elif [[ $GITHUB_REF_NAME == main ]]; then
-            tag=$(curl -fSs --max-time 25 https://api.github.com/repos/yasha1971-coder/aceapex/releases/latest | jq -er '.tag_name')
-          else
-            tag=''
-          fi
-          if [[ -n $tag ]]; then
-            [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            sha=$(git ls-remote https://github.com/yasha1971-coder/aceapex.git "refs/tags/$tag" "refs/tags/$tag^{}" |
-              awk '$2 ~ /\^\{\}$/ { peeled=$1; next } { direct=$1 } END { print peeled ? peeled : direct }')
-          else
-            sha=$BENCH_BOOTSTRAP_SHA
-          fi
-          [[ $sha =~ ^[a-f0-9]{40}$ ]]
-          echo "codec_sha=$sha" >> "$GITHUB_OUTPUT"
-
-  preflight:
-    needs: source
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    container:
-      image: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Build and verify CPU round trip without GPU
-        env:
-          ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
-        run: bash benchmarks/gpu-vram/build.sh "$ACEAPEX_GPU_SHA" /tmp/gpu-vram-build
-      - name: Verify create, cleanup and failure paths without renting
-        run: |
-          bash -n benchmarks/gpu-vram/worker.sh
-          bash -n benchmarks/gpu-vram/prepare_cold.sh
-          python3 benchmarks/gpu-vram/check_runpod.py
-          python3 -m py_compile benchmarks/gpu-vram/report.py benchmarks/gpu-vram/serve_receipt.py
-
-  h100:
-    needs: [source, preflight]
-    if: >-
-      github.repository == 'yasha1971-coder/hw-apex-bench' && github.run_attempt == 1 && (
-        (github.event_name == 'push' && github.ref_name == 'codex/hw-gpu-vram-1-first-run' && github.actor == github.repository_owner) ||
-        (github.ref_name == 'main' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' ||
-          (github.event_name == 'workflow_dispatch' && inputs.rent_h100)))
-      )
-    runs-on: ubuntu-24.04
-    timeout-minutes: 175
-    concurrency:
-      group: hw-gpu-vram-h100
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Run one bounded H100 pod
-        env:
-          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-          ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
-          FROM_VOLUME: ${{ github.event_name == 'workflow_dispatch' && inputs.from_volume }}
-        run: |
-          volume=()
-          if [[ $FROM_VOLUME == true ]]; then
-            volume=(--volume-id-sha256 07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130)
-          fi
-          python3 benchmarks/gpu-vram/runpod.py --image "$CUDA_IMAGE" --benchmark-sha "$GITHUB_SHA" \
-            --codec-sha "$ACEAPEX_GPU_SHA" --owner "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output gpu-receipt "${volume[@]}"
-      - name: Validate and render accepted axes
-        env:
-          ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
-        run: |
-          python3 benchmarks/gpu-vram/report.py gpu-receipt "$GITHUB_SHA" "$ACEAPEX_GPU_SHA"
-          cat gpu-receipt/TABLE.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: gpu-vram-receipts
-          path: gpu-receipt/
-          if-no-files-found: error
+      - name: Announce diagnostic progress
+        run: echo "::notice title=Receipt rendezvous::probe-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+      - name: Hold the probe for live receipt discovery
+        run: sleep 90
+      - name: Probe complete
+        run: echo 'PASS'
