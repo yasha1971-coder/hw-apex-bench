@@ -86,8 +86,7 @@ for codec in bgzip zstd_seekable xz; do ./run.sh --check "codecs/$codec.sh" || e
 | H_alpha | bits | Entropy of request-start frequencies across blocks. |
 | Break-even N | queries | First integer where repeated p50 reads exceed one full decode. |
 
-[Definitions and procedures →](docs/METHOD.md)
-[New to compressed random access? →](docs/AXES.md)
+[Definitions and procedures →](docs/METHOD.md) · [New to compressed random access? →](docs/AXES.md)
 
 Amplification can reach one when decoded work matches the requested bytes.
 Break-even is a cost model, not a promise about batched or overlapping requests.
@@ -135,8 +134,7 @@ The detailed result pages retain commands and scope for reviewing each conclusio
 `python3 web/build.py /tmp/hw-apex-bench/index.html` exports the explorer.
 These commands render or audit existing evidence; they do not benchmark codecs.
 
-[Documentation index →](docs/README.md)
-[Report an issue →](https://github.com/yasha1971-coder/hw-apex-bench/issues)
+[Documentation index →](docs/README.md) · [Report an issue →](https://github.com/yasha1971-coder/hw-apex-bench/issues)
 
 ## License and citation
 
@@ -331,7 +329,8 @@ def render_readme(rows):
     evidence = 'evidence/hwab-pick-3-20261106/t2t_chrX.fa/pick.md'
     table = (Path(__file__).resolve().parents[1] / evidence).read_text()
     table = '\n'.join(line.replace('|  |', '| dominated |') for line in table.splitlines() if '| n/a |' not in line) + '\n'
-    return ("# hw-apex-bench — Compressed Access Benchmark\n\n"
+    return ("[Latest results (nightly)](docs/RESULTS/LATEST.md)\n\n"
+            "# hw-apex-bench — Compressed Access Benchmark\n\n"
             "Measure random access into compressed data: density, region latency and decoded work, alongside full-file and batch costs.<br>[Benchmark showcase](docs/SHOWCASE.md)\n\n"
             '[lzbench](https://github.com/inikep/lzbench) and [TurboBench](https://github.com/powturbo/TurboBench) rank compressors by density and bulk throughput; [SeqBench](https://dl.acm.org/doi/10.1145/3698587.3701386) covers sequence compression; per-format seekable readers exist for gzip ([rapidgzip](https://pypi.org/project/rapidgzip/)), zstd ([zstdra](https://github.com/derijkp/zstdra), [seekable-zstd](https://github.com/3leaps/seekable-zstd)) and BGZF ([htslib bgzip](https://www.htslib.org/doc/bgzip.html)). None of them compares the cost of reading one region across formats at matched block sizes. That is what this measures.\n\n' +
             "## Quick start" + quick +
