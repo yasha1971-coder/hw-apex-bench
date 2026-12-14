@@ -17,6 +17,10 @@ on:
         description: Base64-encoded PEM public certificate for the encrypted review bundles
         type: string
         required: false
+      preview_run_id:
+        description: Render a successful main run's saved summary and Pages preview
+        type: string
+        required: false
   push:
     branches: [codex/region-check, codex/bench-auto-3]
     paths:
@@ -37,7 +41,7 @@ concurrency:
 
 jobs:
   measure:
-    if: ${{ !inputs.extended_preview }}
+    if: ${{ !inputs.extended_preview && !inputs.preview_run_id }}
     name: Compressed access · ${{ matrix.runner }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
@@ -72,9 +76,13 @@ jobs:
   publish:
     name: Publish accepted tables
     needs: measure
-    if: github.ref_name == 'main' && !inputs.region_only && !inputs.extended_preview
+    if: github.ref_name == 'main' && !inputs.region_only && !inputs.extended_preview && !inputs.preview_run_id
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -93,10 +101,59 @@ jobs:
           retention-days: 90
       - name: Publish workflow summary
         run: cat "$RUNNER_TEMP/report/SUMMARY.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: Propose the accepted nightly snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash benchmarks/compressed-access/publish_nightly.sh "$RUNNER_TEMP/report/SUMMARY.md"
+
+  preview-publication:
+    if: github.event_name == 'workflow_dispatch' && inputs.preview_run_id
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Load an accepted saved main report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.preview_run_id }}
+        run: |
+          set -euo pipefail
+          [[ $RUN_ID =~ ^[1-9][0-9]*$ ]]
+          read -r started commit < <(
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" |
+              jq -er 'select(.head_branch == "main" and .conclusion == "success" and .path == ".github/workflows/compressed-access.yml") |
+                      [.run_started_at, .head_sha] | join(" ")'
+          )
+          gh run download "$RUN_ID" --repo "$GITHUB_REPOSITORY" --name compressed-access-report --dir "$RUNNER_TEMP/accepted"
+          python3 benchmarks/compressed-access/nightly.py prepare "$RUNNER_TEMP/preview" \
+            "$RUNNER_TEMP/accepted/SUMMARY.md" "$started" "$commit" "$RUN_ID"
+          if [[ -d evidence/hw-gpu-vram-1 ]]; then
+            mkdir -p "$RUNNER_TEMP/preview/evidence/hw-gpu-vram-1"
+            cp -a evidence/hw-gpu-vram-1/. "$RUNNER_TEMP/preview/evidence/hw-gpu-vram-1/"
+          fi
+          gh release download site-real7f-2026-10-27 --repo "$GITHUB_REPOSITORY" --pattern site_real7d.tar.gz --dir "$RUNNER_TEMP"
+      - name: Build the Pages preview
+        run: |
+          python3 -m venv "$RUNNER_TEMP/site-venv"
+          "$RUNNER_TEMP/site-venv/bin/pip" install Markdown==3.8.2
+          "$RUNNER_TEMP/site-venv/bin/python" benchmarks/compressed-access/nightly.py site "$RUNNER_TEMP/preview" \
+            "$RUNNER_TEMP/site_real7d.tar.gz" "$RUNNER_TEMP/preview/site"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: compressed-access-publication-preview
+          path: |
+            ${{ runner.temp }}/preview/docs
+            ${{ runner.temp }}/preview/site
+          if-no-files-found: error
 
   extended:
     name: Axes 9 and 10 · ${{ matrix.runner }}
-    if: inputs.extended_preview || (github.ref_name == 'main' && !inputs.region_only && vars.COMPRESSED_ACCESS_EXTENDED_PUBLISH == 'true')
+    if: "!inputs.preview_run_id && (inputs.extended_preview || (github.ref_name == 'main' && !inputs.region_only && vars.COMPRESSED_ACCESS_EXTENDED_PUBLISH == 'true'))"
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     strategy:
@@ -160,7 +217,7 @@ jobs:
   publish-extended:
     name: Publish approved axes 9 and 10
     needs: extended
-    if: github.ref_name == 'main' && !inputs.region_only && !inputs.extended_preview && vars.COMPRESSED_ACCESS_EXTENDED_PUBLISH == 'true'
+    if: github.ref_name == 'main' && !inputs.region_only && !inputs.extended_preview && !inputs.preview_run_id && vars.COMPRESSED_ACCESS_EXTENDED_PUBLISH == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:

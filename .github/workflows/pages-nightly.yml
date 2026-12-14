@@ -1,0 +1,57 @@
+name: Accepted nightly results on Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/RESULTS/LATEST.md'
+      - 'evidence/hw-gpu-vram-1/RESULTS.md'
+  workflow_dispatch:
+
+permissions: {}
+concurrency:
+  group: github-pages-real
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Download the pinned verified-results archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download site-real7f-2026-10-27 --repo "$GITHUB_REPOSITORY" --pattern site_real7d.tar.gz --dir "$RUNNER_TEMP"
+      - name: Validate the publication and build the nightly homepage
+        run: |
+          set -euo pipefail
+          python3 web/validate_publication.py
+          python3 -m venv "$RUNNER_TEMP/site-venv"
+          "$RUNNER_TEMP/site-venv/bin/pip" install Markdown==3.8.2
+          "$RUNNER_TEMP/site-venv/bin/python" benchmarks/compressed-access/nightly.py site . \
+            "$RUNNER_TEMP/site_real7d.tar.gz" "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+        with:
+          path: ${{ runner.temp }}/site
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+        id: deployment

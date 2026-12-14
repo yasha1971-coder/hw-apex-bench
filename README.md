@@ -1,3 +1,5 @@
+[Latest results (nightly)](docs/RESULTS/LATEST.md)
+
 # hw-apex-bench — Compressed Access Benchmark
 
 Measure random access into compressed data: density, region latency and decoded work, alongside full-file and batch costs.<br>[Benchmark showcase](docs/SHOWCASE.md)
@@ -90,8 +92,7 @@ Retained PR #79 evidence (accepted attempt 2), CPU, 16 KiB reads; not a new benc
 | H_alpha | bits | Entropy of request-start frequencies across blocks. |
 | Break-even N | queries | First integer where repeated p50 reads exceed one full decode. |
 
-[Definitions and procedures →](docs/METHOD.md)
-[New to compressed random access? →](docs/AXES.md)
+[Definitions and procedures →](docs/METHOD.md) · [New to compressed random access? →](docs/AXES.md)
 
 Amplification can reach one when decoded work matches the requested bytes.
 Break-even is a cost model, not a promise about batched or overlapping requests.
@@ -139,8 +140,7 @@ The detailed result pages retain commands and scope for reviewing each conclusio
 `python3 web/build.py /tmp/hw-apex-bench/index.html` exports the explorer.
 These commands render or audit existing evidence; they do not benchmark codecs.
 
-[Documentation index →](docs/README.md)
-[Report an issue →](https://github.com/yasha1971-coder/hw-apex-bench/issues)
+[Documentation index →](docs/README.md) · [Report an issue →](https://github.com/yasha1971-coder/hw-apex-bench/issues)
 
 ## License and citation
 
