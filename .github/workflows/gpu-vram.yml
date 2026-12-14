@@ -14,7 +14,7 @@ on:
         type: boolean
         default: false
       from_volume:
-        description: Use the designated existing network volume for input and receipt storage
+        description: Repeat the pinned baseline on the designated network volume
         type: boolean
         default: false
   schedule:
@@ -58,9 +58,12 @@ jobs:
         name: Resolve a public ACEAPEX commit
         env:
           RELEASE_TAG: ${{ github.event.client_payload.tag }}
+          REPEAT_BASELINE: ${{ github.event_name == 'workflow_dispatch' && inputs.from_volume }}
         run: |
           set -euo pipefail
-          if [[ $GITHUB_EVENT_NAME == repository_dispatch ]]; then
+          if [[ $REPEAT_BASELINE == true ]]; then
+            tag=''
+          elif [[ $GITHUB_EVENT_NAME == repository_dispatch ]]; then
             [[ $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
             tag=$(curl -fSs --max-time 25 "https://api.github.com/repos/yasha1971-coder/aceapex/releases/tags/$RELEASE_TAG" | jq -er 'select(.draft == false and .prerelease == false).tag_name')
           elif [[ $GITHUB_REF_NAME == main ]]; then
