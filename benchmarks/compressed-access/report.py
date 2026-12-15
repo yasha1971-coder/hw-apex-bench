@@ -58,6 +58,23 @@ def require(ok, message):
         raise ValueError(message)
 
 
+def validate_no_verdict(runner, name, axis):
+    identity = {"input_sha256", "input_bytes", "chromosome", "hits", "absent"} if name == "search" else set()
+    require(runner == "macos-15" and name in {"parallel", "search"} and
+            set(axis) == {"status", "aa", "accepted", "effect", "rows"} | identity and
+            axis["rows"] == [] and axis["accepted"] is False and axis["effect"] is None,
+            "invalid axis A/A omission")
+    attempts = axis["aa"]
+    require(len(attempts) == AA_ATTEMPTS, "axis A/A attempts incomplete")
+    for attempt in attempts:
+        a, b = attempt["a"], attempt["b"]
+        require(len(a) == len(b) == 5 and all(math.isfinite(n) and n > 0 for n in a + b),
+                "axis A/A timings invalid")
+        ma, mb = statistics.median(a), statistics.median(b)
+        require(attempt["gap"] == abs(ma - mb) / ((ma + mb) / 2) and attempt["gap"] > AA_LIMIT,
+                "axis A/A omission gap differs or already passed")
+
+
 def validate_region(corpus, runner):
     cells = corpus["cells"]
     require(len(cells) == len(REGION_GRID), "incomplete region grid")
@@ -158,22 +175,27 @@ def render(receipts, pareto_only=False):
     page.append(f"<p>{html.escape(note)}</p>")
     counts = {axis: 0 for axis in AXES}
     fm_hits = 0
-    incomplete_region = False
+    incomplete = set()
     for receipt in receipts:
         axes = receipt["axes"]
         if "region" in axes:
             outcome = axes["region"]
             if any(cell.get("status") == "aa_noise" for cell in outcome["cells"]):
-                incomplete_region = True
+                incomplete.add("region")
             else:
                 rows = outcome["rows"]
                 zstd = [flags for row, flags in zip(rows, region_fronts(rows), strict=True) if row["codec"] == "zstd"]
                 counts["region"] += all(any(front) for front in zip(*zstd, strict=True))
-        if parallel:
+        if parallel and axes["parallel"].get("status") == "aa_noise":
+            incomplete.add("parallel")
+        elif parallel:
             p = axes["parallel"]
             rates = {r["workers"]: r["mb_s"] for r in p["rows"] if r["codec"] == "aceapex"}
             counts["parallel"] += (len(p["ace_audit"]["4"]["worker_cpu_ns"]) == 4 and rates[4] / rates[1] < 1.5
                                    and statistics.median(p["copy_mb_s"]["4"]) > rates[4])
+        if axes["search"].get("status") == "aa_noise":
+            incomplete.add("search")
+            continue
         s = {r["codec"]: r for r in axes["search"]["rows"]}
         raw_is_first = s["rg (raw)"]["queries_ms"]["100"] == min(
             r["queries_ms"]["100"] for name, r in s.items() if name != "SDSL FM-index"
@@ -187,24 +209,26 @@ def render(receipts, pareto_only=False):
         ("2", "parallel", "Four ACEAPEX threads active, 4/1 below 1.5×, and faster RAM copy on at least two runners", "85%"),
         ("4", "search", "Panvram beats a streaming pipeline and raw rg leads at 100 queries on at least two runners", "70%"),
     )
-    forecast_rows = [[number, forecast, probability, "INCOMPLETE (A/A)" if axis == "region" and incomplete_region
+    forecast_rows = [[number, forecast, probability, "INCOMPLETE (A/A)" if axis in incomplete
                       else f"{'HIT' if counts[axis] >= 2 else 'MISS'} ({counts[axis]}/3)"]
                      for number, axis, forecast, probability in forecasts if axis in active_axes]
     if fm_enabled:
         forecast_rows.append(["4", "FM-index 100-query time ≤ 0.1× raw rg on at least two runners",
-                              "90%", f"{'HIT' if fm_hits >= 2 else 'MISS'} ({fm_hits}/3)"])
+                              "90%", "INCOMPLETE (A/A)" if "search" in incomplete
+                              else f"{'HIT' if fm_hits >= 2 else 'MISS'} ({fm_hits}/3)"])
     gates = []
     for receipt in receipts:
         for label, axis, _, _ in forecasts:
             if axis not in active_axes:
                 continue
             outcome = receipt["axes"][axis]
-            effect = "" if axis == "region" else f"{outcome['effect']:+.2%}"
-            verdict = "Published" if outcome["accepted"] else "Screened out"
+            no_verdict = outcome.get("status") == "aa_noise"
+            a_a = ", ".join(f"{a['gap']:.2%}" for a in outcome["aa"]) if no_verdict else f"{outcome['aa'][-1]['gap']:.2%}"
+            effect = "" if axis == "region" or no_verdict else f"{outcome['effect']:+.2%}"
+            verdict = "No verdict" if no_verdict else "Published" if outcome["accepted"] else "Screened out"
             if axis == "region" and any(cell.get("status") == "aa_noise" for cell in outcome["cells"]):
-                verdict += ", A/A omissions"
-            gates.append([receipt["runner"], label, f"{outcome['aa'][-1]['gap']:.2%}", effect,
-                          verdict])
+                verdict = (verdict + "; some cells have no verdict") if outcome["rows"] else "No verdict"
+            gates.append([receipt["runner"], label, a_a, effect, verdict])
 
     def table(title, headers, rows):
         md.extend(["## " + title, markdown_table(headers, rows)])
@@ -242,7 +266,7 @@ def render(receipts, pareto_only=False):
                     rows.append((display, keys))
                 for cell in held:
                     gaps = ", ".join(f"{attempt['gap']:.2%}" for attempt in cell["aa"])
-                    display = (f"Timing withheld: A/A {gaps}. Pareto pending for this grid.", cell["g"] // 1024, *["—"] * 9)
+                    display = (f"No verdict (timing withheld): A/A {gaps}. Pareto pending for this grid.", cell["g"] // 1024, *["—"] * 9)
                     rows.append((display, (display[0], display[1], *[""] * 9)))
                 md.extend([f"### {runner}", markdown_table(headers, [display for display, _ in rows])])
                 page.extend([f"<h3>{html.escape(runner)}</h3>", html_table(headers, rows)])
@@ -282,6 +306,8 @@ def render(receipts, pareto_only=False):
         verification = []
         for receipt in receipts:
             p = receipt["axes"]["parallel"]
+            if p.get("status") == "aa_noise":
+                continue
             for workers in ("1", "2", "4"):
                 audit = p["ace_audit"][workers]
                 cpu = audit["worker_cpu_ns"]
@@ -353,7 +379,7 @@ def main():
         if receipt["mode"] != "time" or set(receipt["axes"]) != expected_axes:
             raise ValueError("Receipt axes differ from the enabled benchmark axes")
         fm = [r for r in receipt["axes"]["search"]["rows"] if r["codec"] == "SDSL FM-index"]
-        if os.environ.get("COMPRESSED_ACCESS_FM") == "true":
+        if os.environ.get("COMPRESSED_ACCESS_FM") == "true" and receipt["axes"]["search"].get("status") != "aa_noise":
             if len(fm) != 1 or len(fm[0]["extract_samples_ms"]) != 15 or not fm[0]["bytes"] > 0:
                 raise ValueError("FM-index search receipt is incomplete")
         elif fm:
@@ -362,6 +388,10 @@ def main():
             if name == "region":
                 validate_ordinary_region(receipt)
                 continue
+            if axis.get("status") == "aa_noise":
+                validate_no_verdict(receipt["runner"], name, axis)
+                continue
+            require("status" not in axis, "unknown axis status")
             gap = axis["aa"][-1]["gap"]
             if not 0 <= gap <= AA_LIMIT or axis["accepted"] != (axis["effect"] >= 0.15 and axis["effect"] > gap):
                 raise ValueError("A/A or screen receipt failed validation")
