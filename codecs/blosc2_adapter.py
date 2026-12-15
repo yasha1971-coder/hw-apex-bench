@@ -1,10 +1,14 @@
 """An untimed Python SChunk adapter for contiguous, byte-addressed cframes."""
 import argparse
+from contextlib import nullcontext
 import importlib.metadata
 import json
 import platform
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "harness"))
+from region_phases import verify_phases
 
 VERSION = "4.17.0"
 CHUNK_SIZE = 65536
@@ -14,6 +18,7 @@ THREADS = 1
 CONFIGURATION = {
     "input_domain": "bytes",
     "coordinate_domain": "byte",
+    "qualification_region_phases": True,
     "reader_backend": "python-correctness",
     "layout": "contiguous-cframe",
     "codec": "ZSTD",
@@ -125,6 +130,9 @@ def main():
             read.add_argument("offset", type=int)
             read.add_argument("length", type=int)
         read.add_argument("output", type=Path)
+    phases = sub.add_parser("region-phases")
+    phases.add_argument("archive", type=Path)
+    phases.add_argument("source", type=Path)
     args = parser.parse_args()
     if args.operation == "configuration":
         print(json.dumps(CONFIGURATION))
@@ -142,6 +150,13 @@ def main():
             compress(blosc2, args.source, args.archive, args.granularity)
         elif args.operation == "restore":
             restore(blosc2, args.archive, args.output)
+        elif args.operation == "region-phases":
+            report = verify_phases(
+                args.source, lambda: nullcontext(open_frame(blosc2, args.archive)),
+                lambda frame, offset, count: frame.get_slice(offset, offset + count) if count else b"",
+            )
+            report.update(index_source="cframe-embedded", embedded_index_bytes=None)
+            print(json.dumps(report))
         elif args.operation == "region":
             region(blosc2, args.archive, args.offset, args.length, args.output)
 
