@@ -228,7 +228,11 @@ def benchmark(search, timed, aa, result):
             rows[-1].update(build_ms=search.fm_build_ms, extract4k_ms=statistics.median(fm_extract),
                             extract_samples_ms=fm_extract)
     times = [row["total100_ms"] for row in rows]
-    return result(rows, attempts, max(times) / min(times) - 1) | {
+    return result(rows, attempts, max(times) / min(times) - 1) | input_identity(search)
+
+
+def input_identity(search):
+    return {
         "input_sha256": hashlib.sha256(search.raw.read_bytes()).hexdigest(),
         "input_bytes": len(search.target), "chromosome": "UCSC hg38 chr22",
         "hits": sum(map(len, search.expected)), "absent": sum(not hits for hits in search.expected),

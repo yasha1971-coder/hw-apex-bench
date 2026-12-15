@@ -57,7 +57,7 @@ def separate_diagnostics(text):
     for line in text.splitlines():
         if line.startswith('## '):
             withheld = line == '## Withheld timings'
-        if withheld or line.startswith('| Timing withheld:') or ' | Screened out' in line:
+        if withheld or line.startswith(('| Timing withheld:', '| No verdict (timing withheld):')) or ' | Screened out' in line:
             if line.startswith('|'):
                 diagnostics.append('- ' + ' · '.join(cell.strip() for cell in line.strip('|').split('|') if cell.strip()))
             else:
