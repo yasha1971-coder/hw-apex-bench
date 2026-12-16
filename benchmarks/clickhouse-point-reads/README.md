@@ -6,9 +6,11 @@ This benchmark measures equality lookups on a single MergeTree part while varyin
 - Compare granularity 8192 with a second granularity at each block pair. Two inserts precede `OPTIMIZE TABLE FINAL`. Verify one complete Wide part and check its stored integrity before reading.
 - Warm results use resident data files. Cold results use verified eviction of the specifically selected part files and an empty mark cache, with the primary-key index still resident. The isolated server uses buffered ext4 reads. Loopback and query execution are within the client timer. Cache preparation and log extraction are outside both timers.
 
-[Predictions and admission rules](CALIBRATION.md) · [Results and A/A](RESULTS.md) · [Raw receipts and checksums](evidence/) · [Query log fields](https://clickhouse.com/docs/reference/system-tables/query_log)
+[Predictions and admission rules](CALIBRATION.md) · [Comparisons and predictions](KEY-RESULTS.md) · [Results and A/A](RESULTS.md) · [Raw receipts and checksums](evidence/) · [Query log fields](https://clickhouse.com/docs/reference/system-tables/query_log)
 
 The server p50 and p99 are reported from its microsecond start and finish timestamps, with the integer millisecond `query_duration_ms` alongside. The client timer adds loopback transport. `CompressedReadBufferBytes` is after decompression, and `ReadCompressedBytes` is before decompression. These are query-wide counters. A projection can require reading key data as well as payload data. [Pinned ProfileEvents definitions](https://github.com/ClickHouse/ClickHouse/blob/cdf307afdd103888017b98e9a287c81f5a48f838/src/Common/ProfileEvents.cpp)
+
+For ZSTD(1) WatchID, changing the block range from 64/1024 KiB to 16/64 KiB at 8192 rows per mark left median decoded bytes unchanged. With 2048 rows per mark, median decoded bytes fell from 65,536 to 16,384 warm and from 67,504 to 24,208 cold. Warm server p50 fell by 5.32%. The two warm p99 series failed A/A. [Controlled comparisons](KEY-RESULTS.md) · [Run passport](passport.json)
 
 ## Repeat
 
