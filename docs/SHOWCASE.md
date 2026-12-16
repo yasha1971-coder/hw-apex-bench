@@ -2,6 +2,8 @@
 
 hw-apex-bench measures regional reads, exact search and reproducibility on compressed data. Read each table within its stated input, runner and configuration. If you maintain a codec, [add your codec](#add-your-codec) or tell us which workload would be useful to you.
 
+[KV-cache compression benchmark](https://github.com/yasha1971-coder/hw-apex-bench/tree/main/benchmarks/kv-cache): Measures stored size and compression and decompression throughput for language-model key/value tensors.
+
 ## Capability map
 
 ✓ = published check or measurement for the linked profile; ✗ = tested, did not meet the named condition; — = no result for this profile in the cited reports. A blank claim is not a statement about what a format can do. The sources in each row cover different workloads.
