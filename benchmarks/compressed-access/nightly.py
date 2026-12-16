@@ -103,6 +103,8 @@ def site(root, archive, output):
             gpu_body = gpu_body.replace(f']({filename})', f']({REPOSITORY}/blob/main/{GPU_REPORT.parent.as_posix()}/{filename})')
         body += render(gpu_body)
         diagnostics += '\n\n' + gpu_diagnostics
+    nav = (f'<nav aria-label="Related benchmarks"><a href="{REPOSITORY}/tree/main/benchmarks/kv-cache">'
+           'KV-cache compression benchmark</a>: Measures stored size and compression and decompression throughput for language-model key/value tensors.</nav>')
     archive_link = f'<p><a href="{ARCHIVE_SLUG}/index.html">Archive: verified results 2026-11</a></p>'
     details = f'<details><summary>Diagnostics</summary>{render(diagnostics)}</details>'
     sortable_headers = """<script>
@@ -130,7 +132,7 @@ for (const cell of document.querySelectorAll('tbody td')) {
         'th button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}'
         'th[aria-sort="ascending"] button::after{content:" ↑"}'
         'th[aria-sort="descending"] button::after{content:" ↓"}</style>'
-        f'<body><main>{body}{details}{archive_link}</main>{sortable_headers}{SORT}\n',
+        f'<body>{nav}<main>{body}{details}{archive_link}</main>{sortable_headers}{SORT}\n',
         encoding='utf-8',
     )
 
