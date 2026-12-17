@@ -59,5 +59,13 @@ c++ -std=c++17 -O3 -march=native -I"$ace/src" -I"$hts" -I"$zstd/lib" -I"$zstd/co
   printf 'ACEAPEX 2.9.2 %s\nZstd 1.6.0 %s\nHTSlib %s\n' "$ace_pin" "$zstd_pin" "$hts_version"
   cc --version | sed -n '1p'
   c++ --version | sed -n '1p'
+  printf '%s\n' 'HTSlib source tar SHA-256 3dfa6eeb71db719907fe3ef7c72cb2ec9965b20b58036547c858c89b58c342f7' \
+    'ACE CLI: -std=c++17 -O3 -march=native -funroll-loops -DACEAPEX_CLI -DAX_BWT' \
+    'ACE library harness: -std=c++17 -O3 -march=native -funroll-loops -DAX_BWT' \
+    'ACE BWT objects -std=c++17 -O2 -march=native; libsais and zstd static objects -O3 -march=native' \
+    'ACE persistent C99: -O3, renamed four overlapping full/region exports, no other compile defines' \
+    'Zstd seekable contribution: -O3 -DXXH_NAMESPACE=ZSTD_' \
+    'Harness link and driver: -std=c++17 -O3 -march=native -lz -pthread -lm, static pinned codec objects'
+  ( cd "$hts"; ./config.status --config; grep -E '^(CC|CFLAGS|CPPFLAGS|LDFLAGS)[[:space:]]*=' config.mk )
   sha256sum "$work/bin/aceapex" "$work/bin/cpu_bench" "$work/bin/bgzip" "$ace/build/zstd/libzstd.a" "$hts/libhts.a"
 } > "$work/build-passport.txt"

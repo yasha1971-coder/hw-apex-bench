@@ -82,6 +82,9 @@ def accepted_table(receipt, corpus, threads):
         require(key in expected and key not in cells and row["archive_sha256"] == archive["archive_sha256"],
                 "extra, duplicate or wrong-archive CPU cell")
         require(row["order"] == ORDER, "A/A order differs")
+        load_pass = not (row["begin"]["concurrent_cpu_gt10"] or row["end"]["concurrent_cpu_gt10"])
+        require(type(row["load_pass"]) is bool and row["load_pass"] == load_pass,
+                "inconsistent concurrent-load decision")
         if kind == "full":
             require(row["output_sha256"] == digest, "full output SHA differs")
             samples = row["samples"]
@@ -90,7 +93,7 @@ def accepted_table(receipt, corpus, threads):
             times = [elapsed / count for elapsed, count in samples]
             passes = gap(times) <= (2 if key[2] == 1 else 5)
             require(passes == row["aa_pass"], "inconsistent full A/A decision")
-            cells[key] = statistics.median(times) / 1e6 if passes else None
+            cells[key] = (statistics.median(times) / 1e6 if passes else None) if load_pass else "LOADED"
         else:
             samples = row["samples_ns"]
             require(row["requests"] == 1000 and len(samples) == len(ORDER) and
@@ -101,11 +104,14 @@ def accepted_table(receipt, corpus, threads):
             p99 = [sorted(batch)[math.ceil(.99 * len(batch)) - 1] for batch in samples]
             passes = [gap(values) <= 2 for values in (p50, p99)]
             require(passes == [row["aa_p50_pass"], row["aa_p99_pass"]], "inconsistent section A/A decision")
-            cells[key] = [statistics.median(values) / 1e3 if passed else None for values, passed in zip((p50, p99), passes)]
+            cells[key] = [(statistics.median(values) / 1e3 if passed else None) if load_pass else "LOADED"
+                          for values, passed in zip((p50, p99), passes)]
     require(cells.keys() == expected, "missing CPU cells")
 
     def show(value):
-        return f"{value:.3f}" if value is not None else "Withheld (A/A)"
+        if value is None:
+            return "Withheld (A/A)"
+        return value if isinstance(value, str) else f"{value:.3f}"
 
     rows = []
     for codec in CODECS:

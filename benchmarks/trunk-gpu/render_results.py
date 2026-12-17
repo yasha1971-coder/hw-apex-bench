@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import statistics
 
-from verify_gpu_receipt import CODEC_SHA, INPUTS, verify
+from verify_gpu_receipt import CODEC_SHA, INPUTS, verify_public
 
 
 CPU_CODECS = ("aceapex", "bgzf", "zstd")
@@ -17,6 +17,7 @@ ROW_NAMES = {"aceapex": "ACEAPEX v2 / 12", "bgzf": "BGZF / 3", "zstd": "Zstd-see
 WIDTHS = (4096, 65536)
 THREADS = (1, 16)
 ORDER = "ABBAAB"
+INPUT_BYTES = {"chr1.fa": 253935557, "clean.fastq": 1339040170}
 
 
 def require(condition, message):
@@ -33,12 +34,18 @@ def nearest99(values):
     return sorted(values)[math.ceil(len(values) * .99) - 1]
 
 
+def load_accepted(row):
+    expected = not (row["begin"]["concurrent_cpu_gt10"] or row["end"]["concurrent_cpu_gt10"])
+    require(type(row["load_pass"]) is bool and row["load_pass"] == expected, "CPU load gate mismatch")
+    return expected
+
+
 def cpu_receipt(path, corpus):
     rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
     passport = rows[0]
     require(passport["type"] == "passport" and passport["stage"] == "time" and rows[-1]["type"] == "complete",
             f"{corpus}: incomplete timed CPU receipt")
-    require(passport["input_sha256"] == INPUTS[corpus] and passport["input_bytes"] > 0 and
+    require(passport["input_sha256"] == INPUTS[corpus] and passport["input_bytes"] == INPUT_BYTES[corpus] and
             passport["cpu_capacity"] >= 16 and any(CODEC_SHA in s for s in passport["build"]), f"{corpus}: CPU passport mismatch")
     archives = passport["archive_metadata"]
     require(set(archives) == set(CPU_CODECS) and archives["aceapex"]["format_version"] == 2, f"{corpus}: incorrect codec set")
@@ -58,8 +65,7 @@ def cpu_receipt(path, corpus):
             limit = 2 if threads == 1 else 5
             passed = aa_gap(values) <= limit
             require(passed == row["aa_pass"], "CPU full A/A flag mismatch")
-            require(type(row["load_pass"]) is bool, "CPU load gate missing")
-            full[codec, threads] = (statistics.median(values) / 1e6 if passed else None) if row["load_pass"] else "LOADED"
+            full[codec, threads] = (statistics.median(values) / 1e6 if passed else None) if load_accepted(row) else "LOADED"
         else:
             width = row["length"]
             require(row["type"] == "section" and width in WIDTHS and row["requests"] == 1000 and
@@ -70,8 +76,8 @@ def cpu_receipt(path, corpus):
             values = ([statistics.median(batch) for batch in samples], [nearest99(batch) for batch in samples])
             accepted = tuple(aa_gap(value) <= 2 for value in values)
             require(accepted == (row["aa_p50_pass"], row["aa_p99_pass"]), "CPU section A/A flag mismatch")
-            require(type(row["load_pass"]) is bool, "CPU section load gate missing")
-            section[codec,width] = {"time": tuple((statistics.median(value)/1000 if ok else None) if row["load_pass"] else "LOADED" for value,ok in zip(values,accepted)),
+            clean = load_accepted(row)
+            section[codec,width] = {"time": tuple((statistics.median(value)/1000 if ok else None) if clean else "LOADED" for value,ok in zip(values,accepted)),
                                     "sha": row["output_sha256"], "trace": row["trace_sha256"]}
     require(set(full) == {(codec,t) for codec in CPU_CODECS for t in THREADS} and
             set(section) == {(codec,w) for codec in CPU_CODECS for w in WIDTHS}, f"{corpus}: missing CPU cells")
@@ -100,6 +106,7 @@ def render(cpu_paths, gpu):
              "| Corpus | Codec | Stored B | Stored % | CPU full t1 ms | CPU full t16 ms | H100 full VRAM ms | H100 H2D + decode ms | CPU 4 KiB µs | CPU 64 KiB µs | H100 4 KiB µs | H100 64 KiB µs |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- |"]
     identities = []
+    scratch = []
     for corpus,path in zip(INPUTS,cpu_paths):
         passport,full,section = cpu_receipt(path,corpus)
         archives,raw = passport["archive_metadata"],passport["input_bytes"]
@@ -111,6 +118,7 @@ def render(cpu_paths, gpu):
             require(by_gpu[corpus,f"aceapex-range-{width}"]["output_sha256"] == section["aceapex",width]["sha"],
                     f"{corpus}: CPU and GPU section SHA differs")
         identities.append((corpus,raw,INPUTS[corpus],ace_gpu["archive_sha256"]))
+        scratch.append((corpus,ace_gpu["temp_bytes"],by_gpu[corpus,"aceapex-range-4096"]["temp_bytes"]))
         for codec,label in ROW_NAMES.items():
             cpu = codec in CPU_CODECS
             device = codec in GPU_CODECS
@@ -128,10 +136,19 @@ def render(cpu_paths, gpu):
     lines += ["", "## Passport and verification", "",
               f"ACEAPEX 2.9.2 `{CODEC_SHA}`, default v2 level 12, one encoder thread. CPU uses RAM archives on ace-core and a 16-logical-CPU affinity for t16. GPU uses the stock H100 library and nvCOMP 5.3.0.16 with the pinned build. Full GPU rows use prebuilt plans and resident input or pinned host-to-device copy plus decode. Section readers reuse their initialized handles and use the same 1,000 offsets per read length, including both endpoints.",
               "BGZF uses level 3 and the .gzi index. Zstd-seekable uses level 3, 64 KiB checksummed independent frames, and an external frame dispatcher for t16. nvCOMP batch entries include a benchmark container with padding and its index. Timing does not include SHA-256 verification. Each full decode and section has a recorded output digest. CPU/GPU timings have distinct hardware passports.",
+              "CPU A/A uses the smaller arm median as denominator (2% t1/sections, 5% t16), with per-cell foreign CPU boundary checks and corpus-start lock admission. GPU A/A uses the mean of the two arm estimators (5%). CPU section p50/p99 is the median across batches, GPU section p50/p99 is pooled across both repeats. Raw timing samples and control fields are in the receipts.",
               "", "| Corpus | Input B | Input SHA-256 | ACEAPEX archive SHA-256 (CPU = H100) |", "| --- | ---: | --- | --- |"]
     lines += [f"| {corpus} | {raw:,} | `{digest}` | `{archive}` |" for corpus,raw,digest,archive in identities]
+    lines += ["", "## Native GPU range boundary", "",
+              "The pinned library selects the covering blocks and their stream-job segments for each request. The shared GPU schedule fixes all descriptor templates before executing those selected segments. Its range scratch allocation consists of the full plan scratch and the range window. No phase-by-phase timing was taken, so the cost of each stage remains unresolved.",
+              "[Source: selection](https://github.com/yasha1971-coder/aceapex/blob/e2cb0463c30d6d3dcce7321cc0ac80f779a09b30/src/aceapex_gpu_plan.h#L405-L435) · [Source: fixups and selected execution](https://github.com/yasha1971-coder/aceapex/blob/e2cb0463c30d6d3dcce7321cc0ac80f779a09b30/src/aceapex_gpu_lib.cu#L204-L260)", ""]
+    lines += [f"- {corpus}: {full:,} B whole-decode scratch, {region:,} B for a 4 KiB range." for corpus,full,region in scratch]
+    if gpu["post_measurement_telemetry_warning"]:
+        lines += ["", "The recorded worker returned status " + str(gpu["worker_status"]) + " after all decode rows, during its final GPU clock query. "
+                  "The final memory-clock reading is unavailable. The exact original receipt and SHA-256 were retained. All output hashes, both archive identities, per-row A/A tests and the provider teardown independently passed the receipt audit."]
     lines += ["", f"RunPod controller upper compute estimate USD {gpu['compute_cost_upper_estimate_usd']:.2f}. Provider deletion confirmed.", "",
-              "[CPU chr1 receipt](cpu-chr1.jsonl) · [CPU FASTQ receipt](cpu-fastq.jsonl) · [GPU receipt](receipt.tar.gz) · [GPU lifecycle](lifecycle.json) · [Preregistration](CALIBRATION.md)", ""]
+              "The public receipts preserve all recorded timing samples, control decisions and byte digests. Machine-identifying paths, process identities and unrelated runtime logs are excluded. The original GPU receipt SHA-256 is recorded in the public evidence.", "",
+              "[CPU chr1 receipt](cpu-chr1.jsonl) · [CPU FASTQ receipt](cpu-fastq.jsonl) · [GPU numeric receipt and lifecycle](gpu-public.json) · [Preregistration](CALIBRATION.md)", ""]
     return "\n".join(lines)
 
 
@@ -139,12 +156,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cpu-chr1", required=True, type=Path)
     parser.add_argument("--cpu-fastq", required=True, type=Path)
-    parser.add_argument("--gpu-receipt", required=True, type=Path)
-    parser.add_argument("--lifecycle", required=True, type=Path)
+    parser.add_argument("--gpu-public", required=True, type=Path)
     parser.add_argument("--benchmark-sha", required=True)
     parser.add_argument("--output", required=True, type=Path)
     args = parser.parse_args()
-    gpu = verify(args.gpu_receipt,args.lifecycle,args.benchmark_sha)
+    gpu = verify_public(args.gpu_public,args.benchmark_sha)
     args.output.write_text(render((args.cpu_chr1,args.cpu_fastq),gpu),encoding="utf-8")
 
 

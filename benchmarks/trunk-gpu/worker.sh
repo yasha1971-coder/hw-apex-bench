@@ -110,5 +110,7 @@ for corpus in chr1.fa clean.fastq; do
   "$build/trunk_ace_gpu" "$archive" "$input" > "$results/$corpus-ace.jsonl"
   "$build/trunk_nv_gpu" "$input" > "$results/$corpus-nvcomp.jsonl"
 done
-nvidia-smi --query-gpu=name,driver_version,clocks.current.sm,clocks.current.mem,memory.total,power.limit --format=csv > "$results/gpu-end.csv"
+if ! nvidia-smi --query-gpu=name,driver_version,clocks.current.sm,clocks.current.memory,memory.total,power.limit --format=csv > "$results/gpu-end.csv"; then
+  printf 'Optional post-measurement GPU telemetry failed.\n' >&2
+fi
 date -u +%FT%TZ > "$results/end-utc.txt"

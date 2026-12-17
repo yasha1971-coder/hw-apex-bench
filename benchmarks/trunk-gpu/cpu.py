@@ -139,8 +139,17 @@ def load_state():
             cpu = (total - first[pid][2]) * 100 / (os.sysconf("SC_CLK_TCK") * elapsed)
             if cpu > 10:
                 tasks.append({"pid": pid, "comm": comm, "cpu_percent": cpu})
+    governors = {}
+    for cpu in sorted(os.sched_getaffinity(0)):
+        path = Path(f"/sys/devices/system/cpu/cpu{cpu}/cpufreq/scaling_governor")
+        try:
+            governors[str(cpu)] = path.read_text().strip()
+        except OSError:
+            governors[str(cpu)] = "unavailable"
     return {"utc": subprocess.check_output(["date", "-u", "+%Y-%m-%dT%H:%M:%SZ"], text=True).strip(),
             "loadavg": Path("/proc/loadavg").read_text().strip(), "nproc": os.cpu_count(),
+            "kernel": subprocess.check_output(["uname", "-sr"], text=True).strip(),
+            "governors": governors,
             "top": subprocess.check_output(["ps", "-eo", "pid,user,pcpu,comm", "--sort=-pcpu"], text=True).splitlines()[:8],
             "concurrent_cpu_gt10": tasks}
 
@@ -186,6 +195,7 @@ def main():
                        "stage": "prepare" if args.prepare_only else mode, "available_cpus": cpus,
                        "cpu_capacity": cpu_capacity, "requested_threads": requested_threads,
                        "unsupported_full_t16": cpu_capacity < 16,
+                       "harness_source_sha256": {name: sha(Path(__file__).with_name(name)) for name in ("cpu.py", "cpu_bench.cpp", "build_cpu.sh")},
                        "build": (args.build / "build-passport.txt").read_text().splitlines(),
                        "host": subprocess.check_output(["lscpu"], text=True).splitlines(), "begin": load_state(),
                        "archive_metadata": info, "config": {"aceapex": "default level 12, 1 writer thread",

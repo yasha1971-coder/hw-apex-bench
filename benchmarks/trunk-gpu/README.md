@@ -22,9 +22,12 @@ Use the existing pinned CUDA image and RunPod worker in the manually dispatched 
 
 The GPU archive and range SHA checks use the released GPU API. Full decode timing separates device-resident input from pinned H2D + decode. The native range path measures completion per individual request on device-resident input. Hashing and result verification are independent of timing. nvCOMP Zstd/LZ4/ANS use batched 64 KiB chunks with a size-accounted benchmark envelope, a separate codec path from Zstd-seekable on CPU.
 
-To audit a completed H100 receipt on any Python host:
+To audit the published, allowlisted H100 observations on any Python host:
 
 ```bash
-python3 benchmarks/trunk-gpu/verify_gpu_receipt.py receipt.tar.gz lifecycle.json verified.json \
-  --benchmark-sha <recorded-benchmark-commit>
+python3 benchmarks/trunk-gpu/verify_gpu_receipt.py \
+  --public evidence/hw-trunk-gpu-1/gpu-public.json --output verified.json \
+  --benchmark-sha 3dec241b94b2671bb29e4b5b6dd76655301e65e8
 ```
+
+The public record carries all original numeric timing samples, input/output/archive hashes, and an allowlisted build and lifecycle passport. It includes the SHA-256 of the separately retained original receipt. Its final GPU clock query failed after timing; the verifier retains this status and checks all measurement rows. The raw CPU timing projections similarly remove paths and process identities while preserving samples, output hashes, and control decisions.
