@@ -1,0 +1,14 @@
+# HW-TRUNK-GPU-1 — preregistration before timing, 2026-12-18
+
+Question: for the retained NCBI/UCSC genomics corpus bytes, what storage size, entire-file CPU/GPU decoding time, and 4/64 KiB access latency does each format provide? The primary row is ACEAPEX v2 from v2.9.2 (`e2cb0463c30d6d3dcce7321cc0ac80f779a09b30`), default level 12. One complete archive identity must match across CPU and H100 by SHA-256; input, decoded output and archive SHA recorded. Comparators include complete required indexes for stored size. Use exact chr1 and FASTQ byte manifests from the retained region-read/volume evidence. H100 uses the stock `aceapex_gpu` path and nvCOMP. Unsupported thread counts or GPU region API cells are explicitly marked. No substitute prototype is considered a supported path.
+
+Predictions recorded before timing:
+
+- chr1 ACEAPEX v2 archive is smaller than the nvCOMP Zstd and LZ4 archives (75%). Basis: retained GPU-VRAM chr1 had 24.432% against 31.551% and 65.105%, on an earlier codec pin.
+- Raw-resident GPU decode of chr1 ACEAPEX achieves lower full-decode GB/s than nvCOMP Zstd and LZ4 (75%). Basis: previous 25.387, 33.867 and 57.722 GB/s respectively, under a different passport.
+- ACEAPEX full CPU decode at 16 threads exceeds its 1-thread throughput on both data sets (80%). Prior Silesia pass scaled at 16 threads, with different input and library.
+- ACEAPEX p99 for 4 KiB random reads will exceed BGZF p99 at archive default block geometry for chr1 (65%). Larger independently decoded blocks increase work per small request. Test the actual geometry and state the RAM/cache boundary.
+
+Verification: same offset lists within each corpus/read size; boundary reads included; restored ranges individually compared, full decoded outputs checked by SHA-256. A/A before accepting timing, with original OVH-BENCH lock and warm-up >=250 ms on ace-core; ≤2% for 1-thread, ≤5% for 16-thread under the recorded multi-thread policy. GPU A/A ≤5%. Retain failed controls with reason, withhold affected performance numbers. Repeat medians and exact timing boundary stated for each result; throughput may also be expressed as a whole-file decode time calculated from uncompressed bytes. CPU measurements from a free runner have their own passport. GPU full resident timing starts with compressed input resident in VRAM; H2D variant includes copy plus stock decode and synchronization. Codec output verification may run outside the timing interval and is required before accepting a cell.
+
+Budget: one authorized RunPod H100 run, upper bound USD 15. Use the existing controller and cap; launch only after CPU/source compile and correctness preflight with pinned commit. Record the pricing basis, lifecycle and provider-confirmed removal. Monthly workflow performs free preflight only. No rental triggered by the schedule.
