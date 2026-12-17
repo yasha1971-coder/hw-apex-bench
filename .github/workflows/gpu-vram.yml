@@ -87,6 +87,8 @@ jobs:
 
   preflight:
     needs: source
+    outputs:
+      trunk_verified: ${{ steps.compile.outputs.trunk_verified }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     container:
@@ -96,6 +98,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Build and verify CPU round trip without GPU
+        id: compile
         shell: bash
         env:
           ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
@@ -107,6 +110,7 @@ jobs:
             test -x /tmp/trunk-gpu-build/trunk_ace_gpu
             test -x /tmp/trunk-gpu-build/trunk_nv_gpu
             cmp /tmp/trunk-gpu-build/fixture.bin /tmp/trunk-gpu-build/fixture.restored
+            echo 'trunk_verified=true' >> "$GITHUB_OUTPUT"
             echo 'TRUNK_PREFLIGHT_PASS'
           else
             bash benchmarks/gpu-vram/build.sh "$ACEAPEX_GPU_SHA" /tmp/gpu-vram-build
@@ -165,7 +169,7 @@ jobs:
       github.repository == 'yasha1971-coder/hw-apex-bench' &&
       github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
       github.actor == github.repository_owner && inputs.trunk_table &&
-      inputs.rent_h100 && inputs.from_volume &&
+      inputs.rent_h100 && inputs.from_volume && needs.preflight.outputs.trunk_verified == 'true' &&
       (github.ref_name == 'main' || github.ref_name == 'codex/trunk-gpu-1') &&
       needs.source.outputs.codec_sha == 'e2cb0463c30d6d3dcce7321cc0ac80f779a09b30'
     runs-on: ubuntu-24.04
