@@ -96,12 +96,18 @@ jobs:
         with:
           persist-credentials: false
       - name: Build and verify CPU round trip without GPU
+        shell: bash
         env:
           ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
           TRUNK_REQUEST: ${{ inputs.trunk_table || github.head_ref == 'codex/trunk-gpu-1' }}
         run: |
+          set -euo pipefail
           if [[ $TRUNK_REQUEST == true ]]; then
             bash benchmarks/trunk-gpu/build_gpu.sh "$ACEAPEX_GPU_SHA" /tmp/trunk-gpu-build
+            test -x /tmp/trunk-gpu-build/trunk_ace_gpu
+            test -x /tmp/trunk-gpu-build/trunk_nv_gpu
+            cmp /tmp/trunk-gpu-build/fixture.bin /tmp/trunk-gpu-build/fixture.restored
+            echo 'TRUNK_PREFLIGHT_PASS'
           else
             bash benchmarks/gpu-vram/build.sh "$ACEAPEX_GPU_SHA" /tmp/gpu-vram-build
           fi
