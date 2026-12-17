@@ -91,8 +91,22 @@ for corpus in chr1.fa clean.fastq; do
   (
     cd "$work"
     sha256sum "$corpus.aet" "$corpus.restored"
-    wc -c "$corpus.aet" "$corpus.restored"
+    wc -c "$corpus.aet"
+    wc -c "$corpus.restored"
   ) > "$results/$corpus-archive.txt"
+  if [[ $corpus == chr1.fa ]]; then
+    expected_archive=857c0a122392563294881aed06a497bcec46970fe1dfaf141a8f8252743e6406
+  else
+    expected_archive=7f2016639479fef9d7d831dc600de49f70d6af920a1a3f4736cd0cae4a8d9d85
+  fi
+  printf '%s  %s\n' "$expected_archive" "$archive" | sha256sum -c -
+done
+
+# Both input files and independently recreated CPU archives must pass the identity gate
+# before timing either corpus on the GPU.
+for corpus in chr1.fa clean.fastq; do
+  input="$raw/$corpus"
+  archive="$work/$corpus.aet"
   "$build/trunk_ace_gpu" "$archive" "$input" > "$results/$corpus-ace.jsonl"
   "$build/trunk_nv_gpu" "$input" > "$results/$corpus-nvcomp.jsonl"
 done

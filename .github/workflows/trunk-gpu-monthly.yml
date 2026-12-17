@@ -1,0 +1,109 @@
+name: Monthly genomic CPU results and GPU compatibility preflight
+
+on:
+  schedule:
+    - cron: '29 3 2 * *'
+  workflow_dispatch:
+    inputs:
+      refresh_cpu:
+        description: Run the CPU refresh with pinned public corpora after preflight
+        type: boolean
+        default: true
+  pull_request:
+    paths:
+      - 'benchmarks/trunk-gpu/**'
+      - '.github/workflows/trunk-gpu-monthly.yml'
+      - 'evidence/hw-trunk-gpu-1/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trunk-gpu-preflight-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ACEAPEX_PIN: e2cb0463c30d6d3dcce7321cc0ac80f779a09b30
+
+jobs:
+  preflight:
+    name: Pinned build and CPU correctness (free runner)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    container:
+      image: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build pinned CPU and CUDA interfaces and run the CPU round trip
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/trunk-preflight"
+          for script in benchmarks/trunk-gpu/*.sh; do bash -n "$script"; done
+          bash benchmarks/trunk-gpu/build_gpu.sh "$ACEAPEX_PIN" /tmp/trunk-gpu-build \
+            2>&1 | tee "$RUNNER_TEMP/trunk-preflight/build.log"
+          python3 -m py_compile benchmarks/trunk-gpu/*.py
+      - name: Report admission status
+        if: always()
+        env:
+          BUILD_OUTCOME: ${{ steps.build.outcome }}
+        shell: bash
+        run: |
+          if [[ $BUILD_OUTCOME == success ]]; then
+            echo 'Pinned build and CPU round trip passed. Any H100 run requires separate authorization.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'Preflight failed. Retain the previous accepted table and investigate the build receipt.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: trunk-gpu-preflight-${{ github.run_id }}
+          path: ${{ runner.temp }}/trunk-preflight
+          if-no-files-found: warn
+          retention-days: 90
+
+  refresh-cpu:
+    name: CPU-only genomic refresh (free runner)
+    needs: preflight
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh_cpu)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Build the pinned CPU codecs
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/trunk-cpu-receipts" "$RUNNER_TEMP/trunk-cpu-build"
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq build-essential curl git python3 pkg-config zlib1g-dev
+          CPU_BUILD_JOBS=2 bash benchmarks/trunk-gpu/build_cpu.sh "$RUNNER_TEMP/trunk-cpu-build" \
+            2>&1 | tee "$RUNNER_TEMP/trunk-cpu-receipts/build.log"
+      - name: Fetch exact corpora and refresh CPU cells with A/A controls
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 benchmarks/trunk-gpu/monthly_cpu.py --build "$RUNNER_TEMP/trunk-cpu-build" \
+            --work "$RUNNER_TEMP/trunk-cpu-work" --output "$RUNNER_TEMP/trunk-cpu-receipts"
+      - name: Show accepted CPU-only rows and withheld cells
+        if: always()
+        shell: bash
+        run: |
+          summary="$RUNNER_TEMP/trunk-cpu-receipts/SUMMARY.md"
+          if [[ -f $summary ]]; then
+            cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo 'CPU refresh stopped before the report. Retain the previous accepted table.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: trunk-gpu-cpu-refresh-${{ github.run_id }}
+          path: ${{ runner.temp }}/trunk-cpu-receipts
+          if-no-files-found: warn
+          retention-days: 90

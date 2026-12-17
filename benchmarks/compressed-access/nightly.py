@@ -13,6 +13,7 @@ REPOSITORY = 'https://github.com/yasha1971-coder/hw-apex-bench'
 ARCHIVE_SHA256 = 'f9f33a3e21fa5cabc84b5b832d36564da79bbf1e7378a289c1f52b215add9f43'
 ARCHIVE_SLUG = 'archive/verified-results-2026-11'
 GPU_REPORT = Path('evidence/hw-gpu-vram-1/RESULTS.md')
+TRUNK_REPORT = Path('evidence/hw-trunk-gpu-1/RESULTS.md')
 STAMP = re.compile(r'^Run started at ([^ ]+) UTC · ', re.M)
 
 
@@ -40,6 +41,8 @@ def prepare(root, summary, started, commit, run_id):
     )
     if (root / GPU_REPORT).is_file():
         snapshot += f' · [H100 and CPU thread results]({REPOSITORY}/blob/main/{GPU_REPORT.as_posix()})'
+    if (root / TRUNK_REPORT).is_file():
+        snapshot += f' · [Genomic storage, CPU and H100 results]({REPOSITORY}/blob/main/{TRUNK_REPORT.as_posix()})'
     snapshot += '\n' + body
     if latest.exists():
         previous = STAMP.search(latest.read_text(encoding='utf-8'))
@@ -103,6 +106,25 @@ def site(root, archive, output):
             gpu_body = gpu_body.replace(f']({filename})', f']({REPOSITORY}/blob/main/{GPU_REPORT.parent.as_posix()}/{filename})')
         body += render(gpu_body)
         diagnostics += '\n\n' + gpu_diagnostics
+    trunk = root / TRUNK_REPORT
+    if trunk.exists():
+        text = trunk.read_text(encoding='utf-8')
+        trunk_body, trunk_diagnostics = separate_diagnostics(text)
+        trunk_body = re.sub(r'^(#{1,3}) ', r'\1# ', trunk_body, flags=re.M)
+
+        def link_to_source(match):
+            target = match[1]
+            if target.startswith(('#', 'https://', 'http://')):
+                return match[0]
+            path, anchor, fragment = target.partition('#')
+            resolved = (trunk.parent / path).resolve()
+            if not resolved.is_relative_to(root.resolve()) or not resolved.exists():
+                raise ValueError(f'unknown genomic results link: {target}')
+            resource = 'tree' if resolved.is_dir() else 'blob'
+            return f']({REPOSITORY}/{resource}/main/{resolved.relative_to(root.resolve()).as_posix()}{anchor}{fragment})'
+
+        body += render(re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_body))
+        diagnostics += '\n\n' + re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_diagnostics)
     archive_link = f'<p><a href="{ARCHIVE_SLUG}/index.html">Archive: verified results 2026-11</a></p>'
     details = f'<details><summary>Diagnostics</summary>{render(diagnostics)}</details>'
     sortable_headers = """<script>
