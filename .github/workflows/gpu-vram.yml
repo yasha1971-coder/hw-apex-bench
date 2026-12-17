@@ -10,17 +10,17 @@ on:
   workflow_dispatch:
     inputs:
       rent_h100:
-        description: Run one paid H100 benchmark on main
+        description: Run one explicitly authorized paid H100 benchmark
         type: boolean
         default: false
       from_volume:
         description: Repeat the pinned baseline on the designated network volume
         type: boolean
         default: false
-  schedule:
-    - cron: '17 3 1 * *'
-  repository_dispatch:
-    types: [aceapex-release]
+      trunk_table:
+        description: Run the pinned ACEAPEX v2 genomics table
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -59,9 +59,13 @@ jobs:
         env:
           RELEASE_TAG: ${{ github.event.client_payload.tag }}
           REPEAT_BASELINE: ${{ github.event_name == 'workflow_dispatch' && inputs.from_volume }}
+          TRUNK_REQUEST: ${{ inputs.trunk_table || github.head_ref == 'codex/trunk-gpu-1' }}
         run: |
           set -euo pipefail
-          if [[ $REPEAT_BASELINE == true ]]; then
+          if [[ $TRUNK_REQUEST == true ]]; then
+            echo 'codec_sha=e2cb0463c30d6d3dcce7321cc0ac80f779a09b30' >> "$GITHUB_OUTPUT"
+            exit 0
+          elif [[ $REPEAT_BASELINE == true ]]; then
             tag=''
           elif [[ $GITHUB_EVENT_NAME == repository_dispatch ]]; then
             [[ $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
@@ -94,7 +98,13 @@ jobs:
       - name: Build and verify CPU round trip without GPU
         env:
           ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
-        run: bash benchmarks/gpu-vram/build.sh "$ACEAPEX_GPU_SHA" /tmp/gpu-vram-build
+          TRUNK_REQUEST: ${{ inputs.trunk_table || github.head_ref == 'codex/trunk-gpu-1' }}
+        run: |
+          if [[ $TRUNK_REQUEST == true ]]; then
+            bash benchmarks/trunk-gpu/build_gpu.sh "$ACEAPEX_GPU_SHA" /tmp/trunk-gpu-build
+          else
+            bash benchmarks/gpu-vram/build.sh "$ACEAPEX_GPU_SHA" /tmp/gpu-vram-build
+          fi
       - name: Verify create, cleanup and failure paths without renting
         run: |
           bash -n benchmarks/gpu-vram/worker.sh
@@ -106,9 +116,8 @@ jobs:
     needs: [source, preflight]
     if: >-
       github.repository == 'yasha1971-coder/hw-apex-bench' && github.run_attempt == 1 && (
-        (github.event_name == 'push' && github.ref_name == 'codex/hw-gpu-vram-1-first-run' && github.actor == github.repository_owner) ||
-        (github.ref_name == 'main' && (github.event_name == 'schedule' || github.event_name == 'repository_dispatch' ||
-          (github.event_name == 'workflow_dispatch' && inputs.rent_h100)))
+        github.event_name == 'workflow_dispatch' && github.ref_name == 'main' &&
+        github.actor == github.repository_owner && inputs.rent_h100 && !inputs.trunk_table
       )
     runs-on: ubuntu-24.04
     timeout-minutes: 175
@@ -142,4 +151,40 @@ jobs:
         with:
           name: gpu-vram-receipts
           path: gpu-receipt/
+          if-no-files-found: error
+
+  trunk_h100:
+    needs: [source, preflight]
+    if: >-
+      github.repository == 'yasha1971-coder/hw-apex-bench' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      github.actor == github.repository_owner && inputs.trunk_table &&
+      inputs.rent_h100 && inputs.from_volume &&
+      (github.ref_name == 'main' || github.ref_name == 'codex/trunk-gpu-1') &&
+      needs.source.outputs.codec_sha == 'e2cb0463c30d6d3dcce7321cc0ac80f779a09b30'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    concurrency:
+      group: hw-gpu-vram-h100
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run one bounded H100 genomics benchmark
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
+        run: |
+          python3 benchmarks/gpu-vram/runpod.py --worker trunk-gpu --image "$CUDA_IMAGE" --benchmark-sha "$GITHUB_SHA" \
+            --codec-sha "$ACEAPEX_GPU_SHA" --owner "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output trunk-gpu-receipt \
+            --volume-id-sha256 07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130
+      - name: Verify controller receipt
+        run: |
+          python3 -c 'import json, pathlib; p=pathlib.Path("trunk-gpu-receipt/lifecycle.json"); d=json.loads(p.read_bytes()); assert d["confirmed_deleted"] and d["last_stage"] == "complete" and d["compute_cost_upper_estimate_usd"] <= 15'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: trunk-gpu-receipt
+          path: trunk-gpu-receipt/
           if-no-files-found: error
