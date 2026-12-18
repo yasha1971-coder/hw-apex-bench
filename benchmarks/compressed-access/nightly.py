@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import html
 import json
+import os
 import re
 import tarfile
 from datetime import datetime, timezone
@@ -16,6 +17,7 @@ ARCHIVE_SLUG = 'archive/verified-results-2026-11'
 GPU_REPORT = Path('evidence/hw-gpu-vram-1/RESULTS.md')
 TRUNK_REPORT = Path('evidence/hw-trunk-gpu-1/RESULTS.md')
 TRUNK_EVIDENCE_REVISION = '48397711738966e4cd7bea977ee8d6095a5eaac2'
+RA_REPORT = Path('evidence/hw-trunk-gpu-2/RA_RESULTS.md')
 STAMP = re.compile(r'^Run started at ([^ ]+) UTC · ', re.M)
 
 
@@ -90,6 +92,68 @@ def trunk_presentation(root):
     return '\n'.join(lines[:1] + introduction + lines[1:]) + '\n'
 
 
+def ra_presentation(root, revision='main'):
+    """Keep the new CPU-only profile separate and link every accepted numeric cell."""
+    report = root / RA_REPORT
+    if not report.is_file():
+        return ''
+    base = f'{REPOSITORY}/blob/{revision}/{RA_REPORT.parent.as_posix()}'
+    cell_sources, archive_sources = {}, {}
+    for corpus, stem in (('chr1.fa', 'chr1'), ('clean.fastq', 'fastq')):
+        initial = report.parent / f'cpu-ra-{stem}.jsonl'
+        archive_sources[corpus] = f'{base}/{initial.name}#L1'
+        retried = set()
+        for path in (initial, *sorted(report.parent.glob(f'cpu-ra-{stem}-retry*.jsonl'))):
+            for line, text in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+                row = json.loads(text)
+                kind = row['type']
+                if kind not in ('full', 'section'):
+                    continue
+                key = (corpus, kind, row['threads' if kind == 'full' else 'length'])
+                link = f'{base}/{path.name}#L{line}'
+                if path == initial:
+                    cell_sources[key] = link
+                else:
+                    passed = row['aa_pass'] if kind == 'full' else row['aa_p50_pass'] and row['aa_p99_pass']
+                    if row['load_pass'] and passed and key not in retried:
+                        cell_sources[key] = link
+                        retried.add(key)
+
+    rows = report.read_text(encoding='utf-8').splitlines()
+    for index, line in enumerate(rows):
+        if not line.startswith(('| chr1.fa |', '| clean.fastq |')):
+            continue
+        fields = [cell.strip() for cell in line.strip('|').split('|')]
+        corpus = fields[0]
+        if len(fields) == 5 and fields[2].startswith('`'):
+            control = f'{base}/default-size-control.json'
+            for column, source in ((1, control), (3, archive_sources[corpus]), (4, control)):
+                fields[column] = f'[{fields[column]} · P1]({source})'
+            rows[index] = '| ' + ' | '.join(fields) + ' |'
+            continue
+        if len(fields) != 12:
+            continue
+        sources = {2: archive_sources[corpus], 3: archive_sources[corpus],
+                   4: cell_sources[corpus, 'full', 1], 5: cell_sources[corpus, 'full', 16],
+                   8: cell_sources[corpus, 'section', 4096], 9: cell_sources[corpus, 'section', 65536]}
+        for column in range(2, 12):
+            if re.search(r'\d', fields[column]):
+                if column not in sources:
+                    raise ValueError(f'RA table has no P1 source for {corpus}, column {column}')
+                fields[column] = f'[{fields[column]} · P1]({sources[column]})'
+        rows[index] = '| ' + ' | '.join(fields) + ' |'
+
+    def link_to_source(match):
+        target = match[1]
+        if target.startswith(('#', 'https://', 'http://')):
+            return match[0]
+        if (report.parent / target).is_file() and Path(target).name == target:
+            return f']({base}/{target})'
+        raise ValueError(f'unknown RA results link: {target}')
+
+    return re.sub(r'\]\(([^)]+)\)', link_to_source, '\n'.join(rows)) + '\n'
+
+
 def prepare(root, summary, started, commit, run_id):
     run = datetime.fromisoformat(started.replace('Z', '+00:00'))
     if run.tzinfo is None or not re.fullmatch(r'[0-9a-f]{40}', commit) or not re.fullmatch(r'[1-9][0-9]*', run_id):
@@ -116,6 +180,8 @@ def prepare(root, summary, started, commit, run_id):
         snapshot += f' · [H100 and CPU thread results]({REPOSITORY}/blob/main/{GPU_REPORT.as_posix()})'
     if (root / TRUNK_REPORT).is_file():
         snapshot += f' · [Genomic storage, CPU and H100 results]({REPOSITORY}/blob/main/{TRUNK_REPORT.as_posix()})'
+    if (root / RA_REPORT).is_file():
+        snapshot += f' · [Genomic CPU region-access profile]({REPOSITORY}/blob/main/{RA_REPORT.as_posix()})'
     snapshot += '\n' + body
     if latest.exists():
         previous = STAMP.search(latest.read_text(encoding='utf-8'))
@@ -196,7 +262,13 @@ def site(root, archive, output):
             resource = 'tree' if resolved.is_dir() else 'blob'
             return f']({REPOSITORY}/{resource}/{TRUNK_EVIDENCE_REVISION}/{resolved.relative_to(root.resolve()).as_posix()}{anchor}{fragment})'
 
-        genomic = render(re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_body))
+        trunk_body = re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_body)
+        ra = ra_presentation(root, os.environ.get('GITHUB_SHA', 'main'))
+        if ra:
+            comparison, heading, passport = trunk_body.partition('\n### Passport and verification\n')
+            ra = re.sub(r'^(#{1,3}) ', r'\1# ', ra, flags=re.M)
+            trunk_body = comparison + '\n\n' + ra + '\n' + heading + passport
+        genomic = render(trunk_body)
         previous = body.replace('<h1>', '<h2>', 1).replace('</h1>', '</h2>', 1)
         body = ('<h1>Compressed Access Benchmark</h1>'
                 '<nav><a href="#genomics">Genomic comparison</a> · '
