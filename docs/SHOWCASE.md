@@ -2,7 +2,25 @@
 
 hw-apex-bench measures regional reads, exact search and reproducibility on compressed data. Read each table within its stated input, runner and configuration. If you maintain a codec, [add your codec](#add-your-codec) or tell us which workload would be useful to you.
 
-## Genomic storage, CPU and NVIDIA H100 · HW-TRUNK-GPU-1
+## Where ACEAPEX v2 leads · genomic storage
+
+Same machines, same inputs, byte-exact outputs. Default ACEAPEX v2 level 12, release 2.9.2. [Results and hardware](https://github.com/yasha1971-coder/hw-apex-bench/blob/09f1dfd36b1752b490fcb35537821f683f28a8a3/evidence/hw-trunk-gpu-1/RESULTS.md).
+
+| What | ACEAPEX v2 | Next best in this test | Receipts |
+|---|---|---|---|
+| Stored size, chr1 | **23.40 %** | 31.55 % (nvCOMP Zstd), 31.72 % (BGZF), 31.78 % (zstd-seekable) | [CPU](https://github.com/yasha1971-coder/hw-apex-bench/blob/09f1dfd36b1752b490fcb35537821f683f28a8a3/evidence/hw-trunk-gpu-1/cpu-chr1.jsonl) · [H100](https://github.com/yasha1971-coder/hw-apex-bench/blob/09f1dfd36b1752b490fcb35537821f683f28a8a3/evidence/hw-trunk-gpu-1/gpu-public.json) |
+| Stored size, FASTQ | **25.01 %** | 25.98 % (zstd-seekable), 26.89 % (nvCOMP Zstd), 27.44 % (BGZF) | [CPU](https://github.com/yasha1971-coder/hw-apex-bench/blob/09f1dfd36b1752b490fcb35537821f683f28a8a3/evidence/hw-trunk-gpu-1/cpu-fastq.jsonl) · [H100](https://github.com/yasha1971-coder/hw-apex-bench/blob/09f1dfd36b1752b490fcb35537821f683f28a8a3/evidence/hw-trunk-gpu-1/gpu-public.json) |
+| Full CPU decode, chr1, 16 threads | **24.8 ms** | 27.7 ms (zstd-seekable), 51.5 ms (BGZF) | [CPU](https://github.com/yasha1971-coder/hw-apex-bench/blob/09f1dfd36b1752b490fcb35537821f683f28a8a3/evidence/hw-trunk-gpu-1/cpu-chr1.jsonl) |
+| One archive for CPU and GPU | **same bytes** decoded on EPYC and H100 (archive SHA-256 identical) | — (others in this test: CPU-only or GPU-only formats) | [RESULTS](https://github.com/yasha1971-coder/hw-apex-bench/blob/09f1dfd36b1752b490fcb35537821f683f28a8a3/evidence/hw-trunk-gpu-1/RESULTS.md) |
+
+## In progress · where others lead today
+
+- **4 KiB region read.** zstd-seekable and BGZF are faster at the default 1 MiB block. A 64 KiB-block mode is being added: on chr1 it measured 49 µs p50 at +0.43 % size (zstd-seekable 51 µs). Row will be added after release.
+- **GPU decode speed.** nvCOMP is faster on H100 at a larger stored size. A faster GPU path for the same v2 archive is in development.
+
+Every number above and below links to its receipt. The full table follows.
+
+## Full table · genomic storage, CPU and NVIDIA H100 · HW-TRUNK-GPU-1
 
 One SHA-256-identified ACEAPEX v2 archive per corpus was tested on both machines. Full decode is in milliseconds. Section p50 / p99 is in microseconds. Stored bytes include the required indexes. `A/A FAIL` or `LOADED` withholds the affected timing and `N/S` marks an unavailable path in this test. [Full results, hardware and verification](https://github.com/yasha1971-coder/hw-apex-bench/blob/09f1dfd36b1752b490fcb35537821f683f28a8a3/evidence/hw-trunk-gpu-1/RESULTS.md).
 
