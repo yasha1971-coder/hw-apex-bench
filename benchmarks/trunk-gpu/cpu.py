@@ -67,17 +67,14 @@ def archive_info(archive, index):
 
 def prepare(args, archives):
     ace, _ = archives["aceapex"]
+    bgzf, index = archives["bgzf"]
+    zstd, _ = archives["zstd"]
     if args.ace_archive:
         if ace.resolve() != args.ace_archive.resolve():
             raise ValueError("supply exact ACE archive as work/input.aet; use a symlink if external")
     elif not ace.is_file():
-        ra = ["--ra"] if args.ace_ra else []
-        subprocess.run([str(args.build / "bin/aceapex"), "c", *ra, "--level", "12", "--threads", "1",
+        subprocess.run([str(args.build / "bin/aceapex"), "c", "--level", "12", "--threads", "1",
                         "--in", str(args.input), "--out", str(ace)], check=True, env=execution_env())
-    if args.ace_ra:
-        return {"aceapex": archive_info(*archives["aceapex"])}
-    bgzf, index = archives["bgzf"]
-    zstd, _ = archives["zstd"]
     if not bgzf.is_file() and not index.is_file():
         with bgzf.open("xb") as stream:
             subprocess.run([str(args.build / "bin/bgzip"), "-l", "3", "-@", "1", "-c", "-i", "-I", str(index), str(args.input)],
@@ -170,7 +167,6 @@ def main():
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--ace-archive", type=Path)
-    parser.add_argument("--ace-ra", action="store_true", help="measure only ACEAPEX level 12 --ra (v2, 64 KiB blocks)")
     parser.add_argument("--threads", choices=("1", "1,16"), default="1,16",
                         help="full-decode worker counts; use 1 on runners with fewer than 16 logical CPUs")
     parser.add_argument("--only", action="append", default=[], metavar="TYPE:CODEC:SIZE",
@@ -186,19 +182,14 @@ def main():
     if sha(args.input) != args.sha256:
         raise ValueError("input SHA does not match registered corpus")
     raw_bytes = args.input.stat().st_size
-    codecs = ("aceapex",) if args.ace_ra else CODECS
-    all_archives = {codec: pair for codec, pair in paths(args.work).items() if codec in codecs}
+    all_archives = paths(args.work)
     if not args.prepare_only and any(not file.is_file() for pair in all_archives.values() for file in pair if file):
         raise RuntimeError("archive preparation not complete")
-    info = prepare(args, all_archives) if args.prepare_only else {codec: archive_info(*all_archives[codec]) for codec in codecs}
-    if args.ace_ra:
-        archive = info["aceapex"]
-        if archive["block_bytes"] != 65536 or archive["blocks"] != (raw_bytes + 65535) // 65536:
-            raise RuntimeError("expected --ra v2 archive with exactly 64 KiB blocks")
+    info = prepare(args, all_archives) if args.prepare_only else {codec: archive_info(*all_archives[codec]) for codec in CODECS}
     cpus, cpu_capacity = capacity()
     requested_threads = [int(value) for value in args.threads.split(",")]
-    all_cells = {f"full:{codec}:{count}" for codec in codecs for count in requested_threads if count <= cpu_capacity}
-    all_cells.update(f"section:{codec}:{width}" for codec in codecs for width in (4096, 65536))
+    all_cells = {f"full:{codec}:{count}" for codec in CODECS for count in requested_threads if count <= cpu_capacity}
+    all_cells.update(f"section:{codec}:{width}" for codec in CODECS for width in (4096, 65536))
     selected = set(args.only) if args.only else all_cells
     if not selected <= all_cells or len(set(args.only)) != len(args.only):
         parser.error("--only contains an unavailable or repeated cell")
@@ -215,15 +206,14 @@ def main():
                        "harness_source_sha256": {name: sha(Path(__file__).with_name(name)) for name in ("cpu.py", "cpu_bench.cpp", "build_cpu.sh")},
                        "build": (args.build / "build-passport.txt").read_text().splitlines(),
                        "host": subprocess.check_output(["lscpu"], text=True).splitlines(), "begin": load_state(),
-                       "archive_metadata": info, "config": {"aceapex": ("default level 12 --ra, 64 KiB blocks, 1 writer thread"
-                                                                      if args.ace_ra else "default level 12, 1 writer thread"),
+                       "archive_metadata": info, "config": {"aceapex": "default level 12, 1 writer thread",
                          "bgzf": "HTSlib level 3 default members + .gzi, 1 writer thread",
                          "zstd": "Zstd level 3, 64 KiB frames, seek-table checksums, 1 writer thread",
                          "full": "RAM archive, decoder setup and integrity included; SHA and comparison outside timer; zstd independent parallel frame dispatch",
                          "section": "single-thread persistent readers, RAM, same 1000 offsets for all readers, logical bytes checked"}})
         if args.prepare_only:
             return
-        for codec in codecs:
+        for codec in CODECS:
             archive, index = all_archives[codec]
             for threads in [count for count in requested_threads if count <= cpu_capacity]:
                 if f"full:{codec}:{threads}" not in selected:
@@ -277,7 +267,7 @@ def main():
                                 aa_limit=2, aa_p50_pass=aa50 <= 2, aa_p99_pass=aa99 <= 2,
                                 load_pass=load_ok, p50_ns=stat.median(p50), p99_ns=stat.median(p99))
                 emit(receipt, item)
-        if info != {codec: archive_info(*all_archives[codec]) for codec in codecs}:
+        if info != {codec: archive_info(*all_archives[codec]) for codec in CODECS}:
             raise RuntimeError("archive changed during replay")
         emit(receipt, {"type": "complete", "end": load_state()})
 

@@ -43,24 +43,3 @@ python3 benchmarks/trunk-gpu/render_results.py \
   --output results-recomputed.md
 cmp "$evidence/RESULTS.md" results-recomputed.md
 ```
-
-## Region-access profile (CPU)
-
-The `--ra` snapshot pins the separate upstream revision `e39a69600edc22ea075ae68fc1d7adfcd15c40c9` ([ACEAPEX PR #133](https://github.com/yasha1971-coder/aceapex/pull/133), version header 2.9.3). It uses the same v2 format with 64 KiB blocks and the same measured CPU interfaces. The accepted default CPU/H100 table retains its original v2.9.2 revision. No new GPU timing is implied by the CPU-only profile.
-
-To reproduce the monthly runner's CPU correctness and timing path on Linux with the exact two registered inputs, build both pinned revisions separately and reuse the documented CPU refresh script:
-
-```bash
-work=$(mktemp -d)
-mkdir "$work/default" "$work/ra" "$work/receipts"
-CPU_BUILD_JOBS=2 bash benchmarks/trunk-gpu/build_cpu.sh "$work/default"
-ACE_PIN=e39a69600edc22ea075ae68fc1d7adfcd15c40c9 CPU_BUILD_JOBS=2 \
-  HTSLIB_EXISTING="$work/default/src/htslib-1.22.1" \
-  bash benchmarks/trunk-gpu/build_cpu.sh "$work/ra"
-python3 benchmarks/trunk-gpu/monthly_cpu.py --build "$work/default" \
-  --ra-build "$work/ra" --work "$work/work" --output "$work/receipts"
-```
-
-The refresh recipe uses the runner's local lock. On a shared measurement host, instead hold its existing common benchmark lock for each timed `cpu.py --ace-ra --measure` invocation. Use the same `--input`, `--sha256`, `--build`, `--work`, `--threads` and `--ace-ra` flags for `--prepare-only` and `--check-only`, with a separate output receipt for each stage. The header, restored bytes, 1,000 offsets, baseline range digests and A/A decisions are checked. t16 is unavailable on runners with less than 16 admitted logical CPUs.
-
-The accepted stock CPU snapshot is independently regenerated from the numeric receipts in `evidence/hw-trunk-gpu-2/` using `ra_results.py`. Supply the two initial receipts and every recorded selective retry. The monthly preflight verifies the generated report byte-for-byte, and includes a small non-timed RA round trip. The same-source default-size control, when present, records bytes and SHA only.

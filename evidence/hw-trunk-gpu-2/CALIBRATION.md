@@ -14,3 +14,7 @@ Use the existing HW-TRUNK-GPU-1 inputs (the same SHA-256 values), pinned CPU and
 The published predecessor is the reference for size and latency only where input, profile, configuration and timing boundary are displayed. The new source revision and profile will be explicit in its passport. The GPU path remains pending; no estimate occupies an unmeasured cell.
 
 Reference: [HW-TRUNK-GPU-1 results and passport](../hw-trunk-gpu-1/RESULTS.md), [harness](../../benchmarks/trunk-gpu/README.md).
+
+## Scope amendment (18 Dec 2026)
+
+By owner direction, accepted step 2 starts after upstream --ra has been merged. Pre-merge candidate receipts are retained separately. This first-step PR presents only the previously accepted HW-TRUNK-GPU-1 snapshot. Predictions and measurement gates above remain the registered ones.

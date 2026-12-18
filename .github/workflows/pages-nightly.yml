@@ -7,7 +7,6 @@ on:
       - 'docs/RESULTS/LATEST.md'
       - 'evidence/hw-gpu-vram-1/RESULTS.md'
       - 'evidence/hw-trunk-gpu-1/RESULTS.md'
-      - 'evidence/hw-trunk-gpu-2/RA_RESULTS.md'
       - 'benchmarks/compressed-access/nightly.py'
   schedule:
     - cron: '43 21 * * *'
@@ -35,13 +34,9 @@ jobs:
         run: |
           set -euo pipefail
           identity=$(
-            {
-              for path in docs/RESULTS/LATEST.md evidence/hw-gpu-vram-1/RESULTS.md evidence/hw-trunk-gpu-1/RESULTS.md benchmarks/compressed-access/nightly.py; do
-                gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$GITHUB_SHA" --jq '.sha' || exit 1
-              done
-              gh api "repos/$GITHUB_REPOSITORY/contents/evidence/hw-trunk-gpu-2?ref=$GITHUB_SHA" \
-                --jq '[.[] | select(.name == "RA_RESULTS.md") | .sha] | first // "absent"' || exit 1
-            } | sha256sum | cut -d ' ' -f 1
+            for path in docs/RESULTS/LATEST.md evidence/hw-gpu-vram-1/RESULTS.md evidence/hw-trunk-gpu-1/RESULTS.md benchmarks/compressed-access/nightly.py; do
+              gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$GITHUB_SHA" --jq '.sha' || exit 1
+            done | sha256sum | cut -d ' ' -f 1
           )
           [[ $identity =~ ^[a-f0-9]{64}$ ]]
           echo "identity=$identity" >> "$GITHUB_OUTPUT"
@@ -70,17 +65,6 @@ jobs:
         run: |
           set -euo pipefail
           python3 web/validate_publication.py
-          ra=evidence/hw-trunk-gpu-2
-          if [[ -f "$ra/RA_RESULTS.md" ]]; then
-            retries=()
-            shopt -s nullglob
-            for path in "$ra"/cpu-ra-chr1-retry*.jsonl; do retries+=(--cpu-chr1-retry "$path"); done
-            for path in "$ra"/cpu-ra-fastq-retry*.jsonl; do retries+=(--cpu-fastq-retry "$path"); done
-            python3 benchmarks/trunk-gpu/ra_results.py \
-              --baseline-dir evidence/hw-trunk-gpu-1 --cpu-chr1 "$ra/cpu-ra-chr1.jsonl" --cpu-fastq "$ra/cpu-ra-fastq.jsonl" \
-              "${retries[@]}" --output "$RUNNER_TEMP/recomputed-ra.md"
-            cmp "$ra/RA_RESULTS.md" "$RUNNER_TEMP/recomputed-ra.md"
-          fi
           python3 -m venv "$RUNNER_TEMP/site-venv"
           "$RUNNER_TEMP/site-venv/bin/pip" install Markdown==3.8.2
           "$RUNNER_TEMP/site-venv/bin/python" benchmarks/compressed-access/nightly.py site . \

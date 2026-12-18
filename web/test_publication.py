@@ -127,8 +127,7 @@ class GenomicPresentationTests(unittest.TestCase):
         spec.loader.exec_module(nightly)
 
         original = (root / nightly.TRUNK_REPORT).read_text(encoding="utf-8")
-        showcase = (root / "docs/SHOWCASE.md").read_text(encoding="utf-8")
-        site = nightly.combined_trunk_presentation(root)
+        site = nightly.trunk_presentation(root)
 
         def table(text):
             lines = text.splitlines()
@@ -136,33 +135,16 @@ class GenomicPresentationTests(unittest.TestCase):
             end = next(i for i in range(start, len(lines)) if not lines[i].startswith("| "))
             return lines[start:end]
 
-        def unlinked(row):
-            return re.sub(r"\[([^\]]+) · P1\](?:\([^)]+\)|\[[^\]]+\])", r"\1", row)
-
-        expected = table(original)
+        expected, rows = table(original), table(site)
         self.assertEqual(len(expected), 14)
-        expected_ra = table((root / nightly.RA_REPORT).read_text(encoding="utf-8"))[2:] \
-            if (root / nightly.RA_REPORT).is_file() else []
-        for page in (site, showcase):
-            with self.subTest(page=page[:40]):
-                rows = table(page)
-                self.assertEqual(len(rows), 14 + len(expected_ra))
-                old_rows = [row for row in rows if "ACEAPEX v2 / 12 --ra" not in row]
-                new_rows = [row for row in rows if "ACEAPEX v2 / 12 --ra" in row]
-                self.assertEqual(sum(row.count(" · P1") for row in old_rows), 68)
-                self.assertEqual(sum(row.count("retry1.jsonl") + row.count("-retry]")
-                                     for row in old_rows), 4)
-                self.assertEqual([unlinked(row) for row in old_rows], expected)
-                self.assertEqual([unlinked(row) for row in new_rows], expected_ra)
-                for shown, raw in zip(new_rows, expected_ra):
-                    numeric = sum(bool(re.search(r"\d", cell)) for cell in raw.strip("|").split("|")[2:])
-                    self.assertEqual(shown.count(" · P1"), numeric)
-        self.assertLess(showcase.index("## Genomic storage, CPU and NVIDIA H100 · HW-TRUNK-GPU-1"),
-                        showcase.index("## Capability map"))
-        for row in table(site):
-            for directory, path, number in re.findall(
-                    r"/evidence/(hw-trunk-gpu-[12])/([^/#]+)#L(\d+)\)", row):
-                receipt = root / "evidence" / directory / path
+        self.assertEqual(len(rows), 14)
+        self.assertEqual(sum(row.count(" · P1") for row in rows), 68)
+        self.assertEqual(sum(row.count("retry1.jsonl") for row in rows), 4)
+        unlinked = [re.sub(r"\[([^\]]+) · P1\]\([^)]+\)", r"\1", row) for row in rows]
+        self.assertEqual(unlinked, expected)
+        for row in rows:
+            for path, number in re.findall(r"/evidence/hw-trunk-gpu-1/([^/#]+)#L(\d+)\)", row):
+                receipt = root / nightly.TRUNK_REPORT.parent / path
                 self.assertTrue(receipt.is_file())
                 self.assertLessEqual(int(number), len(receipt.read_text(encoding="utf-8").splitlines()))
 
