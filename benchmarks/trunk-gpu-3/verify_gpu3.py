@@ -63,6 +63,24 @@ def write_json(path, value):
                     encoding="utf-8", newline="\n")
 
 
+def public_json_text(record):
+    """Keep every sample yet use short sample rows so GitHub P1 anchors render."""
+    pretty = json.dumps(record, indent=2, ensure_ascii=True, allow_nan=False)
+    pattern = re.compile(r'^([ ]*"samples_ms": )(\[\n(?:[ ]+[0-9.eE+-]+,?\n)+[ ]+\])', re.MULTILINE)
+
+    def compact(match):
+        prefix = match[1]
+        indent = " " * (len(prefix) - len(prefix.lstrip()))
+        values = [json.dumps(value, allow_nan=False) for value in json.loads(match[2])]
+        rows = [", ".join(values[i:i + 8]) for i in range(0, len(values), 8)]
+        return prefix + "[\n" + (",\n".join(indent + "  " + row for row in rows)) + "\n" + indent + "]"
+
+    text, count = pattern.subn(compact, pretty)
+    require(count == 84, "unexpected timing-array inventory in public projection")
+    require(len(text.encode("utf-8")) < 1_000_000, "public projection too large for line-linked review")
+    return text + "\n"
+
+
 def verify_lifecycle(life, receipt_digest):
     require(life.get("receipt_sha256") == receipt_digest and life.get("confirmed_deleted") is True
             and life.get("last_stage") == "complete", "receipt or provider deletion unconfirmed")
@@ -187,6 +205,23 @@ def read_binary_hashes(text, expected):
     return hashes
 
 
+def observed_build_flags(get):
+    # The measured build log includes Makefile-expanded flags. Publish only
+    # the fixed command fragments verified below, with the build root abstracted.
+    log = re.sub(r"/root/trunk-gpu-3\.[A-Za-z0-9._-]+/build", "<build>", get("worker.log"))
+    commands = (
+        "g++ -std=c++17 -O3 -march=native -funroll-loops -DACEAPEX_CLI -DAX_BWT -Ithird_party/libsais/include -I<build>/zstd-src/lib -Isrc -c",
+        "g++ -std=c++17 -O2 -march=native -Ithird_party/libsais/include -c",
+        "cc -O3 -march=native -Ithird_party/libsais/include -c",
+        "cc -O3 -march=native -I<build>/zstd-src/lib -I<build>/zstd-src/lib/common -c",
+        "-lpthread build/zstd/libzstd.a",
+        "nvcc -std=c++17 -O3 -arch=sm_90 -Isrc -shared -Xcompiler -fPIC -Xlinker -soname=libaceapex_gpu.so.1",
+        "-DACEAPEX_GPU_NVCOMP -I<build>/nvcomp/nvidia/libnvcomp/include -L<build>/nvcomp/nvidia/libnvcomp/lib64 -l:libnvcomp.so.5 -lzstd",
+    )
+    require(all(command in log for command in commands), "measured compile flags differ")
+    return list(commands)
+
+
 def passport(get):
     records = list(csv.reader(io.StringIO(get("gpu.csv")), skipinitialspace=True))
     require(len(records) == 2 and len(records[1]) == 6 and records[1][0] == "NVIDIA H100 80GB HBM3", "unexpected GPU hardware")
@@ -229,6 +264,13 @@ def passport(get):
               "gpu_architecture": "sm_90", "full_verified_flag": 0, "full_no_verify_flag": 2,
               "range_global_verification": False, "build_flags": flags,
               "start_utc": get("start-utc.txt").strip(), "end_utc": get("end-utc.txt").strip()}
+    kernel = get("kernel.txt").strip()
+    affinity = re.search(r"^Cpus_allowed_list:\s*([0-9,-]+)$", get("cpu.txt"), re.MULTILINE)
+    quota = re.search(r"^(max|[0-9]+) ([0-9]+)$", get("cpu.txt"), re.MULTILINE)
+    require(re.fullmatch(r"Linux [A-Za-z0-9._+-]+ x86_64 GNU/Linux", kernel) is not None and affinity and quota,
+            "missing host kernel, CPU affinity or quota passport")
+    result.update(kernel=kernel, cpu_allowed_list=affinity.group(1), cpu_max=quota.group(0),
+                  resolved_compile_flags=observed_build_flags(get))
     end = list(csv.reader(io.StringIO(get("gpu-end.csv")), skipinitialspace=True))
     result["end_clocks_mhz"] = None
     if len(end) == 2 and len(end[1]) == 6 and end[1][:2] == records[1][:2]:
@@ -331,7 +373,7 @@ def main():
         require(args.receipt and args.lifecycle and args.output, "private receipt, lifecycle and output required")
         record, summarized = project(args.receipt, args.lifecycle, args.benchmark_sha)
         if args.project_public:
-            write_json(args.project_public, record)
+            args.project_public.write_text(public_json_text(record), encoding="utf-8", newline="\n")
         output = args.output
     write_json(output, summarized)
     print(f"Verified {len(summarized['rows'])} GPU cells, 12 corruption-control groups, provider deletion and cost.")

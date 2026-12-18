@@ -131,6 +131,11 @@ jobs:
             grep -Fxq 'TRUNK_GPU3_PREFLIGHT_PASS' /tmp/trunk-gpu-3-build.log
             python3 -m py_compile benchmarks/trunk-gpu-3/verify_gpu3.py
             python3 -m unittest discover -s benchmarks/trunk-gpu-3 -p test_verify_gpu3.py -v
+            gpu3=evidence/hw-trunk-gpu-3
+            if [[ -f "$gpu3/RESULTS.md" && -f "$gpu3/gpu-public.json" ]]; then
+              python3 benchmarks/trunk-gpu-3/render_gpu3.py "$gpu3/gpu-public.json" /tmp/recomputed-gpu3.md
+              cmp "$gpu3/RESULTS.md" /tmp/recomputed-gpu3.md
+            fi
             echo 'trunk3_verified=true' >> "$GITHUB_OUTPUT"
           elif [[ $TRUNK_REQUEST == true ]]; then
             bash benchmarks/trunk-gpu/build_gpu.sh "$ACEAPEX_GPU_SHA" /tmp/trunk-gpu-build

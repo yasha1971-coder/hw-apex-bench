@@ -8,7 +8,7 @@ import unittest
 
 from verify_gpu3 import (ACE_FULL, ACE_RANGE, BINARIES, BLOCKS, CPU_RANGES, ENCODERS,
                          HARNESS, INPUTS, INPUT_BYTES, NV_FULL, PIN, PROFILES,
-                         SCHEMA, SHORT_NAMES, ZSTD_PIN, summarize)
+                         SCHEMA, SHORT_NAMES, ZSTD_PIN, public_json_text, summarize)
 
 
 def digest(value):
@@ -88,6 +88,13 @@ class GPU3ReceiptTests(unittest.TestCase):
         self.assertEqual(len(result["corruption"]), 12)
         self.assertTrue(all(row["p50_accepted"] for row in result["rows"]))
         self.assertEqual(result["corruption"][0]["unverified"]["wrong_bytes"], 20)
+
+    def test_public_projection_compact_and_lossless(self):
+        record = fixture()
+        encoded = public_json_text(record)
+        self.assertEqual(json.loads(encoded), record)
+        self.assertLess(len(encoded.encode("utf-8")), 1_000_000)
+        self.assertEqual(encoded.count('"samples_ms": ['), 84)
 
     def test_failed_aa_is_withheld(self):
         record = fixture()
