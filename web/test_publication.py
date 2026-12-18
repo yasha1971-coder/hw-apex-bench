@@ -145,7 +145,7 @@ class GenomicPresentationTests(unittest.TestCase):
                 unlinked = [re.sub(r"\[([^\]]+) · P1\](?:\([^)]+\)|\[[^\]]+\])",
                                    r"\1", row) for row in rows]
                 self.assertEqual(unlinked, expected)
-        self.assertLess(showcase.index("## Genomic storage on CPU and GPU"),
+        self.assertLess(showcase.index("## Genomic storage, CPU and NVIDIA H100 · HW-TRUNK-GPU-1"),
                         showcase.index("## Capability map"))
         for row in table(site):
             for path, number in re.findall(
