@@ -3,6 +3,8 @@
 import copy
 import json
 from pathlib import Path
+import shutil
+import sys
 import tempfile
 import unittest
 
@@ -128,6 +130,31 @@ class RAReceiptTests(unittest.TestCase):
         path.write_text(json.dumps(controls), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "input, output or profile"):
             render(paths, BASELINE)
+
+    def test_combined_site_table(self):
+        sys.path.insert(0, str(ROOT / "benchmarks/compressed-access"))
+        try:
+            from nightly import combined_trunk_presentation, comparison_table, trunk_presentation
+        finally:
+            sys.path.pop(0)
+        base = self.work / "evidence/hw-trunk-gpu-1"
+        shutil.copytree(BASELINE, base)
+        original = trunk_presentation(self.work)
+        self.assertEqual(combined_trunk_presentation(self.work), original)
+        ra = self.work / "evidence/hw-trunk-gpu-2"
+        ra.mkdir()
+        (ra / "CALIBRATION.md").write_text("Fixture only", encoding="utf-8")
+        paths = [save(ra / f"cpu-ra-{stem}.jsonl", fixture(stem, corpus))
+                 for stem, corpus in (("chr1", "chr1.fa"), ("fastq", "clean.fastq"))]
+        (ra / "RA_RESULTS.md").write_text(render(paths, BASELINE), encoding="utf-8")
+        combined = combined_trunk_presentation(self.work)
+        _, _, rows, _ = comparison_table(combined)
+        self.assertEqual(len(rows), 14)
+        self.assertIn("--ra", rows[1])
+        self.assertIn("--ra", rows[8])
+        self.assertEqual([row for row in rows if "--ra" not in row], comparison_table(original)[2])
+        self.assertEqual(combined.count(" · P1]("), 80)
+        self.assertEqual(combined.count("| Corpus | Codec | Stored B |"), 1)
 
 
 class BoundedPrefixTests(unittest.TestCase):
