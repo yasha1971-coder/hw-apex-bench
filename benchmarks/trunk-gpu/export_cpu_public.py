@@ -12,7 +12,7 @@ STATE_FIELDS = ("begin", "end")
 HOST_FIELDS = {"Architecture", "CPU(s)", "Vendor ID", "Model name", "Thread(s) per core", "Core(s) per socket", "Socket(s)",
                "L1d cache", "L1i cache", "L2 cache", "L3 cache", "NUMA node(s)", "Virtualization type"}
 PASSPORT_FIELDS = ("type", "input_bytes", "input_sha256", "stage", "available_cpus", "cpu_capacity", "requested_threads",
-                   "unsupported_full_t16", "harness_source_sha256", "archive_metadata", "config")
+                   "selected_cells", "unsupported_full_t16", "harness_source_sha256", "archive_metadata", "config")
 FULL_FIELDS = ("type", "codec", "threads", "pinned_cpus", "output_sha256", "archive_sha256", "order", "samples", "aa_percent",
                "aa_limit", "aa_pass", "load_pass", "median_decode_ns")
 SECTION_FIELDS = ("type", "codec", "length", "pinned_cpus", "output_sha256", "trace_sha256", "requests", "archive_sha256", "order",

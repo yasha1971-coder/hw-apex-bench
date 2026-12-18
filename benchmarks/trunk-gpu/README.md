@@ -31,3 +31,15 @@ python3 benchmarks/trunk-gpu/verify_gpu_receipt.py \
 ```
 
 The public record carries all original numeric timing samples, input/output/archive hashes, and an allowlisted build and lifecycle passport. It includes the SHA-256 of the separately retained original receipt. Its final GPU clock query failed after timing; the verifier retains this status and checks all measurement rows. The raw CPU timing projections similarly remove paths and process identities while preserving samples, output hashes, and control decisions.
+
+Reproduce the recorded joint table from the published observations, including the selective CPU retries:
+
+```bash
+evidence=evidence/hw-trunk-gpu-1
+python3 benchmarks/trunk-gpu/render_results.py \
+  --cpu-chr1 "$evidence/cpu-chr1.jsonl" --cpu-fastq "$evidence/cpu-fastq.jsonl" \
+  --cpu-chr1-retry "$evidence/cpu-chr1-retry1.jsonl" --cpu-fastq-retry "$evidence/cpu-fastq-retry1.jsonl" \
+  --gpu-public "$evidence/gpu-public.json" --benchmark-sha 3dec241b94b2671bb29e4b5b6dd76655301e65e8 \
+  --output results-recomputed.md
+cmp "$evidence/RESULTS.md" results-recomputed.md
+```

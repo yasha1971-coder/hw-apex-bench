@@ -46,6 +46,19 @@ jobs:
           bash benchmarks/trunk-gpu/build_gpu.sh "$ACEAPEX_PIN" /tmp/trunk-gpu-build \
             2>&1 | tee "$RUNNER_TEMP/trunk-preflight/build.log"
           python3 -m py_compile benchmarks/trunk-gpu/*.py
+      - name: Recompute and verify the accepted table
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence=evidence/hw-trunk-gpu-1
+          if [[ -f "$evidence/RESULTS.md" ]]; then
+            python3 benchmarks/trunk-gpu/render_results.py \
+              --cpu-chr1 "$evidence/cpu-chr1.jsonl" --cpu-fastq "$evidence/cpu-fastq.jsonl" \
+              --cpu-chr1-retry "$evidence/cpu-chr1-retry1.jsonl" --cpu-fastq-retry "$evidence/cpu-fastq-retry1.jsonl" \
+              --gpu-public "$evidence/gpu-public.json" --benchmark-sha 3dec241b94b2671bb29e4b5b6dd76655301e65e8 \
+              --output "$RUNNER_TEMP/trunk-preflight/recomputed.md"
+            cmp "$evidence/RESULTS.md" "$RUNNER_TEMP/trunk-preflight/recomputed.md"
+          fi
       - name: Report admission status
         if: always()
         env:

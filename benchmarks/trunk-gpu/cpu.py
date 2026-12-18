@@ -169,6 +169,8 @@ def main():
     parser.add_argument("--ace-archive", type=Path)
     parser.add_argument("--threads", choices=("1", "1,16"), default="1,16",
                         help="full-decode worker counts; use 1 on runners with fewer than 16 logical CPUs")
+    parser.add_argument("--only", action="append", default=[], metavar="TYPE:CODEC:SIZE",
+                        help="repeat only explicitly selected cells, e.g. full:aceapex:1 or section:zstd:4096")
     stage = parser.add_mutually_exclusive_group(required=True)
     stage.add_argument("--prepare-only", action="store_true")
     stage.add_argument("--check-only", action="store_true")
@@ -186,6 +188,11 @@ def main():
     info = prepare(args, all_archives) if args.prepare_only else {codec: archive_info(*all_archives[codec]) for codec in CODECS}
     cpus, cpu_capacity = capacity()
     requested_threads = [int(value) for value in args.threads.split(",")]
+    all_cells = {f"full:{codec}:{count}" for codec in CODECS for count in requested_threads if count <= cpu_capacity}
+    all_cells.update(f"section:{codec}:{width}" for codec in CODECS for width in (4096, 65536))
+    selected = set(args.only) if args.only else all_cells
+    if not selected <= all_cells or len(set(args.only)) != len(args.only):
+        parser.error("--only contains an unavailable or repeated cell")
     if args.measure and max(requested_threads) > cpu_capacity:
         raise RuntimeError("requested worker count exceeds available logical CPUs")
     mode = "time" if args.measure else "check"
@@ -194,6 +201,7 @@ def main():
         emit(receipt, {"type": "passport", "input_bytes": raw_bytes, "input_sha256": args.sha256,
                        "stage": "prepare" if args.prepare_only else mode, "available_cpus": cpus,
                        "cpu_capacity": cpu_capacity, "requested_threads": requested_threads,
+                       "selected_cells": sorted(selected),
                        "unsupported_full_t16": cpu_capacity < 16,
                        "harness_source_sha256": {name: sha(Path(__file__).with_name(name)) for name in ("cpu.py", "cpu_bench.cpp", "build_cpu.sh")},
                        "build": (args.build / "build-passport.txt").read_text().splitlines(),
@@ -208,6 +216,8 @@ def main():
         for codec in CODECS:
             archive, index = all_archives[codec]
             for threads in [count for count in requested_threads if count <= cpu_capacity]:
+                if f"full:{codec}:{threads}" not in selected:
+                    continue
                 before = load_state()
                 measured = run([args.build / "bin/cpu_bench", "full", codec, args.input, archive,
                                 threads, output, mode], capture=True, cpus=cpus[:threads])
@@ -229,6 +239,8 @@ def main():
                                 median_decode_ns=stat.median(means))
                 emit(receipt, item)
             for size in (4096, 65536):
+                if f"section:{codec}:{size}" not in selected:
+                    continue
                 offsets = requests(raw_bytes, size)
                 trace = args.work / f"offsets-{size}.txt"
                 trace.write_text("\n".join(str(offset) for offset in offsets) + "\n", encoding="ascii")
