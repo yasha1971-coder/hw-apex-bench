@@ -114,5 +114,45 @@ class ManifestRefreshTests(unittest.TestCase):
             self.assertEqual(before, target.read_bytes())
 
 
+
+class GenomicPresentationTests(unittest.TestCase):
+    def test_published_comparison_preserves_values_and_receipt_links(self):
+        import importlib.util
+        import re
+
+        root = Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location(
+            "nightly", root / "benchmarks/compressed-access/nightly.py")
+        nightly = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(nightly)
+
+        original = (root / nightly.TRUNK_REPORT).read_text(encoding="utf-8")
+        showcase = (root / "docs/SHOWCASE.md").read_text(encoding="utf-8")
+        site = nightly.trunk_presentation(root)
+
+        def table(text):
+            return [line for line in text.splitlines() if line.startswith("| ")][:14]
+
+        expected = table(original)
+        self.assertEqual(len(expected), 14)
+        self.assertTrue(expected[0].startswith("| Corpus | Codec | Stored B |"))
+        for page in (site, showcase):
+            with self.subTest(page=page[:40]):
+                rows = table(page)
+                self.assertEqual(sum(row.count(" · P1") for row in rows), 68)
+                self.assertEqual(sum(row.count("retry1.jsonl") + row.count("-retry]")
+                                     for row in rows), 4)
+                unlinked = [re.sub(r"\[([^\]]+) · P1\](?:\([^)]+\)|\[[^\]]+\])",
+                                   r"\1", row) for row in rows]
+                self.assertEqual(unlinked, expected)
+        self.assertLess(showcase.index("## Genomic storage on CPU and GPU"),
+                        showcase.index("## Capability map"))
+        for row in table(site):
+            for path, number in re.findall(
+                    r"/evidence/hw-trunk-gpu-1/([^/#]+)#L(\d+)\)", row):
+                receipt = root / nightly.TRUNK_REPORT.parent / path
+                self.assertTrue(receipt.is_file())
+                self.assertLessEqual(int(number), len(receipt.read_text(encoding="utf-8").splitlines()))
+
 if __name__ == "__main__":
     unittest.main()

@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import html
+import json
 import re
 import tarfile
 from datetime import datetime, timezone
@@ -14,7 +15,79 @@ ARCHIVE_SHA256 = 'f9f33a3e21fa5cabc84b5b832d36564da79bbf1e7378a289c1f52b215add9f
 ARCHIVE_SLUG = 'archive/verified-results-2026-11'
 GPU_REPORT = Path('evidence/hw-gpu-vram-1/RESULTS.md')
 TRUNK_REPORT = Path('evidence/hw-trunk-gpu-1/RESULTS.md')
+TRUNK_EVIDENCE_REVISION = '48397711738966e4cd7bea977ee8d6095a5eaac2'
 STAMP = re.compile(r'^Run started at ([^ ]+) UTC · ', re.M)
+
+
+def trunk_presentation(root):
+    """Add receipt links without changing the retained comparison's numbers."""
+    evidence = root / TRUNK_REPORT.parent
+    cpu_sources = {}
+    archive_sources = {}
+
+    def receipt_link(path, line):
+        return f'{REPOSITORY}/blob/{TRUNK_EVIDENCE_REVISION}/{TRUNK_REPORT.parent.as_posix()}/{path.name}#L{line}'
+
+    for corpus, stem in (('chr1.fa', 'chr1'), ('clean.fastq', 'fastq')):
+        initial = evidence / f'cpu-{stem}.jsonl'
+        archive_sources[corpus] = receipt_link(initial, 1)
+        retried = set()
+        for path in (initial, *sorted(evidence.glob(f'cpu-{stem}-retry*.jsonl'))):
+            for line, text in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+                row = json.loads(text)
+                kind = row['type']
+                if kind not in ('full', 'section'):
+                    continue
+                key = (corpus, row['codec'], kind, row['threads' if kind == 'full' else 'length'])
+                if path == initial:
+                    cpu_sources[key] = receipt_link(path, line)
+                else:
+                    passed = row['aa_pass'] if kind == 'full' else row['aa_p50_pass'] and row['aa_p99_pass']
+                    if row['load_pass'] and passed and key not in retried:
+                        cpu_sources[key] = receipt_link(path, line)
+                        retried.add(key)
+
+    gpu_sources = {}
+    gpu = evidence / 'gpu-public.json'
+    corpus = None
+    for line, text in enumerate(gpu.read_text(encoding='utf-8').splitlines(), 1):
+        group = re.fullmatch(r'    "(chr1\.fa|clean\.fastq)": \{', text)
+        if group:
+            corpus = group[1]
+        path = re.fullmatch(r'\s+"path": "([a-z0-9-]+)",', text)
+        if path and corpus:
+            gpu_sources[corpus, path[1]] = receipt_link(gpu, line)
+
+    labels = {'ACEAPEX v2 / 12': 'aceapex', 'BGZF / 3': 'bgzf', 'Zstd-seekable / 3': 'zstd',
+              'nvCOMP Zstd': 'nvcomp-zstd', 'nvCOMP LZ4': 'nvcomp-lz4', 'nvCOMP ANS': 'nvcomp-ans'}
+    lines = (root / TRUNK_REPORT).read_text(encoding='utf-8').splitlines()
+    for i, line in enumerate(lines):
+        if not line.startswith(('| chr1.fa |', '| clean.fastq |')):
+            continue
+        fields = [cell.strip() for cell in line.strip('|').split('|')]
+        if len(fields) != 12:
+            continue  # The separate input/identity passport is not a timing row.
+        corpus, codec = fields[0], labels[fields[1]]
+        archive = gpu_sources[corpus, codec + '-vram'] if codec.startswith('nvcomp-') else archive_sources[corpus]
+        sources = [archive, archive,
+                   cpu_sources.get((corpus, codec, 'full', 1)), cpu_sources.get((corpus, codec, 'full', 16)),
+                   gpu_sources.get((corpus, codec + '-vram')), gpu_sources.get((corpus, codec + '-pinned-h2d-decode')),
+                   cpu_sources.get((corpus, codec, 'section', 4096)), cpu_sources.get((corpus, codec, 'section', 65536)),
+                   gpu_sources.get((corpus, 'aceapex-range-4096')), gpu_sources.get((corpus, 'aceapex-range-65536'))]
+        for column, source in enumerate(sources, 2):
+            if re.search(r'\d', fields[column]):
+                if not source or (column >= 10 and codec != 'aceapex'):
+                    raise ValueError(f'missing genomic cell receipt: {corpus}, {codec}, column {column}')
+                fields[column] = f'[{fields[column]} · P1]({source})'
+        lines[i] = '| ' + ' | '.join(fields) + ' |'
+
+    introduction = [
+        '', '**Where ACEAPEX leads.** Smallest archive on both corpora and fastest measured CPU full decode at one thread on both corpora, plus sixteen threads on chr1.',
+        '', '**Where competitors lead.** BGZF and Zstd-seekable have lower measured CPU region latency on both corpora, and Zstd-seekable has the fastest measured CPU region access and sixteen-thread FASTQ full decode. All three measured nvCOMP codecs (Zstd, LZ4 and ANS) have lower H100 full-decode times than ACEAPEX on both corpora in both the resident and H2D-plus-decode paths. ANS has the lowest time in those H100 full-decode columns. ACEAPEX is the only measured H100 region reader here, so that column has no direct competitor verdict.',
+        '', f'**Evidence labels.** [P1]({REPOSITORY}/blob/{TRUNK_EVIDENCE_REVISION}/{TRUNK_REPORT.as_posix()}#passport-and-verification) indicates a measurement by this benchmark. P3 would indicate an external result. Every numeric comparison cell below links to its P1 receipt. No P3 numbers enter this table.',
+        '', '**Measurement scope.** Stored size is for the shared CPU/H100 ACEAPEX archive, the CPU BGZF/Zstd-seekable archives, or the indexed nvCOMP GPU batch container. CPU timings use the pinned library on EPYC 4344P in RAM, with an external frame dispatcher for Zstd-seekable at sixteen threads. H100 timings use the native pinned GPU library, initialized plans and either input resident in VRAM or H2D plus decode. Timed ACEAPEX CPU full decode includes XXH3, and H100 validation runs separately from the timed call.',
+    ]
+    return '\n'.join(lines[:1] + introduction + lines[1:]) + '\n'
 
 
 def prepare(root, summary, started, commit, run_id):
@@ -108,7 +181,7 @@ def site(root, archive, output):
         diagnostics += '\n\n' + gpu_diagnostics
     trunk = root / TRUNK_REPORT
     if trunk.exists():
-        text = trunk.read_text(encoding='utf-8')
+        text = trunk_presentation(root)
         trunk_body, trunk_diagnostics = separate_diagnostics(text)
         trunk_body = re.sub(r'^(#{1,3}) ', r'\1# ', trunk_body, flags=re.M)
 
@@ -121,9 +194,14 @@ def site(root, archive, output):
             if not resolved.is_relative_to(root.resolve()) or not resolved.exists():
                 raise ValueError(f'unknown genomic results link: {target}')
             resource = 'tree' if resolved.is_dir() else 'blob'
-            return f']({REPOSITORY}/{resource}/main/{resolved.relative_to(root.resolve()).as_posix()}{anchor}{fragment})'
+            return f']({REPOSITORY}/{resource}/{TRUNK_EVIDENCE_REVISION}/{resolved.relative_to(root.resolve()).as_posix()}{anchor}{fragment})'
 
-        body += render(re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_body))
+        genomic = render(re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_body))
+        previous = body.replace('<h1>', '<h2>', 1).replace('</h1>', '</h2>', 1)
+        body = ('<h1>Compressed Access Benchmark</h1>'
+                '<nav><a href="#genomics">Genomic comparison</a> · '
+                '<a href="#nightly">Earlier access and search results</a></nav>'
+                f'<section id="genomics">{genomic}</section><section id="nightly">{previous}</section>')
         diagnostics += '\n\n' + re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_diagnostics)
     archive_link = f'<p><a href="{ARCHIVE_SLUG}/index.html">Archive: verified results 2026-11</a></p>'
     details = f'<details><summary>Diagnostics</summary>{render(diagnostics)}</details>'
@@ -137,8 +215,9 @@ for (const cell of document.querySelectorAll('thead th')) {
 }
 for (const cell of document.querySelectorAll('tbody td')) {
   const label = cell.textContent.trim();
-  const number = label.replaceAll(',', '').replace(/%$/, '');
-  cell.dataset.key = number && Number.isFinite(Number(number)) ? number : label;
+  const sortLabel = / · P[13]$/.test(label) ? label.replace(/ · P[13]$/, '').split(' / ')[0] : label;
+  const number = sortLabel.replaceAll(',', '').replace(/%$/, '');
+  cell.dataset.key = number && Number.isFinite(Number(number)) ? number : sortLabel;
 }
 </script>"""
     (output / 'index.html').write_text(

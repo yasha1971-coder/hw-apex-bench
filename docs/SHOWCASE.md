@@ -2,12 +2,36 @@
 
 hw-apex-bench measures regional reads, exact search and reproducibility on compressed data. Read each table within its stated input, runner and configuration. If you maintain a codec, [add your codec](#add-your-codec) or tell us which workload would be useful to you.
 
+## Genomic storage on CPU and GPU
+
+**Same ACEAPEX v2 archive on CPU and H100, byte-exact on both.** Among the measured codecs ACEAPEX level 12 stores the fewest bytes on both chr1 and FASTQ. It leads full CPU decode at one thread on both and at sixteen threads on chr1. Zstd-seekable leads the measured CPU region latencies and full CPU decode at sixteen threads on FASTQ. ACEAPEX is slower than all three nvCOMP paths for full GPU decode in both timing modes. GPU region timings are recorded for ACEAPEX only.
+
+This is the accepted HW-TRUNK-GPU-1 snapshot, measured on the AMD EPYC 4344P and NVIDIA H100 80GB HBM3. ACEAPEX v2.9.2 level 12 uses the released CPU and GPU libraries. BGZF and Zstd-seekable use their stock libraries with the documented harness, including a frame dispatcher for Zstd-seekable t16. nvCOMP uses batched independent chunks. Archive sizes include mandatory indexes and container overhead. Block geometry follows the measured profiles. All numbers marked P1 come from our measurements, and each link opens the accepted numeric receipt. N/S denotes an unavailable tested path. Full decode is in ms, read latency is p50 / p99 in µs. CPU and GPU timing scopes have distinct passports. CPU full decode times include the checked XXH3 path, while GPU full decode times use prebuilt plans and flag 0 with a separate integrity check. H2D includes the pinned-host transfer.
+
+| Corpus | Codec | Stored B | Stored % | CPU full t1 ms | CPU full t16 ms | H100 full VRAM ms | H100 H2D + decode ms | CPU 4 KiB µs | CPU 64 KiB µs | H100 4 KiB µs | H100 64 KiB µs |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- |
+| chr1.fa | ACEAPEX v2 / 12 | [59,414,445 · P1][trunk-chr1] | [23.397 · P1][trunk-chr1] | [100.635 · P1][trunk-chr1-retry] | [24.798 · P1][trunk-chr1] | [12.813 · P1][trunk-h100] | [14.356 · P1][trunk-h100] | [431.212 / 642.432 · P1][trunk-chr1] | [439.460 / 879.871 · P1][trunk-chr1] | [7306.855 / 8985.102 · P1][trunk-h100] | [7312.502 / 9017.418 · P1][trunk-h100] |
+| chr1.fa | BGZF / 3 | [80,538,274 · P1][trunk-chr1] | [31.716 · P1][trunk-chr1] | [503.329 · P1][trunk-chr1] | [51.469 · P1][trunk-chr1] | N/S | N/S | [132.203 / 265.804 · P1][trunk-chr1] | [264.514 / 274.089 · P1][trunk-chr1] | N/S | N/S |
+| chr1.fa | Zstd-seekable / 3 | [80,693,943 · P1][trunk-chr1] | [31.777 · P1][trunk-chr1] | [201.049 · P1][trunk-chr1-retry] | [27.683 · P1][trunk-chr1] | N/S | N/S | [50.590 / 101.636 · P1][trunk-chr1] | [102.873 / 110.216 · P1][trunk-chr1] | N/S | N/S |
+| chr1.fa | nvCOMP Zstd | [80,119,664 · P1][trunk-h100] | [31.551 · P1][trunk-h100] | N/S | N/S | [7.450 · P1][trunk-h100] | [9.569 · P1][trunk-h100] | N/S | N/S | N/S | N/S |
+| chr1.fa | nvCOMP LZ4 | [165,324,800 · P1][trunk-h100] | [65.105 · P1][trunk-h100] | N/S | N/S | [4.950 · P1][trunk-h100] | [9.304 · P1][trunk-h100] | N/S | N/S | N/S | N/S |
+| chr1.fa | nvCOMP ANS | [91,112,704 · P1][trunk-h100] | [35.880 · P1][trunk-h100] | N/S | N/S | [0.277 · P1][trunk-h100] | [2.686 · P1][trunk-h100] | N/S | N/S | N/S | N/S |
+| clean.fastq | ACEAPEX v2 / 12 | [334,919,494 · P1][trunk-fastq] | [25.012 · P1][trunk-fastq] | [771.279 · P1][trunk-fastq] | [189.853 · P1][trunk-fastq-retry] | [56.677 · P1][trunk-h100] | [65.478 · P1][trunk-h100] | [1716.956 / 2639.564 · P1][trunk-fastq] | [1732.309 / 2829.059 · P1][trunk-fastq] | [52351.181 / 54626.950 · P1][trunk-h100] | [52402.351 / 54632.925 · P1][trunk-h100] |
+| clean.fastq | BGZF / 3 | [367,468,147 · P1][trunk-fastq] | [27.443 · P1][trunk-fastq] | [2548.798 · P1][trunk-fastq] | [254.525 · P1][trunk-fastq] | N/S | N/S | [120.561 / 246.122 · P1][trunk-fastq] | [242.976 / 267.141 · P1][trunk-fastq] | N/S | N/S |
+| clean.fastq | Zstd-seekable / 3 | [347,914,306 · P1][trunk-fastq] | [25.982 · P1][trunk-fastq] | [792.675 · P1][trunk-fastq] | [96.421 · P1][trunk-fastq] | N/S | N/S | [33.651 / 68.493 · P1][trunk-fastq-retry] | [69.561 / 77.831 · P1][trunk-fastq] | N/S | N/S |
+| clean.fastq | nvCOMP Zstd | [360,021,984 · P1][trunk-h100] | [26.887 · P1][trunk-h100] | N/S | N/S | [14.831 · P1][trunk-h100] | [24.327 · P1][trunk-h100] | N/S | N/S | N/S | N/S |
+| clean.fastq | nvCOMP LZ4 | [614,099,552 · P1][trunk-h100] | [45.861 · P1][trunk-h100] | N/S | N/S | [12.174 · P1][trunk-h100] | [28.383 · P1][trunk-h100] | N/S | N/S | N/S | N/S |
+| clean.fastq | nvCOMP ANS | [742,753,520 · P1][trunk-h100] | [55.469 · P1][trunk-h100] | N/S | N/S | [1.493 · P1][trunk-h100] | [21.084 · P1][trunk-h100] | N/S | N/S | N/S | N/S |
+
+[Full passport, SHA-256 identities, flags, verification and all timing boundaries][trunk-results] · [Monthly CPU refresh and GPU build preflight][trunk-monthly] · [Reproduction commands][trunk-method]. The monthly refresh is separate from this accepted machine-specific snapshot. GPU measurements require an owner-authorized run.
+
 ## Capability map
 
 ✓ = published check or measurement for the linked profile; ✗ = tested, did not meet the named condition; — = no result for this profile in the cited reports. A blank claim is not a statement about what a format can do. The sources in each row cover different workloads.
 
 | Codec or method | Region read | Search without full target decode | Parallel decode, one archive | GPU decode | Identical archive across tested threads and runners | One archive on CPU and GPU |
 |---|---|---|---|---|---|---|
+| ACEAPEX v2 / 12 | ✓ [P1][trunk-results] | — | ✓ [P1][trunk-results] | ✓ [P1][trunk-results] | — | ✓ [P1][trunk-results] |
 | ACEAPEX fast 3 | ✓ [region][region] | — | — | — | ✓ [archive][repro] | — |
 | ACEAPEX interactive 2 | ✓ [region][region] | — | — | — | ✓ [archive][repro] | — |
 | ACEAPEX (parallel pilot) | — | — | ✓ [pilot][pilot] | — | — | — |
@@ -18,7 +42,7 @@ hw-apex-bench measures regional reads, exact search and reproducibility on compr
 | panvram parse (refrel3) | — | ✓ [search][search] | — | — | ✗ [refrel3 archive differs on Ubuntu ARM64][repro] | — |
 | Your codec (community) | — | — | — | — | — | — |
 
-The parallel pilot reports its own pinned ACEAPEX configuration. For a separate open profile and external GPU runs, see [imported Colab evidence][gpu]. Those runs do not fill the planned GPU grid below.
+The parallel pilot reports its own pinned ACEAPEX configuration. For a separate open profile and external GPU runs, see [imported Colab evidence][gpu]. The accepted v2 CPU/H100 table above uses its own pinned configuration.
 
 ## Region read
 
@@ -65,7 +89,7 @@ The archive check compares stored size and SHA-256, separately from checking the
 
 ## Planned
 
-These are proposed comparison scopes. The parallel single-archive pilot remains available separately; no pilot or external GPU numbers are carried into this list.
+The accepted v2 table above covers G1–G3 and the compressed-transfer path from G4 on its two genomic inputs. The following scopes describe further comparisons. The parallel single-archive pilot remains available separately.
 
 - **G1 · One archive on CPU and GPU:** verify that both decoders return identical bytes.
 - **G2 · Decode in VRAM:** measure decode with compressed input and output resident on the GPU.
@@ -136,3 +160,12 @@ Code: [Apache-2.0][license]. Measurements: [CC BY 4.0][data-license]. Cite the [
 [data-license]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/evidence/LICENSE
 [citation]: https://github.com/yasha1971-coder/hw-apex-bench/blob/main/CITATION.cff
 [repro-run]: https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/48253676624
+
+[trunk-results]: https://github.com/yasha1971-coder/hw-apex-bench/blob/48397711738966e4cd7bea977ee8d6095a5eaac2/evidence/hw-trunk-gpu-1/RESULTS.md
+[trunk-chr1]: https://github.com/yasha1971-coder/hw-apex-bench/blob/48397711738966e4cd7bea977ee8d6095a5eaac2/evidence/hw-trunk-gpu-1/cpu-chr1.jsonl
+[trunk-chr1-retry]: https://github.com/yasha1971-coder/hw-apex-bench/blob/48397711738966e4cd7bea977ee8d6095a5eaac2/evidence/hw-trunk-gpu-1/cpu-chr1-retry1.jsonl
+[trunk-fastq]: https://github.com/yasha1971-coder/hw-apex-bench/blob/48397711738966e4cd7bea977ee8d6095a5eaac2/evidence/hw-trunk-gpu-1/cpu-fastq.jsonl
+[trunk-fastq-retry]: https://github.com/yasha1971-coder/hw-apex-bench/blob/48397711738966e4cd7bea977ee8d6095a5eaac2/evidence/hw-trunk-gpu-1/cpu-fastq-retry1.jsonl
+[trunk-h100]: https://github.com/yasha1971-coder/hw-apex-bench/blob/48397711738966e4cd7bea977ee8d6095a5eaac2/evidence/hw-trunk-gpu-1/gpu-public.json
+[trunk-monthly]: https://github.com/yasha1971-coder/hw-apex-bench/actions/workflows/trunk-gpu-monthly.yml
+[trunk-method]: https://github.com/yasha1971-coder/hw-apex-bench/blob/48397711738966e4cd7bea977ee8d6095a5eaac2/benchmarks/trunk-gpu/README.md
