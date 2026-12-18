@@ -6,7 +6,8 @@ jobs=${CPU_BUILD_JOBS:-2}
 mkdir -p "$work/src" "$work/bin"
 cd "$work/src"
 
-ace_pin=e2cb0463c30d6d3dcce7321cc0ac80f779a09b30
+ace_pin=${ACE_PIN:-e2cb0463c30d6d3dcce7321cc0ac80f779a09b30}
+[[ $ace_pin =~ ^[0-9a-f]{40}$ ]]
 zstd_pin=916e8e70b33317d469a41ee837e47317807815c8
 hts_version=1.22.1
 if [[ ! -d aceapex/.git ]]; then
@@ -55,8 +56,10 @@ c++ -std=c++17 -O3 -march=native -I"$ace/src" -I"$hts" -I"$zstd/lib" -I"$zstd/co
   "$here/cpu_bench.cpp" "$work/ace-api.o" "$work/ace-region.o" "$work/seek-compress.o" "$work/seek-decompress.o" \
   "$ace"/src/bwt/*.o "$ace/third_party/libsais/src/libsais.o" "$ace/build/zstd/libzstd.a" "$hts/libhts.a" \
   -lz -pthread -lm -o "$work/bin/cpu_bench"
+ace_version=$(sed -n 's/^#define ACEAPEX_VERSION_STRING "\([0-9.]*\)".*$/\1/p' "$ace/src/aceapex.h")
+[[ -n $ace_version ]]
 {
-  printf 'ACEAPEX 2.9.2 %s\nZstd 1.6.0 %s\nHTSlib %s\n' "$ace_pin" "$zstd_pin" "$hts_version"
+  printf 'ACEAPEX %s %s\nZstd 1.6.0 %s\nHTSlib %s\n' "$ace_version" "$ace_pin" "$zstd_pin" "$hts_version"
   cc --version | sed -n '1p'
   c++ --version | sed -n '1p'
   printf '%s\n' 'HTSlib source tar SHA-256 3dfa6eeb71db719907fe3ef7c72cb2ec9965b20b58036547c858c89b58c342f7' \

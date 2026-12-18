@@ -14,6 +14,7 @@ on:
       - 'benchmarks/trunk-gpu/**'
       - '.github/workflows/trunk-gpu-monthly.yml'
       - 'evidence/hw-trunk-gpu-1/**'
+      - 'evidence/hw-trunk-gpu-2/**'
 
 permissions:
   contents: read
@@ -24,6 +25,7 @@ concurrency:
 
 env:
   ACEAPEX_PIN: e2cb0463c30d6d3dcce7321cc0ac80f779a09b30
+  ACEAPEX_RA_PIN: e39a69600edc22ea075ae68fc1d7adfcd15c40c9
 
 jobs:
   preflight:
@@ -50,8 +52,10 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          python3 -m unittest discover -s benchmarks/trunk-gpu -p test_ra_results.py -v
           evidence=evidence/hw-trunk-gpu-1
           if [[ -f "$evidence/RESULTS.md" ]]; then
+            python3 benchmarks/trunk-gpu/test_ra_results.py
             python3 benchmarks/trunk-gpu/render_results.py \
               --cpu-chr1 "$evidence/cpu-chr1.jsonl" --cpu-fastq "$evidence/cpu-fastq.jsonl" \
               --cpu-chr1-retry "$evidence/cpu-chr1-retry1.jsonl" --cpu-fastq-retry "$evidence/cpu-fastq-retry1.jsonl" \
@@ -59,13 +63,43 @@ jobs:
               --output "$RUNNER_TEMP/trunk-preflight/recomputed.md"
             cmp "$evidence/RESULTS.md" "$RUNNER_TEMP/trunk-preflight/recomputed.md"
           fi
+          ra=evidence/hw-trunk-gpu-2
+          if [[ -f "$ra/RA_RESULTS.md" ]]; then
+            retries=()
+            shopt -s nullglob
+            for path in "$ra"/cpu-ra-chr1-retry*.jsonl; do retries+=(--cpu-chr1-retry "$path"); done
+            for path in "$ra"/cpu-ra-fastq-retry*.jsonl; do retries+=(--cpu-fastq-retry "$path"); done
+            python3 benchmarks/trunk-gpu/ra_results.py \
+              --baseline-dir "$evidence" --cpu-chr1 "$ra/cpu-ra-chr1.jsonl" --cpu-fastq "$ra/cpu-ra-fastq.jsonl" \
+              "${retries[@]}" --output "$RUNNER_TEMP/trunk-preflight/recomputed-ra.md"
+            cmp "$ra/RA_RESULTS.md" "$RUNNER_TEMP/trunk-preflight/recomputed-ra.md"
+          fi
+      - name: Build and verify the pinned RA CPU reader (free preflight)
+        id: ra-build
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f evidence/hw-trunk-gpu-2/RA_RESULTS.md ]]; then exit 0; fi
+          apt-get install -y -qq zlib1g-dev bzip2
+          mkdir -p /tmp/trunk-ra-preflight "$RUNNER_TEMP/trunk-preflight"
+          ACE_PIN="$ACEAPEX_RA_PIN" CPU_BUILD_JOBS=2 bash benchmarks/trunk-gpu/build_cpu.sh /tmp/trunk-ra-preflight \
+            2>&1 | tee "$RUNNER_TEMP/trunk-preflight/build-ra.log"
+          python3 -c 'from pathlib import Path; Path("/tmp/trunk-ra-preflight/fixture.bin").write_bytes(b"ACGTN verify region access\n" * 8192)'
+          digest=$(sha256sum /tmp/trunk-ra-preflight/fixture.bin | cut -d ' ' -f 1)
+          for stage in prepare-only check-only; do
+            python3 benchmarks/trunk-gpu/cpu.py --ace-ra --threads 1 \
+              --input /tmp/trunk-ra-preflight/fixture.bin --sha256 "$digest" \
+              --build /tmp/trunk-ra-preflight --work /tmp/trunk-ra-preflight/check \
+              --output "$RUNNER_TEMP/trunk-preflight/ra-$stage.jsonl" --$stage
+          done
       - name: Report admission status
         if: always()
         env:
           BUILD_OUTCOME: ${{ steps.build.outcome }}
+          RA_BUILD_OUTCOME: ${{ steps.ra-build.outcome }}
         shell: bash
         run: |
-          if [[ $BUILD_OUTCOME == success ]]; then
+          if [[ $BUILD_OUTCOME == success && $RA_BUILD_OUTCOME == success ]]; then
             echo 'Pinned build and CPU round trip passed. Any H100 run requires separate authorization.' >> "$GITHUB_STEP_SUMMARY"
           else
             echo 'Preflight failed. Retain the previous accepted table and investigate the build receipt.' >> "$GITHUB_STEP_SUMMARY"
@@ -97,12 +131,20 @@ jobs:
           sudo apt-get install -y -qq build-essential curl git python3 pkg-config zlib1g-dev
           CPU_BUILD_JOBS=2 bash benchmarks/trunk-gpu/build_cpu.sh "$RUNNER_TEMP/trunk-cpu-build" \
             2>&1 | tee "$RUNNER_TEMP/trunk-cpu-receipts/build.log"
+          if [[ -f evidence/hw-trunk-gpu-2/RA_RESULTS.md ]]; then
+            mkdir -p "$RUNNER_TEMP/trunk-cpu-ra-build"
+            ACE_PIN="$ACEAPEX_RA_PIN" CPU_BUILD_JOBS=2 HTSLIB_EXISTING="$RUNNER_TEMP/trunk-cpu-build/src/htslib-1.22.1" \
+              bash benchmarks/trunk-gpu/build_cpu.sh "$RUNNER_TEMP/trunk-cpu-ra-build" \
+              2>&1 | tee "$RUNNER_TEMP/trunk-cpu-receipts/build-ra.log"
+          fi
       - name: Fetch exact corpora and refresh CPU cells with A/A controls
         shell: bash
         run: |
           set -euo pipefail
+          ra=()
+          if [[ -f evidence/hw-trunk-gpu-2/RA_RESULTS.md ]]; then ra+=(--ra-build "$RUNNER_TEMP/trunk-cpu-ra-build"); fi
           python3 benchmarks/trunk-gpu/monthly_cpu.py --build "$RUNNER_TEMP/trunk-cpu-build" \
-            --work "$RUNNER_TEMP/trunk-cpu-work" --output "$RUNNER_TEMP/trunk-cpu-receipts"
+            --work "$RUNNER_TEMP/trunk-cpu-work" --output "$RUNNER_TEMP/trunk-cpu-receipts" "${ra[@]}"
       - name: Show accepted CPU-only rows and withheld cells
         if: always()
         shell: bash
