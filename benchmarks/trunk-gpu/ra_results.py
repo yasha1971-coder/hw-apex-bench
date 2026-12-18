@@ -138,6 +138,7 @@ def render(cpu_paths, baseline_dir, retries=((), ()), size_control=None):
              "| Corpus | Codec | Stored B | Stored % | CPU full t1 ms | CPU full t16 ms | H100 full VRAM ms | H100 H2D + decode ms | CPU 4 KiB µs | CPU 64 KiB µs | H100 4 KiB µs | H100 64 KiB µs |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- | --- |"]
     identities = []
+    forecasts = {}
     encoder_binaries = set()
     for corpus, path, retry_paths in zip(INPUTS, cpu_paths, retries):
         passport, values = ra_receipt(path, corpus, baseline_dir, retry_paths)
@@ -150,6 +151,11 @@ def render(cpu_paths, baseline_dir, retries=((), ()), size_control=None):
                  *[pair(values["section", "aceapex", width]["time"]) for width in WIDTHS], "N/S", "N/S"]
         lines.append("| " + " | ".join(cells) + " |")
         identities.append((corpus, archive["archive_sha256"], stored))
+        stem = "chr1" if corpus == "chr1.fa" else "fastq"
+        with (baseline_dir / f"cpu-{stem}.jsonl").open(encoding="utf-8") as source:
+            old = json.loads(source.readline())["archive_metadata"]["aceapex"]
+        previous = old["archive_bytes"] + old["index_bytes"]
+        forecasts[corpus] = (values["section", "aceapex", 4096]["time"], 100 * (stored - previous) / previous)
     lines += ["", "## RA passport and verification", "",
               "CPU: AMD EPYC 4344P, RAM archives, pinned core(s). All full decoded SHA-256 values match the original corpus. The 1,000 offset-list and decoded-range SHA-256 values "
               "match the retained default-profile measurements. CPU A/A and foreign-process boundary gates are identical. "
@@ -171,6 +177,18 @@ def render(cpu_paths, baseline_dir, retries=((), ()), size_control=None):
             default = control[corpus]
             before = default["archive_bytes"]
             lines.append(f"| {corpus} | {before:,} | `{default['archive_sha256']}` | {size:,} | {100 * (size - before) / before:+.3f} |")
+    (chr_p50, chr_p99), chr_growth = forecasts["chr1.fa"]
+    _, fastq_growth = forecasts["clean.fastq"]
+    hit = lambda passed: "HIT" if passed else "MISS"
+    numeric = lambda value: isinstance(value, (int, float))
+    chr_joint = hit(chr_p50 < 70 and chr_growth < 1) if numeric(chr_p50) else "INCONCLUSIVE"
+    chr_tail = hit(chr_p99 < 120) if numeric(chr_p99) else "INCONCLUSIVE"
+    lines += ["", "## Preregistered predictions", "",
+              f"- Coordinator point forecast, chr1 4 KiB p50 about 49 µs and size about +0.43%: observed {metric(chr_p50)} µs, "
+              f"{chr_growth:+.3f}% versus the original v2.9.2 snapshot; the same-source control above isolates the size effect when available.",
+              f"- HW P80: chr1 p50 <70 µs and original-snapshot stored-byte increase <1%: {chr_joint}.",
+              f"- HW P70: chr1 p99 <120 µs: {metric(chr_p99)} µs, {chr_tail}.",
+              f"- HW P75: FASTQ stored-byte increase >1% versus the original snapshot: {fastq_growth:+.3f}%, {hit(fastq_growth > 1)}."]
     links = ["[Preregistration](CALIBRATION.md)"]
     for path, retry_paths in zip(cpu_paths, retries):
         links.extend(f"[{receipt.name}]({receipt.name})" for receipt in (path, *retry_paths))
@@ -191,7 +209,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     args.output.write_text(render((args.cpu_chr1, args.cpu_fastq), args.baseline_dir,
-                                  (args.cpu_chr1_retry, args.cpu_fastq_retry), args.default_size_control), encoding="utf-8")
+                                  (args.cpu_chr1_retry, args.cpu_fastq_retry), args.default_size_control), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
