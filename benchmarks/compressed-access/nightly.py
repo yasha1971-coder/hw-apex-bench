@@ -84,7 +84,7 @@ def trunk_presentation(root):
         lines[i] = '| ' + ' | '.join(fields) + ' |'
 
     introduction = [
-        '', '**Where ACEAPEX leads.** Smallest archive on both corpora and fastest measured CPU full decode at one thread on both corpora, plus sixteen threads on chr1.',
+        '', f"**Where ACEAPEX leads.** Smallest archive on both corpora ([23.397% · P1]({archive_sources['chr1.fa']}) and [25.012% · P1]({archive_sources['clean.fastq']})), with the fastest measured CPU full decode at one thread on both corpora and sixteen threads on chr1.",
         '', '**Where competitors lead.** BGZF and Zstd-seekable have lower measured CPU region latency on both corpora, and Zstd-seekable has the fastest measured CPU region access and sixteen-thread FASTQ full decode. All three measured nvCOMP codecs (Zstd, LZ4 and ANS) have lower H100 full-decode times than ACEAPEX on both corpora in both the resident and H2D-plus-decode paths. ANS has the lowest time in those H100 full-decode columns. ACEAPEX is the only measured H100 region reader here, so that column has no direct competitor verdict.',
         '', f'**Evidence labels.** [P1]({REPOSITORY}/blob/{TRUNK_EVIDENCE_REVISION}/{TRUNK_REPORT.as_posix()}#passport-and-verification) indicates a measurement by this benchmark. P3 would indicate an external result. Every numeric comparison cell below links to its P1 receipt. No P3 numbers enter this table.',
         '', '**Measurement scope.** Stored size is for the shared CPU/H100 ACEAPEX archive, the CPU BGZF/Zstd-seekable archives, or the indexed nvCOMP GPU batch container. CPU timings use the pinned library on EPYC 4344P in RAM, with an external frame dispatcher for Zstd-seekable at sixteen threads. H100 timings use the native pinned GPU library, initialized plans and either input resident in VRAM or H2D plus decode. Timed ACEAPEX CPU full decode includes XXH3, and H100 validation runs separately from the timed call.',
@@ -343,7 +343,9 @@ def site(root, archive, output):
         previous = body.replace('<h1>', '<h2>', 1).replace('</h1>', '</h2>', 1)
         body = ('<h1>Compressed Access Benchmark</h1>'
                 '<nav><a href="#genomics">Genomic comparison</a> · '
-                '<a href="#nightly">Earlier access and search results</a></nav>'
+                '<a href="#nightly">Earlier access and search results</a> · '
+                f'<a href="{REPOSITORY}/blob/main/docs/SHOWCASE.md#genomic-storage-cpu-and-nvidia-h100--hw-trunk-gpu-1">Showcase</a> · '
+                f'<a href="{REPOSITORY}/blob/main/docs/DETAILS.md">Details and nightly history</a></nav>'
                 f'<section id="genomics">{genomic}</section><section id="nightly">{previous}</section>')
         diagnostics += '\n\n' + re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_diagnostics)
     archive_link = f'<p><a href="{ARCHIVE_SLUG}/index.html">Archive: verified results 2026-11</a></p>'

@@ -153,7 +153,7 @@ class RAReceiptTests(unittest.TestCase):
         self.assertIn("--ra", rows[1])
         self.assertIn("--ra", rows[8])
         self.assertEqual([row for row in rows if "--ra" not in row], comparison_table(original)[2])
-        self.assertEqual(combined.count(" · P1]("), 80)
+        self.assertEqual(sum(row.count(" · P1](") for row in rows), 80)
         self.assertEqual(combined.count("| Corpus | Codec | Stored B |"), 1)
 
 

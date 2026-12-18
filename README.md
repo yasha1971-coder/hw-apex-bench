@@ -1,8 +1,8 @@
-[Latest results (nightly)](docs/RESULTS/LATEST.md)
-
 # hw-apex-bench — Compressed Access Benchmark
 
-Measure random access into compressed data: density, region latency and decoded work, alongside full-file and batch costs.<br>[Benchmark showcase](docs/SHOWCASE.md)
+**ACEAPEX v2 / 12 stored 23.40% of chr1 and 25.01% of FASTQ, including required indexes.** For each input, the same SHA-256-identified archive decoded byte-exactly on AMD EPYC and NVIDIA H100.<br>[Combined genomic CPU/H100 table and receipts](docs/SHOWCASE.md#genomic-storage-cpu-and-nvidia-h100--hw-trunk-gpu-1)<br>**CPU region reads:** Zstd-seekable led at the original default profile. The separate level 12 `--ra` profile (64 KiB, source e39a696) leads both peers at 4 KiB and 64 KiB p50 and p99 on chr1, while Zstd-seekable retains lower latency on FASTQ. [Measured CPU profile and passport](evidence/hw-trunk-gpu-2/RA_RESULTS.md).<br>**H100:** all three measured nvCOMP paths completed full decode sooner in both timing modes. The original GPU results apply to the default profile; GPU region timings are available only for ACEAPEX, and GPU `--ra` is pending.<br>[Details: region reads, search, reproducibility and nightly history](docs/DETAILS.md)
+
+Measure random access into compressed data: density, region latency and decoded work, alongside full-file and batch costs.<br>[Benchmark showcase](docs/SHOWCASE.md) · [Latest results (nightly)](docs/RESULTS/LATEST.md)
 
 [lzbench](https://github.com/inikep/lzbench) and [TurboBench](https://github.com/powturbo/TurboBench) rank compressors by density and bulk throughput; [SeqBench](https://dl.acm.org/doi/10.1145/3698587.3701386) covers sequence compression; per-format seekable readers exist for gzip ([rapidgzip](https://pypi.org/project/rapidgzip/)), zstd ([zstdra](https://github.com/derijkp/zstdra), [seekable-zstd](https://github.com/3leaps/seekable-zstd)) and BGZF ([htslib bgzip](https://www.htslib.org/doc/bgzip.html)). None of them compares the cost of reading one region across formats at matched block sizes. That is what this measures.
 
