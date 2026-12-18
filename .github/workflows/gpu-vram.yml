@@ -6,6 +6,7 @@ on:
   pull_request:
     paths:
       - benchmarks/gpu-vram/**
+      - benchmarks/trunk-gpu-3/**
       - .github/workflows/gpu-vram.yml
   workflow_dispatch:
     inputs:
@@ -14,13 +15,21 @@ on:
         type: boolean
         default: false
       from_volume:
-        description: Repeat the pinned baseline on the designated network volume
+        description: Use the designated verified input volume
         type: boolean
         default: false
       trunk_table:
         description: Run the pinned ACEAPEX v2 genomics table
         type: boolean
         default: false
+      trunk_gpu_3:
+        description: Select the single authorized TRUNK-GPU-3 H100 matrix (or free preflight)
+        type: boolean
+        default: false
+      trunk_gpu_3_receipt_cert:
+        description: Base64 of the public RSA PEM certificate for private CMS receipt transfer
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -28,6 +37,7 @@ permissions:
 env:
   BENCH_BOOTSTRAP_SHA: 4c3b63778d0a68de013f44aca4b9327c3703b40a
   CUDA_IMAGE: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
+  TRUNK3_CODEC_SHA: 90f1879e90b5d2d46bc6076fc5f1bd6037d92878
 
 jobs:
   inspect:
@@ -60,9 +70,14 @@ jobs:
           RELEASE_TAG: ${{ github.event.client_payload.tag }}
           REPEAT_BASELINE: ${{ github.event_name == 'workflow_dispatch' && inputs.from_volume }}
           TRUNK_REQUEST: ${{ inputs.trunk_table || github.head_ref == 'codex/trunk-gpu-1' }}
+          TRUNK3_REQUEST: ${{ inputs.trunk_gpu_3 || github.head_ref == 'codex/trunk-gpu-3' || github.ref_name == 'codex/trunk-gpu-3' }}
         run: |
           set -euo pipefail
-          if [[ $TRUNK_REQUEST == true ]]; then
+          if [[ $TRUNK3_REQUEST == true ]]; then
+            [[ $TRUNK_REQUEST != true ]]
+            echo "codec_sha=$TRUNK3_CODEC_SHA" >> "$GITHUB_OUTPUT"
+            exit 0
+          elif [[ $TRUNK_REQUEST == true ]]; then
             echo 'codec_sha=e2cb0463c30d6d3dcce7321cc0ac80f779a09b30' >> "$GITHUB_OUTPUT"
             exit 0
           elif [[ $REPEAT_BASELINE == true ]]; then
@@ -89,6 +104,7 @@ jobs:
     needs: source
     outputs:
       trunk_verified: ${{ steps.compile.outputs.trunk_verified }}
+      trunk3_verified: ${{ steps.compile.outputs.trunk3_verified }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     container:
@@ -103,9 +119,20 @@ jobs:
         env:
           ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
           TRUNK_REQUEST: ${{ inputs.trunk_table || github.head_ref == 'codex/trunk-gpu-1' }}
+          TRUNK3_REQUEST: ${{ inputs.trunk_gpu_3 || github.head_ref == 'codex/trunk-gpu-3' || github.ref_name == 'codex/trunk-gpu-3' }}
         run: |
           set -euo pipefail
-          if [[ $TRUNK_REQUEST == true ]]; then
+          if [[ $TRUNK3_REQUEST == true ]]; then
+            [[ $ACEAPEX_GPU_SHA == "$TRUNK3_CODEC_SHA" ]]
+            for script in benchmarks/trunk-gpu-3/*.sh; do bash -n "$script"; done
+            bash benchmarks/trunk-gpu-3/build_gpu.sh "$ACEAPEX_GPU_SHA" /tmp/trunk-gpu-3-build | tee /tmp/trunk-gpu-3-build.log
+            test -x /tmp/trunk-gpu-3-build/arch3_gpu
+            test -x /tmp/trunk-gpu-3-build/trunk_nv_gpu
+            grep -Fxq 'TRUNK_GPU3_PREFLIGHT_PASS' /tmp/trunk-gpu-3-build.log
+            python3 -m py_compile benchmarks/trunk-gpu-3/verify_gpu3.py
+            python3 -m unittest discover -s benchmarks/trunk-gpu-3 -p test_verify_gpu3.py -v
+            echo 'trunk3_verified=true' >> "$GITHUB_OUTPUT"
+          elif [[ $TRUNK_REQUEST == true ]]; then
             bash benchmarks/trunk-gpu/build_gpu.sh "$ACEAPEX_GPU_SHA" /tmp/trunk-gpu-build
             test -x /tmp/trunk-gpu-build/trunk_ace_gpu
             test -x /tmp/trunk-gpu-build/trunk_nv_gpu
@@ -127,7 +154,7 @@ jobs:
     if: >-
       github.repository == 'yasha1971-coder/hw-apex-bench' && github.run_attempt == 1 && (
         github.event_name == 'workflow_dispatch' && github.ref_name == 'main' &&
-        github.actor == github.repository_owner && inputs.rent_h100 && !inputs.trunk_table
+        github.actor == github.repository_owner && inputs.rent_h100 && !inputs.trunk_table && !inputs.trunk_gpu_3
       )
     runs-on: ubuntu-24.04
     timeout-minutes: 175
@@ -169,7 +196,7 @@ jobs:
       github.repository == 'yasha1971-coder/hw-apex-bench' &&
       github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
       github.actor == github.repository_owner && inputs.trunk_table &&
-      inputs.rent_h100 && inputs.from_volume && needs.preflight.outputs.trunk_verified == 'true' &&
+      !inputs.trunk_gpu_3 && inputs.rent_h100 && inputs.from_volume && needs.preflight.outputs.trunk_verified == 'true' &&
       (github.ref_name == 'main' || github.ref_name == 'codex/trunk-gpu-1') &&
       needs.source.outputs.codec_sha == 'e2cb0463c30d6d3dcce7321cc0ac80f779a09b30'
     runs-on: ubuntu-24.04
@@ -199,3 +226,96 @@ jobs:
           name: trunk-gpu-receipt
           path: trunk-gpu-receipt/
           if-no-files-found: error
+
+  trunk3_h100:
+    needs: [source, preflight]
+    if: >-
+      github.repository == 'yasha1971-coder/hw-apex-bench' &&
+      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
+      github.actor == github.repository_owner && github.ref_name == 'codex/trunk-gpu-3' &&
+      inputs.trunk_gpu_3 && !inputs.trunk_table && inputs.rent_h100 && inputs.from_volume &&
+      inputs.trunk_gpu_3_receipt_cert != '' && needs.preflight.outputs.trunk3_verified == 'true' &&
+      needs.source.outputs.codec_sha == '90f1879e90b5d2d46bc6076fc5f1bd6037d92878'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 175
+    concurrency:
+      group: hw-gpu-vram-h100
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Validate the public recipient before any rental
+        env:
+          RECEIPT_CERT_B64: ${{ inputs.trunk_gpu_3_receipt_cert }}
+        run: |
+          set -euo pipefail
+          umask 077
+          cert="$RUNNER_TEMP/trunk3-recipient.pem"
+          printf '%s' "$RECEIPT_CERT_B64" | base64 --decode > "$cert"
+          [[ $(sha256sum "$cert" | cut -d ' ' -f 1) == 162c1efcd83c92a4ef3108ae42579c707faba0429c7a93f62e977df3429f602e ]]
+          [[ $(grep -c '^-----BEGIN CERTIFICATE-----$' "$cert") == 1 ]]
+          [[ $(grep -c '^-----BEGIN ' "$cert") == 1 ]]
+          openssl x509 -in "$cert" -noout -checkend 0 > /dev/null
+          printf 'receipt encryption preflight' | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out /dev/null -recip "$cert"
+      - name: Run one bounded H100 genomics matrix
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+          ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir trunk-gpu-3-private
+          python3 benchmarks/gpu-vram/runpod.py --worker trunk-gpu-3 --image "$CUDA_IMAGE" --benchmark-sha "$GITHUB_SHA" \
+            --codec-sha "$ACEAPEX_GPU_SHA" --owner "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output trunk-gpu-3-private/runpod \
+            --volume-id-sha256 07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130 \
+            > trunk-gpu-3-private/controller.log 2>&1
+      - name: Verify the private receipt (including teardown)
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 benchmarks/trunk-gpu-3/verify_gpu3.py trunk-gpu-3-private/runpod/receipt.tar.gz \
+            trunk-gpu-3-private/runpod/lifecycle.json trunk-gpu-3-private/runpod/verified.json --benchmark-sha "$GITHUB_SHA" \
+            > trunk-gpu-3-private/verification.log 2>&1
+      - name: Seal private raw receipt and lifecycle
+        id: seal
+        if: always()
+        run: |
+          set -euo pipefail
+          umask 077
+          test -d trunk-gpu-3-private
+          cert="$RUNNER_TEMP/trunk3-recipient.pem"
+          test -s "$cert"
+          bundle="$RUNNER_TEMP/trunk3-private.tar.gz"
+          trap 'rm -f -- "$bundle"' EXIT
+          tar -czf "$bundle" trunk-gpu-3-private
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$bundle" \
+            -out "$RUNNER_TEMP/trunk-gpu-3-receipt.cms" -recip "$cert"
+          digest=$(sha256sum "$RUNNER_TEMP/trunk-gpu-3-receipt.cms" | cut -d ' ' -f 1)
+          echo "Encrypted private receipt SHA-256: $digest"
+      - name: Report only receipt status and expenditure
+        if: always()
+        run: |
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json, math
+          from pathlib import Path
+          path = Path('trunk-gpu-3-private/runpod/lifecycle.json')
+          try:
+              life = json.loads(path.read_text(encoding='utf-8'))
+          except (OSError, ValueError):
+              print('RunPod lifecycle receipt unavailable.')
+          else:
+              print('RunPod deletion confirmed.' if life.get('confirmed_deleted') is True else 'RunPod deletion not confirmed.')
+              cost = life.get('reported_compute_cost_upper_estimate_usd')
+              if type(cost) in (int, float) and math.isfinite(cost) and cost >= 0:
+                  print(f'Compute upper estimate: USD {cost:.6f}.')
+              else:
+                  print('Compute expenditure unavailable.')
+          PY
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always() && steps.seal.outcome == 'success'
+        with:
+          name: trunk-gpu-3-sealed-receipt
+          path: ${{ runner.temp }}/trunk-gpu-3-receipt.cms
+          if-no-files-found: error
+          retention-days: 7
