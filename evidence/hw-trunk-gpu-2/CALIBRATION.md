@@ -18,3 +18,7 @@ Reference: [HW-TRUNK-GPU-1 results and passport](../hw-trunk-gpu-1/RESULTS.md), 
 ## Scope amendment (18 Dec 2026)
 
 By owner direction, accepted step 2 starts after upstream --ra has been merged. Pre-merge candidate receipts are retained separately. This first-step PR presents only the previously accepted HW-TRUNK-GPU-1 snapshot. Predictions and measurement gates above remain the registered ones.
+
+## Upstream merge receipt (18 Dec 2026)
+
+ACEAPEX PR [#133](https://github.com/yasha1971-coder/aceapex/pull/133) merged into `dev` at 2026-12-18T10:07:48Z as commit `9bb3900f7bed45fcc9780db5c75c3cce2ad0c952`, with parents `95a4b14597f2c41938b5e1704a0dd657105fcb17` and `e39a69600edc22ea075ae68fc1d7adfcd15c40c9`. The merge commit and measured second parent have the identical Git tree `f6b421ae54c8f585c77f4962f7e9c10b32b0b596`. The recorded pre-merge CPU binaries and receipts remain the measurement passport; the merged source tree satisfies the admission gate. No timing is repeated and no binary identity is inferred for a different build. GPU performance for the RA profile remains unmeasured.

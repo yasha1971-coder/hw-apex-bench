@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import html
 import json
+import os
 import re
 import tarfile
 from datetime import datetime, timezone
@@ -16,6 +17,7 @@ ARCHIVE_SLUG = 'archive/verified-results-2026-11'
 GPU_REPORT = Path('evidence/hw-gpu-vram-1/RESULTS.md')
 TRUNK_REPORT = Path('evidence/hw-trunk-gpu-1/RESULTS.md')
 TRUNK_EVIDENCE_REVISION = '48397711738966e4cd7bea977ee8d6095a5eaac2'
+RA_REPORT = Path('evidence/hw-trunk-gpu-2/RA_RESULTS.md')
 STAMP = re.compile(r'^Run started at ([^ ]+) UTC · ', re.M)
 
 
@@ -90,6 +92,144 @@ def trunk_presentation(root):
     return '\n'.join(lines[:1] + introduction + lines[1:]) + '\n'
 
 
+def ra_presentation(root, revision='main'):
+    """Keep the new CPU-only profile separate and link every accepted numeric cell."""
+    report = root / RA_REPORT
+    if not report.is_file():
+        return ''
+    base = f'{REPOSITORY}/blob/{revision}/{RA_REPORT.parent.as_posix()}'
+    cell_sources, archive_sources = {}, {}
+    for corpus, stem in (('chr1.fa', 'chr1'), ('clean.fastq', 'fastq')):
+        initial = report.parent / f'cpu-ra-{stem}.jsonl'
+        archive_sources[corpus] = f'{base}/{initial.name}#L1'
+        retried = set()
+        for path in (initial, *sorted(report.parent.glob(f'cpu-ra-{stem}-retry*.jsonl'))):
+            for line, text in enumerate(path.read_text(encoding='utf-8').splitlines(), 1):
+                row = json.loads(text)
+                kind = row['type']
+                if kind not in ('full', 'section'):
+                    continue
+                key = (corpus, kind, row['threads' if kind == 'full' else 'length'])
+                link = f'{base}/{path.name}#L{line}'
+                if path == initial:
+                    cell_sources[key] = link
+                else:
+                    passed = row['aa_pass'] if kind == 'full' else row['aa_p50_pass'] and row['aa_p99_pass']
+                    if row['load_pass'] and passed and key not in retried:
+                        cell_sources[key] = link
+                        retried.add(key)
+
+    rows = report.read_text(encoding='utf-8').splitlines()
+    for index, line in enumerate(rows):
+        if not line.startswith(('| chr1.fa |', '| clean.fastq |')):
+            continue
+        fields = [cell.strip() for cell in line.strip('|').split('|')]
+        corpus = fields[0]
+        if len(fields) == 5 and fields[2].startswith('`'):
+            control = f'{base}/default-size-control.json'
+            for column, source in ((1, control), (3, archive_sources[corpus]), (4, control)):
+                fields[column] = f'[{fields[column]} · P1]({source})'
+            rows[index] = '| ' + ' | '.join(fields) + ' |'
+            continue
+        if len(fields) != 12:
+            continue
+        sources = {2: archive_sources[corpus], 3: archive_sources[corpus],
+                   4: cell_sources[corpus, 'full', 1], 5: cell_sources[corpus, 'full', 16],
+                   8: cell_sources[corpus, 'section', 4096], 9: cell_sources[corpus, 'section', 65536]}
+        for column in range(2, 12):
+            if re.search(r'\d', fields[column]):
+                if column not in sources:
+                    raise ValueError(f'RA table has no P1 source for {corpus}, column {column}')
+                fields[column] = f'[{fields[column]} · P1]({sources[column]})'
+        rows[index] = '| ' + ' | '.join(fields) + ' |'
+
+    def link_to_source(match):
+        target = match[1]
+        if target.startswith(('#', 'https://', 'http://')):
+            return match[0]
+        if (report.parent / target).is_file() and Path(target).name == target:
+            return f']({base}/{target})'
+        raise ValueError(f'unknown RA results link: {target}')
+
+    return re.sub(r'\]\(([^)]+)\)', link_to_source, '\n'.join(rows)) + '\n'
+
+
+def comparison_table(text):
+    """Split the first 12-column comparison table from its two passports."""
+    before, marker, table = text.partition('\n| Corpus | Codec | Stored B |')
+    if not marker:
+        raise ValueError('genomic comparison table missing')
+    table, separator, after = (marker[1:] + table).partition('\n\n')
+    if not separator:
+        raise ValueError('genomic comparison table lacks its passport')
+    lines = table.splitlines()
+    if any(len(line.strip('|').split('|')) != 12 for line in lines):
+        raise ValueError('genomic comparison does not have 12 columns')
+    return before, lines[:2], lines[2:], after
+
+
+def ra_region_leads(rows):
+    """Find strict displayed latency leads; equal rounded values make no verdict."""
+    fields = [[cell.strip() for cell in row.strip('|').split('|')] for row in rows]
+    leads = []
+
+    def numeric_pair(field):
+        match = re.match(r'^\[([^]]+) · P1\]\(', field)
+        if not match:
+            return (None, None)
+        return tuple(float(value) if re.fullmatch(r'\d+\.\d+', value) else None for value in match[1].split(' / '))
+
+    for corpus in ('chr1.fa', 'clean.fastq'):
+        part = [row for row in fields if row[0] == corpus]
+        ra = next(row for row in part if row[1] == 'ACEAPEX v2 / 12 --ra (64 KiB)')
+        for column, width in ((8, '4 KiB'), (9, '64 KiB')):
+            for percentile, index in (('p50', 0), ('p99', 1)):
+                candidate = numeric_pair(ra[column])[index]
+                peers = [numeric_pair(row[column])[index] for row in part if row is not ra]
+                peers = [value for value in peers if value is not None]
+                if candidate is not None and peers and candidate < min(peers):
+                    leads.append(f'{corpus} {width} {percentile}')
+    return leads
+
+
+def combined_trunk_presentation(root, revision='main'):
+    """Insert the two accepted RA rows while retaining both measured passports."""
+    baseline = trunk_presentation(root)
+    ra = ra_presentation(root, revision)
+    if not ra:
+        return baseline
+    before, header, old_rows, old_passport = comparison_table(baseline)
+    ra_intro, ra_header, ra_rows, ra_passport = comparison_table(ra)
+    if header != ra_header or len(old_rows) != 12 or len(ra_rows) != 2:
+        raise ValueError('unexpected genomic comparison shape')
+    by_corpus = {}
+    for row in ra_rows:
+        corpus, label, *_ = [cell.strip() for cell in row.strip('|').split('|')]
+        if label != 'ACEAPEX v2 / 12 --ra (64 KiB)' or corpus in by_corpus:
+            raise ValueError('unexpected or duplicate RA row')
+        by_corpus[corpus] = row
+    combined = []
+    for row in old_rows:
+        combined.append(row)
+        corpus, label, *_ = [cell.strip() for cell in row.strip('|').split('|')]
+        if label == 'ACEAPEX v2 / 12':
+            combined.append(by_corpus.pop(corpus))
+    if by_corpus or len(combined) != 14:
+        raise ValueError('missing accepted RA row placement')
+    before = before.replace(' · HW-TRUNK-GPU-1\n', ' · HW-TRUNK-GPU-1 and HW-TRUNK-GPU-2\n', 1)
+    before = before.replace('**Where ACEAPEX leads.**', '**Default-profile snapshot, where ACEAPEX leads.**', 1)
+    before = before.replace('**Where competitors lead.**', '**Default-profile snapshot, where competitors lead.**', 1)
+    before = before.replace('**Measurement scope.**', '**Default-profile measurement scope.**', 1)
+    before = before.replace('One SHA-256-identified ACEAPEX v2 archive per corpus',
+                            'In the default-profile snapshot, one SHA-256-identified ACEAPEX v2 archive per corpus', 1)
+    intro = ra_intro.partition('\n')[2].strip()
+    leads = ra_region_leads(combined)
+    note = ('\n\nThe RA row has the lowest displayed accepted CPU latency for ' + ', '.join(leads) + '.'
+            if leads else '')
+    return ('\n\n'.join((before.rstrip(), '**Region-access profile addition.** ' + intro + note,
+                        '\n'.join(header + combined), ra_passport.strip(), old_passport.strip())) + '\n')
+
+
 def prepare(root, summary, started, commit, run_id):
     run = datetime.fromisoformat(started.replace('Z', '+00:00'))
     if run.tzinfo is None or not re.fullmatch(r'[0-9a-f]{40}', commit) or not re.fullmatch(r'[1-9][0-9]*', run_id):
@@ -116,6 +256,8 @@ def prepare(root, summary, started, commit, run_id):
         snapshot += f' · [H100 and CPU thread results]({REPOSITORY}/blob/main/{GPU_REPORT.as_posix()})'
     if (root / TRUNK_REPORT).is_file():
         snapshot += f' · [Genomic storage, CPU and H100 results]({REPOSITORY}/blob/main/{TRUNK_REPORT.as_posix()})'
+    if (root / RA_REPORT).is_file():
+        snapshot += f' · [Genomic CPU region-access profile]({REPOSITORY}/blob/main/{RA_REPORT.as_posix()})'
     snapshot += '\n' + body
     if latest.exists():
         previous = STAMP.search(latest.read_text(encoding='utf-8'))
@@ -181,7 +323,7 @@ def site(root, archive, output):
         diagnostics += '\n\n' + gpu_diagnostics
     trunk = root / TRUNK_REPORT
     if trunk.exists():
-        text = trunk_presentation(root)
+        text = combined_trunk_presentation(root, os.environ.get('GITHUB_SHA', 'main'))
         trunk_body, trunk_diagnostics = separate_diagnostics(text)
         trunk_body = re.sub(r'^(#{1,3}) ', r'\1# ', trunk_body, flags=re.M)
 
