@@ -329,9 +329,9 @@ def render_readme(rows):
     evidence = 'evidence/hwab-pick-3-20261106/t2t_chrX.fa/pick.md'
     table = (Path(__file__).resolve().parents[1] / evidence).read_text()
     table = '\n'.join(line.replace('|  |', '| dominated |') for line in table.splitlines() if '| n/a |' not in line) + '\n'
-    return ("[Latest results (nightly)](docs/RESULTS/LATEST.md)\n\n"
-            "# hw-apex-bench — Compressed Access Benchmark\n\n"
-            "Measure random access into compressed data: density, region latency and decoded work, alongside full-file and batch costs.<br>[Benchmark showcase](docs/SHOWCASE.md)\n\n"
+    return ("# hw-apex-bench — Compressed Access Benchmark\n\n"
+            "**ACEAPEX v2 / 12 stored 23.40% of chr1 and 25.01% of FASTQ, including required indexes.** For each input, the same SHA-256-identified archive decoded byte-exactly on AMD EPYC and NVIDIA H100.<br>[Full HW-TRUNK-GPU-1 table and receipts](docs/SHOWCASE.md#genomic-storage-cpu-and-nvidia-h100--hw-trunk-gpu-1)<br>**Trade-offs:** Zstd-seekable had lower measured CPU region latency on both inputs. All three measured nvCOMP paths completed full H100 decode sooner in both timing modes. GPU region timings are available only for ACEAPEX in this run.<br>**In progress:** a separate region-read profile; not part of this comparison.<br>[Details: region reads, search, reproducibility and nightly history](docs/DETAILS.md)\n\n"
+            "Measure random access into compressed data: density, region latency and decoded work, alongside full-file and batch costs.<br>[Benchmark showcase](docs/SHOWCASE.md) · [Latest results (nightly)](docs/RESULTS/LATEST.md)\n\n"
             '[lzbench](https://github.com/inikep/lzbench) and [TurboBench](https://github.com/powturbo/TurboBench) rank compressors by density and bulk throughput; [SeqBench](https://dl.acm.org/doi/10.1145/3698587.3701386) covers sequence compression; per-format seekable readers exist for gzip ([rapidgzip](https://pypi.org/project/rapidgzip/)), zstd ([zstdra](https://github.com/derijkp/zstdra), [seekable-zstd](https://github.com/3leaps/seekable-zstd)) and BGZF ([htslib bgzip](https://www.htslib.org/doc/bgzip.html)). None of them compares the cost of reading one region across formats at matched block sizes. That is what this measures.\n\n' +
             "## Quick start" + quick +
             "## Limitations\n\n"

@@ -125,6 +125,14 @@ def site(root, archive, output):
 
         body += render(re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_body))
         diagnostics += '\n\n' + re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_diagnostics)
+    genomic_overview = (
+        "**ACEAPEX v2 / 12 stored 23.40% of chr1 and 25.01% of FASTQ, including required indexes.** For each input, the same SHA-256-identified archive decoded byte-exactly on AMD EPYC and NVIDIA H100.\n\n"
+        "[Full HW-TRUNK-GPU-1 table and receipts](https://github.com/yasha1971-coder/hw-apex-bench/blob/main/docs/SHOWCASE.md#genomic-storage-cpu-and-nvidia-h100--hw-trunk-gpu-1)\n\n"
+        "**Trade-offs:** Zstd-seekable had lower measured CPU region latency on both inputs. All three measured nvCOMP paths completed full H100 decode sooner in both timing modes. GPU region timings are available only for ACEAPEX in this run.\n\n"
+        "**In progress:** a separate region-read profile; not part of this comparison.\n\n"
+        "[Details: region reads, search, reproducibility and nightly history](https://github.com/yasha1971-coder/hw-apex-bench/blob/main/docs/DETAILS.md)\n\n"
+    )
+    overview = f'<section aria-label="Genomic comparison">{render(genomic_overview)}</section>'
     archive_link = f'<p><a href="{ARCHIVE_SLUG}/index.html">Archive: verified results 2026-11</a></p>'
     details = f'<details><summary>Diagnostics</summary>{render(diagnostics)}</details>'
     sortable_headers = """<script>
@@ -152,7 +160,7 @@ for (const cell of document.querySelectorAll('tbody td')) {
         'th button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}'
         'th[aria-sort="ascending"] button::after{content:" ↑"}'
         'th[aria-sort="descending"] button::after{content:" ↓"}</style>'
-        f'<body><main>{body}{details}{archive_link}</main>{sortable_headers}{SORT}\n',
+        f'<body><main>{overview}{body}{details}{archive_link}</main>{sortable_headers}{SORT}\n',
         encoding='utf-8',
     )
 
