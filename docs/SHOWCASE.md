@@ -4,10 +4,6 @@
 
 **ACEAPEX v2 / 12 stored 23.40% of chr1 and 25.01% of FASTQ, including required indexes.** For each input, the same SHA-256-identified archive decoded byte-exactly on AMD EPYC and NVIDIA H100. [Results and verification][trunk-results]
 
-**Trade-offs:** Zstd-seekable had lower measured CPU region latency on both inputs. All three measured nvCOMP paths completed full H100 decode sooner in both timing modes. GPU region timings are available only for ACEAPEX in this run.
-
-**In progress:** a separate region-read profile; not measured in this table.
-
 [Region read, search, reproducibility and nightly history](DETAILS.md) · [Add your codec](DETAILS.md#add-your-codec)
 
 Stored sizes include required indexes and container overhead. Full decode is in ms; region p50 / p99 is in µs. `N/S` marks an unavailable path in this test. Links marked P1 open the measured receipts. [Timing boundaries and hardware](DETAILS.md#hw-trunk-gpu-1-method).
@@ -27,13 +23,16 @@ Stored sizes include required indexes and container overhead. Full decode is in 
 | clean.fastq | nvCOMP LZ4 | [614,099,552 · P1][trunk-h100] | [45.861 · P1][trunk-h100] | N/S | N/S | [12.174 · P1][trunk-h100] | [28.383 · P1][trunk-h100] | N/S | N/S | N/S | N/S |
 | clean.fastq | nvCOMP ANS | [742,753,520 · P1][trunk-h100] | [55.469 · P1][trunk-h100] | N/S | N/S | [1.493 · P1][trunk-h100] | [21.084 · P1][trunk-h100] | N/S | N/S | N/S | N/S |
 
+**Trade-offs:** Zstd-seekable had lower measured CPU region latency on both inputs. All three measured nvCOMP paths completed full H100 decode sooner in both timing modes. GPU region timings are available only for ACEAPEX in this run.
+
+**In progress:** a separate region-read profile; not measured in this table.
+
 ## Capability map
 
 ✓ = published check or measurement for the linked profile; ✗ = tested, did not meet the named condition; — = no result for this profile in the cited reports. A blank claim is not a statement about what a format can do. The sources in each row cover different workloads.
 
 | Codec or method | Region read | Search without full target decode | Parallel decode, one archive | GPU decode | Identical archive across tested threads and runners | One archive on CPU and GPU |
 |---|---|---|---|---|---|---|
-| ACEAPEX v2 / 12 | ✓ [P1][trunk-results] | — | ✓ [P1][trunk-results] | ✓ [P1][trunk-results] | — | ✓ [P1][trunk-results] |
 | ACEAPEX v2 / 12 | ✓ [CPU and H100][trunk-results] | — | ✓ [CPU decode][trunk-results] | ✓ [H100 receipt][trunk-h100] | — | ✓ [archive SHA-256][trunk-results] |
 | ACEAPEX fast 3 | ✓ [region][region] | — | — | — | ✓ [archive][repro] | — |
 | ACEAPEX interactive 2 | ✓ [region][region] | — | — | — | ✓ [archive][repro] | — |
