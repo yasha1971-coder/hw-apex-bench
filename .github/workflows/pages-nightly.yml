@@ -6,6 +6,8 @@ on:
     paths:
       - 'docs/RESULTS/LATEST.md'
       - 'evidence/hw-gpu-vram-1/RESULTS.md'
+      - 'evidence/hw-trunk-gpu-1/RESULTS.md'
+      - 'benchmarks/compressed-access/nightly.py'
   schedule:
     - cron: '43 21 * * *'
   workflow_dispatch:
@@ -32,7 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           identity=$(
-            for path in docs/RESULTS/LATEST.md evidence/hw-gpu-vram-1/RESULTS.md benchmarks/compressed-access/nightly.py; do
+            for path in docs/RESULTS/LATEST.md evidence/hw-gpu-vram-1/RESULTS.md evidence/hw-trunk-gpu-1/RESULTS.md benchmarks/compressed-access/nightly.py; do
               gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$GITHUB_SHA" --jq '.sha' || exit 1
             done | sha256sum | cut -d ' ' -f 1
           )

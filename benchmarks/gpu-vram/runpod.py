@@ -82,13 +82,15 @@ def api(key, method, route, expected, data=None):
         raise RuntimeError(f'Runpod {method} returned HTTP {status} with an invalid JSON body') from exc
 
 
-def create_request(name, image, benchmark_sha, codec_sha, receipt_key, stop_at, volume_id=None):
+def create_request(name, image, benchmark_sha, codec_sha, receipt_key, stop_at, volume_id=None, worker_name='gpu-vram'):
     if not re.fullmatch(r'nvidia/cuda:[\w.-]+@sha256:[0-9a-f]{64}', image):
         raise ValueError('CUDA image must be pinned by digest')
     if not all(re.fullmatch(r'[0-9a-f]{40}', sha) for sha in (benchmark_sha, codec_sha)):
         raise ValueError('full source commits are required')
     source = f'https://codeload.github.com/yasha1971-coder/hw-apex-bench/tar.gz/{benchmark_sha}'
-    worker = shlex.join(['bash', '-e', 'code/benchmarks/gpu-vram/worker.sh', codec_sha, benchmark_sha])
+    if worker_name not in {'gpu-vram', 'trunk-gpu'}:
+        raise ValueError('unsupported benchmark worker')
+    worker = shlex.join(['bash', '-e', f'code/benchmarks/{worker_name}/worker.sh', codec_sha, benchmark_sha])
     shell = ('unset RUNPOD_API_KEY; cd /root; mkdir code; '
              'apt-get update -qq; apt-get install -y -qq ca-certificates curl; '
              f'curl -fsSL --retry 3 --max-time 300 {shlex.quote(source)} '
@@ -232,7 +234,8 @@ def run(args, key):
     deadline = time.monotonic() + 156 * 60
     name = f'hw-gpu-vram-{args.owner}-{secrets.token_hex(5)}'
     receipt_key = secrets.token_urlsafe(32)
-    request = create_request(name, args.image, args.benchmark_sha, args.codec_sha, receipt_key, stop_at, volume_id)
+    worker_name = getattr(args, 'worker', 'gpu-vram')
+    request = create_request(name, args.image, args.benchmark_sha, args.codec_sha, receipt_key, stop_at, volume_id, worker_name)
     pod_id = None
     ownership_uncertain = False
     confirmed_deleted = False
@@ -292,6 +295,7 @@ def main():
     parser.add_argument('--codec-sha')
     parser.add_argument('--owner', help='GitHub run ID and attempt')
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--worker', choices=('gpu-vram', 'trunk-gpu'), default='gpu-vram')
     parser.add_argument('--inspect', metavar='RUN_ID-ATTEMPT', help='read-only inventory for one benchmark run')
     parser.add_argument('--volume-id-sha256', help='select an existing network volume by its hashed ID')
     args = parser.parse_args()
