@@ -11,6 +11,8 @@ import subprocess
 import sys
 
 from cpu import CODECS, ORDER, capacity, gap, sha
+from ra_results import RA_LABEL, ra_receipt
+from fetch_fastq_prefix import fetch_prefix
 
 
 CHR1 = ("chr1.fa", 253935557, "04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0")
@@ -19,7 +21,6 @@ CHR_URLS = (
     "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr1.fa.gz",
     "https://hgdownload.gi.ucsc.edu/goldenPath/hg38/chromosomes/chr1.fa.gz",
 )
-FASTQ_URL = "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR194/ERR194147/ERR194147_1.fastq.gz"
 DOWNLOAD = ("curl", "-fLSs", "--connect-timeout", "15", "--max-time", "600", "--proto", "=https", "--proto-redir", "=https")
 
 
@@ -28,7 +29,7 @@ def require(condition, why):
         raise ValueError(why)
 
 
-def fetch(corpus, work):
+def fetch(corpus, work, receipt_dir):
     name, size, digest = corpus
     target = work / name
     partial = target.with_suffix(target.suffix + ".part")
@@ -43,18 +44,25 @@ def fetch(corpus, work):
             subprocess.run(("gzip", "-dc", compressed), stdout=output, check=True)
         compressed.unlink()
     else:
-        # Stop after the first five million complete records. gzip and curl may
-        # receive SIGPIPE when head closes; exact size and SHA determine success.
+        # Download a bounded contiguous gzip prefix. A range retry is written to
+        # its own file, so a failed network attempt cannot duplicate the stream.
+        prefix_dir = work / "fastq-prefix"
+        try:
+            prefix = fetch_prefix(prefix_dir)
+        finally:
+            for receipt in prefix_dir.glob("*.json"):
+                (receipt_dir / f"fastq-{receipt.name}").write_bytes(receipt.read_bytes())
         with partial.open("wb") as output:
-            with subprocess.Popen((*DOWNLOAD, FASTQ_URL), stdout=subprocess.PIPE) as fetcher:
-                with subprocess.Popen(("gzip", "-dc"), stdin=fetcher.stdout, stdout=subprocess.PIPE) as decoder:
-                    fetcher.stdout.close()
-                    subprocess.run(("head", "-n", "20000000"), stdin=decoder.stdout, stdout=output, check=True)
-                    decoder.stdout.close()
-                require(decoder.returncode in (0, -13, 141), "FASTQ gzip failed")
-            require(fetcher.returncode in (0, 23, -13, 141), "FASTQ stream failed")
+            with subprocess.Popen(("gzip", "-dc", prefix), stdout=subprocess.PIPE) as decoder:
+                subprocess.run(("head", "-n", "20000000"), stdin=decoder.stdout, stdout=output, check=True)
+                decoder.stdout.close()
+            require(decoder.returncode in (0, -13, 141), "FASTQ gzip failed")
     require(partial.stat().st_size == size and sha(partial) == digest, f"{name} size/SHA mismatch")
     partial.replace(target)
+    if corpus == FASTQ:
+        prefix.unlink()
+        for chunk in prefix.parent.glob("chunk-*.gzpart"):
+            chunk.unlink()
     return target
 
 
@@ -124,9 +132,27 @@ def accepted_table(receipt, corpus, threads):
     return rows
 
 
+def accepted_ra_table(receipt, corpus, threads, baseline_dir):
+    name, size, _ = corpus
+    passport, cells = ra_receipt(receipt, name, baseline_dir, threads=threads, require_ace_core=False)
+    stored = passport["archive_metadata"]["aceapex"]["archive_bytes"]
+
+    def show(value):
+        if value is None:
+            return "Withheld (A/A)"
+        return value if isinstance(value, str) else f"{value:.3f}"
+
+    row = [name, RA_LABEL, f"{stored:,}", f"{100 * stored / size:.3f}%", show(cells["full", "aceapex", 1]),
+           show(cells["full", "aceapex", 16]) if 16 in threads else "Unavailable (runner capacity)"]
+    for read in (4096, 65536):
+        row.extend(show(value) for value in cells["section", "aceapex", read]["time"])
+    return "| " + " | ".join(row) + " |"
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--build", type=Path, required=True)
+    parser.add_argument("--ra-build", type=Path, help="separate build of the accepted pinned --ra profile")
     parser.add_argument("--work", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
@@ -140,24 +166,41 @@ def main():
     for corpus in (CHR1, FASTQ):
         name, _, digest = corpus
         try:
-            raw = fetch(corpus, args.work)
-            archive_work = args.work / name.replace(".", "-")
-            command = [sys.executable, Path(__file__).with_name("cpu.py"), "--input", raw,
-                       "--sha256", digest, "--build", args.build, "--work", archive_work,
-                       "--threads", ",".join(str(count) for count in threads)]
-            for stage in ("prepare-only", "check-only", "measure"):
-                path = args.output / f"{name}-{stage}.jsonl"
-                child = [*command, "--output", path, f"--{stage}"]
-                if stage == "measure":
-                    child = ["flock", str(args.work / "ovh-bench.lock"), "env", "HW_TRUNK_LOCKED=1", *child]
-                subprocess.run(child, check=True)
-            rows.extend(accepted_table(path, corpus, threads))
+            raw = fetch(corpus, args.work, args.output)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as error:
             blockers.append(f"- {name}: {type(error).__name__}. Inspect the job log and raw receipt.")
             print(f"{name}: {error}", file=sys.stderr)
+            continue
+
+        profiles = [(False, args.build)]
+        if args.ra_build:
+            profiles.append((True, args.ra_build))
+        for ra, build in profiles:
+            label = name + ("-ra" if ra else "")
+            try:
+                archive_work = args.work / label.replace(".", "-")
+                command = [sys.executable, Path(__file__).with_name("cpu.py"), "--input", raw,
+                           "--sha256", digest, "--build", build, "--work", archive_work,
+                           "--threads", ",".join(str(count) for count in threads)]
+                if ra:
+                    command.append("--ace-ra")
+                for stage in ("prepare-only", "check-only", "measure"):
+                    path = args.output / f"{label}-{stage}.jsonl"
+                    child = [*command, "--output", path, f"--{stage}"]
+                    if stage == "measure":
+                        child = ["flock", str(args.work / "ovh-bench.lock"), "env", "HW_TRUNK_LOCKED=1", *child]
+                    subprocess.run(child, check=True)
+                if ra:
+                    baseline_dir = Path(__file__).resolve().parents[2] / "evidence/hw-trunk-gpu-1"
+                    rows.append(accepted_ra_table(path, corpus, threads, baseline_dir))
+                else:
+                    rows.extend(accepted_table(path, corpus, threads))
+            except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as error:
+                blockers.append(f"- {label}: {type(error).__name__}. Inspect the job log and raw receipt.")
+                print(f"{label}: {error}", file=sys.stderr)
 
     lines = ["# Monthly genomic CPU refresh", "", f"Free runner CPU capacity: {cpu_capacity} logical CPUs. These rows have a new CPU passport.",
-             "The accepted joint CPU/H100 table remains the previously reviewed snapshot.", "",
+             "The accepted CPU/H100 and --ra tables remain the previously reviewed snapshots.", "",
              "| Corpus | Codec | Stored B | Input % | Full t1 ms | Full t16 ms | 4 KiB p50 µs | 4 KiB p99 µs | 64 KiB p50 µs | 64 KiB p99 µs |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |", *rows, ""]
     if blockers:
