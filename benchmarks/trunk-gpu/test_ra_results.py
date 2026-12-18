@@ -130,5 +130,37 @@ class RAReceiptTests(unittest.TestCase):
             render(paths, BASELINE)
 
 
+class BoundedPrefixTests(unittest.TestCase):
+    def test_partial_range_retry_is_replaced_and_reused(self):
+        import hashlib
+        import subprocess
+        from unittest.mock import patch
+        from fetch_fastq_prefix import SOURCE_SIZE, fetch_prefix
+
+        payload = b"\x1f\x8b\x08abcde"
+        attempts = 0
+
+        def fake_curl(command, **kwargs):
+            nonlocal attempts
+            attempts += 1
+            Path(command[command.index("--dump-header") + 1]).write_text(
+                f"HTTP/1.1 206 Partial Content\nContent-Range: bytes 0-7/{SOURCE_SIZE}\n")
+            out = Path(command[command.index("--output") + 1])
+            out.write_bytes(payload[:4] if attempts == 1 else payload)
+            status = 28 if attempts == 1 else 0
+            return subprocess.CompletedProcess(command, status, "206\t8\t0.1\t80", "")
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch("fetch_fastq_prefix.subprocess.run", side_effect=fake_curl), \
+                    patch("fetch_fastq_prefix.time.sleep"):
+                prefix = fetch_prefix(root, limit=len(payload), workers=1)
+                self.assertEqual(prefix.read_bytes(), payload)
+                receipt = json.loads(prefix.with_suffix(".json").read_bytes())
+                self.assertEqual(receipt["prefix_sha256"], hashlib.sha256(payload).hexdigest())
+                self.assertEqual(len(receipt["chunks"][0]["attempts"]), 2)
+                self.assertEqual(fetch_prefix(root, limit=len(payload), workers=1).read_bytes(), payload)
+                self.assertEqual(attempts, 2)
+
 if __name__ == "__main__":
     unittest.main()

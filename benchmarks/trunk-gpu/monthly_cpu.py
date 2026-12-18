@@ -12,6 +12,7 @@ import sys
 
 from cpu import CODECS, ORDER, capacity, gap, sha
 from ra_results import RA_LABEL, ra_receipt
+from fetch_fastq_prefix import fetch_prefix
 
 
 CHR1 = ("chr1.fa", 253935557, "04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0")
@@ -20,7 +21,6 @@ CHR_URLS = (
     "https://hgdownload.soe.ucsc.edu/goldenPath/hg38/chromosomes/chr1.fa.gz",
     "https://hgdownload.gi.ucsc.edu/goldenPath/hg38/chromosomes/chr1.fa.gz",
 )
-FASTQ_URL = "https://ftp.sra.ebi.ac.uk/vol1/fastq/ERR194/ERR194147/ERR194147_1.fastq.gz"
 DOWNLOAD = ("curl", "-fLSs", "--connect-timeout", "15", "--max-time", "600", "--proto", "=https", "--proto-redir", "=https")
 
 
@@ -29,7 +29,7 @@ def require(condition, why):
         raise ValueError(why)
 
 
-def fetch(corpus, work):
+def fetch(corpus, work, receipt_dir):
     name, size, digest = corpus
     target = work / name
     partial = target.with_suffix(target.suffix + ".part")
@@ -44,18 +44,25 @@ def fetch(corpus, work):
             subprocess.run(("gzip", "-dc", compressed), stdout=output, check=True)
         compressed.unlink()
     else:
-        # Stop after the first five million complete records. gzip and curl may
-        # receive SIGPIPE when head closes; exact size and SHA determine success.
+        # Download a bounded contiguous gzip prefix. A range retry is written to
+        # its own file, so a failed network attempt cannot duplicate the stream.
+        prefix_dir = work / "fastq-prefix"
+        try:
+            prefix = fetch_prefix(prefix_dir)
+        finally:
+            for receipt in prefix_dir.glob("*.json"):
+                (receipt_dir / f"fastq-{receipt.name}").write_bytes(receipt.read_bytes())
         with partial.open("wb") as output:
-            with subprocess.Popen((*DOWNLOAD, FASTQ_URL), stdout=subprocess.PIPE) as fetcher:
-                with subprocess.Popen(("gzip", "-dc"), stdin=fetcher.stdout, stdout=subprocess.PIPE) as decoder:
-                    fetcher.stdout.close()
-                    subprocess.run(("head", "-n", "20000000"), stdin=decoder.stdout, stdout=output, check=True)
-                    decoder.stdout.close()
-                require(decoder.returncode in (0, -13, 141), "FASTQ gzip failed")
-            require(fetcher.returncode in (0, 23, -13, 141), "FASTQ stream failed")
+            with subprocess.Popen(("gzip", "-dc", prefix), stdout=subprocess.PIPE) as decoder:
+                subprocess.run(("head", "-n", "20000000"), stdin=decoder.stdout, stdout=output, check=True)
+                decoder.stdout.close()
+            require(decoder.returncode in (0, -13, 141), "FASTQ gzip failed")
     require(partial.stat().st_size == size and sha(partial) == digest, f"{name} size/SHA mismatch")
     partial.replace(target)
+    if corpus == FASTQ:
+        prefix.unlink()
+        for chunk in prefix.parent.glob("chunk-*.gzpart"):
+            chunk.unlink()
     return target
 
 
@@ -159,7 +166,7 @@ def main():
     for corpus in (CHR1, FASTQ):
         name, _, digest = corpus
         try:
-            raw = fetch(corpus, args.work)
+            raw = fetch(corpus, args.work, args.output)
         except (OSError, ValueError, KeyError, TypeError, RuntimeError, subprocess.SubprocessError) as error:
             blockers.append(f"- {name}: {type(error).__name__}. Inspect the job log and raw receipt.")
             print(f"{name}: {error}", file=sys.stderr)
