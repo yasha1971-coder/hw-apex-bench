@@ -141,7 +141,10 @@ def main():
     check_pin("gzi_path",paths["gzi_path"])
     require(subprocess.check_output(["findmnt","-n","-o","FSTYPE","--target",str(paths["archive_path"])],text=True).strip()=="tmpfs", "archive is not on tmpfs")
     archive=paths["archive_path"].read_bytes(); gzi=paths["gzi_path"].read_bytes(); original=paths["raw_path"].read_bytes()
-    require(gzip.decompress(archive)==original, "BGZF byte restoration differs")
+    # Stream across members instead of repeatedly copying the unused suffix
+    # of a 15,499-member buffer in gzip.decompress().
+    with gzip.GzipFile(fileobj=io.BytesIO(archive),mode="rb") as decoded:
+        check_restore(decoded,original)
     members, eof_start, raw_size=bgzf_members(archive)
     require(raw_size==RAW_SIZE and len(members)==15499, "physical member count differs")
     n=struct.unpack_from("<Q",gzi)[0]
