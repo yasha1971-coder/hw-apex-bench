@@ -1,0 +1,261 @@
+{
+  "bench_sha256": "602b42fa0c22afc2efeded4dd65530547af6afe14644a6f9b3e99cf9f47cf630",
+  "manifest_sha256": "cad947737dc2a2b97551f170cd6238bd79f2dc2b3f10be88de2dfcb7ae63d39a",
+  "pairs": {
+    "bytesio-1": {
+      "attempts": [
+        {
+          "A/A": {
+            "p50": {
+              "H_gap_pct": 0.16836434043269635,
+              "R_gap_pct": 0.3745797610599909,
+              "pass": true
+            },
+            "p99": {
+              "H_gap_pct": 0.16753926701570682,
+              "R_gap_pct": 0.16086094590767488,
+              "pass": true
+            }
+          },
+          "attempt": 1,
+          "line": 3,
+          "load1": [
+            0.3,
+            0.36
+          ],
+          "status": "CLEAN"
+        }
+      ],
+      "selection": {
+        "attempt": 1,
+        "counts": {
+          "CLEAN": 1,
+          "LOADED": 0,
+          "WAIT": 0
+        },
+        "metrics": {
+          "p50": {
+            "H_gap_pct": 0.16836434043269635,
+            "H_ns": 35612.0,
+            "R_gap_pct": 0.3745797610599909,
+            "R_ns": 21511.0,
+            "pass": true
+          },
+          "p99": {
+            "H_gap_pct": 0.16753926701570682,
+            "H_ns": 71614.5,
+            "R_gap_pct": 0.16086094590767488,
+            "R_ns": 44137.5,
+            "pass": true
+          }
+        },
+        "status": "PASS"
+      },
+      "source_line": 3
+    },
+    "bytesio-default": {
+      "attempts": [
+        {
+          "A/A": {
+            "p50": {
+              "H_gap_pct": 0.05607424229680096,
+              "R_gap_pct": 0.0,
+              "pass": true
+            },
+            "p99": {
+              "H_gap_pct": 0.33405247407613614,
+              "R_gap_pct": 0.8545762445747866,
+              "pass": true
+            }
+          },
+          "attempt": 1,
+          "line": 4,
+          "load1": [
+            0.41,
+            0.46
+          ],
+          "status": "CLEAN"
+        }
+      ],
+      "selection": {
+        "attempt": 1,
+        "counts": {
+          "CLEAN": 1,
+          "LOADED": 0,
+          "WAIT": 0
+        },
+        "metrics": {
+          "p50": {
+            "H_gap_pct": 0.05607424229680096,
+            "H_ns": 35672.0,
+            "R_gap_pct": 0.0,
+            "R_ns": 21671.0,
+            "pass": true
+          },
+          "p99": {
+            "H_gap_pct": 0.33405247407613614,
+            "H_ns": 71920.0,
+            "R_gap_pct": 0.8545762445747866,
+            "R_ns": 44418.0,
+            "pass": true
+          }
+        },
+        "status": "PASS"
+      },
+      "source_line": 4
+    },
+    "native-pread-1": {
+      "attempts": [
+        {
+          "A/A": {
+            "p50": {
+              "H_gap_pct": 0.08402890594364461,
+              "R_gap_pct": 0.1447596988998263,
+              "pass": true
+            },
+            "p99": {
+              "H_gap_pct": 0.4051260276070417,
+              "R_gap_pct": 0.05529648130057324,
+              "pass": true
+            }
+          },
+          "attempt": 1,
+          "line": 5,
+          "load1": [
+            0.46,
+            0.54
+          ],
+          "status": "CLEAN"
+        }
+      ],
+      "selection": {
+        "attempt": 1,
+        "counts": {
+          "CLEAN": 1,
+          "LOADED": 0,
+          "WAIT": 0
+        },
+        "metrics": {
+          "p50": {
+            "H_gap_pct": 0.08402890594364461,
+            "H_ns": 35707.0,
+            "R_gap_pct": 0.1447596988998263,
+            "R_ns": 55224.0,
+            "pass": true
+          },
+          "p99": {
+            "H_gap_pct": 0.4051260276070417,
+            "H_ns": 71850.5,
+            "R_gap_pct": 0.05529648130057324,
+            "R_ns": 271320.5,
+            "pass": true
+          }
+        },
+        "status": "PASS"
+      },
+      "source_line": 5
+    },
+    "pread-1": {
+      "attempts": [
+        {
+          "A/A": {
+            "p50": {
+              "H_gap_pct": 0.15451825422466955,
+              "R_gap_pct": 0.3244008863911544,
+              "pass": true
+            },
+            "p99": {
+              "H_gap_pct": 0.41913541137235516,
+              "R_gap_pct": 0.11275643459551506,
+              "pass": true
+            }
+          },
+          "attempt": 1,
+          "line": 1,
+          "load1": [
+            0.1,
+            0.17
+          ],
+          "status": "CLEAN"
+        }
+      ],
+      "selection": {
+        "attempt": 1,
+        "counts": {
+          "CLEAN": 1,
+          "LOADED": 0,
+          "WAIT": 0
+        },
+        "metrics": {
+          "p50": {
+            "H_gap_pct": 0.15451825422466955,
+            "H_ns": 35592.0,
+            "R_gap_pct": 0.3244008863911544,
+            "R_ns": 21891.75,
+            "pass": true
+          },
+          "p99": {
+            "H_gap_pct": 0.41913541137235516,
+            "H_ns": 71794.5,
+            "R_gap_pct": 0.11275643459551506,
+            "R_ns": 43456.5,
+            "pass": true
+          }
+        },
+        "status": "PASS"
+      },
+      "source_line": 1
+    },
+    "pread-default": {
+      "attempts": [
+        {
+          "A/A": {
+            "p50": {
+              "H_gap_pct": 0.0,
+              "R_gap_pct": 0.18272349367319904,
+              "pass": true
+            },
+            "p99": {
+              "H_gap_pct": 1.1227943874125197,
+              "R_gap_pct": 0.5783876579908518,
+              "pass": true
+            }
+          },
+          "attempt": 1,
+          "line": 2,
+          "load1": [
+            0.17,
+            0.3
+          ],
+          "status": "CLEAN"
+        }
+      ],
+      "selection": {
+        "attempt": 1,
+        "counts": {
+          "CLEAN": 1,
+          "LOADED": 0,
+          "WAIT": 0
+        },
+        "metrics": {
+          "p50": {
+            "H_gap_pct": 0.0,
+            "H_ns": 35627.0,
+            "R_gap_pct": 0.18272349367319904,
+            "R_ns": 21881.0,
+            "pass": true
+          },
+          "p99": {
+            "H_gap_pct": 1.1227943874125197,
+            "H_ns": 71845.0,
+            "R_gap_pct": 0.5783876579908518,
+            "R_ns": 43487.0,
+            "pass": true
+          }
+        },
+        "status": "PASS"
+      },
+      "source_line": 2
+    }
+  }
+}

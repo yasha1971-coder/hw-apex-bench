@@ -54,7 +54,15 @@
     "original_native_binary": true,
     "host_gcc": "11.4.0",
     "wrapper_flags": "c++ -O3 -std=c++17 [HTSlib, zstd/seekable, ace-region include paths and existing static objects] -lz -pthread",
-    "mode": "RAM hFILE, persistent indexed handle, bgzf_useek + bgzf_read, no multithreading"
+    "mode": "RAM hFILE, persistent indexed handle, bgzf_useek + bgzf_read, no multithreading",
+    "library_cc": "gcc",
+    "library_cflags": "-Wall -g -O2 -fvisibility=hidden",
+    "library_cppflags": "",
+    "library_ldflags": "-fvisibility=hidden",
+    "library_config_libs": "-lz -lm",
+    "wrapper_source_sha256": "3d98ef72ff616853034a7ff13ddfbc1f0e0a0b881df1cbf6507c703dcffb867e",
+    "build_script_sha256": "afa512c067ce9182aba032efc0b6006ca40d50813fc9d51823cb50251a9e0a5e",
+    "source_matches_receipt_and_main": true
   },
   "rapidgzip": {
     "version": "0.16.2",
@@ -68,7 +76,8 @@
       "BytesIO LOCKED_READ_AND_SEEK, omitted parallelization",
       "native INDEXED_GZIP, tmpfs path default PREAD, parallelization=1"
     ],
-    "omitted_parallelization": "default available-core detection on single CPU affinity"
+    "omitted_parallelization": "default available-core detection on single CPU affinity",
+    "python_binary_sha256": "cc8522e13ca1c114e1fd116948b2e6b43b031f85ca42f1b25dee62807e553ee1"
   },
   "query": {
     "read_bytes": 4096,
@@ -82,5 +91,12 @@
     "aa_max_pct": 3,
     "max_load1": 1,
     "lock": "/run/lock/ovh-bench.lock"
-  }
+  },
+  "receipt_sha256": {
+    "raw.jsonl": "b4c6f9cf16ff514299669eb92bbad8a88b811719439b0a011be76e3546fcfefe",
+    "accepted.json": "3a3fe7d9c4459849db5f0db9cc2d63508d3219d60010e0da2f49619a25e2c1cb",
+    "lock.stderr": "5f9ce4008711bdaa977a2a1872a468bdb8163c25af4b97a89c40b19521f6e1d7"
+  },
+  "timed_utc": "2026-12-19T18:39:16Z to 2026-12-19T18:39:59Z",
+  "provenance_note": "Timing source and fixture hashes were registered before the run. The release binary hashes and library source were fixed; the historical library flags and Python executable hash were additionally inspected read-only after timing."
 }
