@@ -63,8 +63,10 @@
     "aa_limit_percent": 3,
     "short_boundary_load1_max": 1.0,
     "timer": "CLOCK_MONOTONIC, repeated context API compress/decompress only, warm RAM input; correctness and preparation outside each timed interval",
-    "archive_size": "complete chunk bytes"
+    "archive_size": "complete chunk bytes",
+    "max_loaded_attempts": 3
   },
   "preregistered_commit": "f9b79105e6c9c7e0880c008b845f5bd6d5a60d2a",
-  "benchmark_source_commit": "fe80db569c4abaa0d1765c1dfe2b65f014b3e126"
+  "benchmark_source_commit": "fe80db569c4abaa0d1765c1dfe2b65f014b3e126",
+  "runner_source_sha256": "4ab518b07147b3f182c3b018e72f6776256ab51ddc4b2d8f50d28a54a8a5cdf1"
 }
