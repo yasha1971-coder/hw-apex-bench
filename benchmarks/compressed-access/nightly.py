@@ -6,6 +6,7 @@ import html
 import json
 import os
 import re
+import subprocess
 import tarfile
 from datetime import datetime, timezone
 from pathlib import Path
@@ -18,6 +19,7 @@ GPU_REPORT = Path('evidence/hw-gpu-vram-1/RESULTS.md')
 TRUNK_REPORT = Path('evidence/hw-trunk-gpu-1/RESULTS.md')
 TRUNK_EVIDENCE_REVISION = '48397711738966e4cd7bea977ee8d6095a5eaac2'
 RA_REPORT = Path('evidence/hw-trunk-gpu-2/RA_RESULTS.md')
+TRUNK3_REPORT = Path('evidence/hw-trunk-gpu-3/RESULTS.md')
 STAMP = re.compile(r'^Run started at ([^ ]+) UTC · ', re.M)
 
 
@@ -152,6 +154,43 @@ def ra_presentation(root, revision='main'):
         raise ValueError(f'unknown RA results link: {target}')
 
     return re.sub(r'\]\(([^)]+)\)', link_to_source, '\n'.join(rows)) + '\n'
+
+
+def trunk3_presentation(root, revision):
+    """Render the independent H100 grid only with its measured receipt."""
+    report = root / TRUNK3_REPORT
+    receipt = report.parent / 'gpu-public.json'
+    if not report.is_file() or not receipt.is_file():
+        return ''
+    if revision is None:
+        try:
+            top, revision = subprocess.check_output(
+                ['git', '-C', str(root), 'rev-parse', '--show-toplevel', 'HEAD'],
+                encoding="utf-8", stderr=subprocess.DEVNULL,
+            ).strip().splitlines()
+            if Path(top).resolve() != root.resolve():
+                raise ValueError('site root is not the Git checkout root')
+        except (OSError, subprocess.CalledProcessError, ValueError) as error:
+            raise ValueError('H100 profile publication requires GITHUB_SHA or an identifiable local Git HEAD') from error
+    if not re.fullmatch(r'[a-f0-9]{40}', revision):
+        raise ValueError('H100 profile publication requires the exact deployment commit')
+    base = f'{REPOSITORY}/blob/{revision}/{TRUNK3_REPORT.parent.as_posix()}'
+    lines = len(receipt.read_text(encoding='utf-8').splitlines())
+
+    def link_to_source(match):
+        target = match[1]
+        if target.startswith(('#', 'https://', 'http://')):
+            return match[0]
+        path, marker, fragment = target.partition('#')
+        if path not in ('gpu-public.json', 'CALIBRATION.md') or not (report.parent / path).is_file():
+            raise ValueError(f'unknown H100 profile results link: {target}')
+        if path == receipt.name and marker:
+            line = re.fullmatch(r'L([1-9][0-9]*)', fragment)
+            if not line or int(line[1]) > lines:
+                raise ValueError(f'invalid H100 receipt line anchor: {target}')
+        return f']({base}/{target})'
+
+    return re.sub(r'\]\(([^)]+)\)', link_to_source, report.read_text(encoding='utf-8'))
 
 
 def comparison_table(text):
@@ -321,9 +360,17 @@ def site(root, archive, output):
             gpu_body = gpu_body.replace(f']({filename})', f']({REPOSITORY}/blob/main/{GPU_REPORT.parent.as_posix()}/{filename})')
         body += render(gpu_body)
         diagnostics += '\n\n' + gpu_diagnostics
+    revision = os.environ.get('GITHUB_SHA')
+    trunk3 = trunk3_presentation(root, revision)
+    trunk3_section = ''
+    if trunk3:
+        trunk3_body, trunk3_diagnostics = separate_diagnostics(trunk3)
+        trunk3_body = re.sub(r'^(#{1,3}) ', r'\1# ', trunk3_body, flags=re.M)
+        trunk3_section = f'<section id="genomics-h100-profiles">{render(trunk3_body)}</section>'
+        diagnostics += '\n\n' + trunk3_diagnostics
     trunk = root / TRUNK_REPORT
     if trunk.exists():
-        text = combined_trunk_presentation(root, os.environ.get('GITHUB_SHA', 'main'))
+        text = combined_trunk_presentation(root, revision or 'main')
         trunk_body, trunk_diagnostics = separate_diagnostics(text)
         trunk_body = re.sub(r'^(#{1,3}) ', r'\1# ', trunk_body, flags=re.M)
 
@@ -341,13 +388,18 @@ def site(root, archive, output):
         trunk_body = re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_body)
         genomic = render(trunk_body)
         previous = body.replace('<h1>', '<h2>', 1).replace('</h1>', '</h2>', 1)
+        legacy_label = 'Historical genomic comparison' if trunk3_section else 'Genomic comparison'
+        trunk3_link = ('<a href="#genomics-h100-profiles">H100 profile comparison</a> · '
+                       if trunk3_section else '')
         body = ('<h1>Compressed Access Benchmark</h1>'
-                '<nav><a href="#genomics">Genomic comparison</a> · '
+                f'<nav><a href="#genomics">{legacy_label}</a> · {trunk3_link}'
                 '<a href="#nightly">Earlier access and search results</a> · '
                 f'<a href="{REPOSITORY}/blob/main/docs/SHOWCASE.md#genomic-storage-cpu-and-nvidia-h100--hw-trunk-gpu-1">Showcase</a> · '
                 f'<a href="{REPOSITORY}/blob/main/docs/DETAILS.md">Details and nightly history</a></nav>'
-                f'<section id="genomics">{genomic}</section><section id="nightly">{previous}</section>')
+                f'<section id="genomics">{genomic}</section>{trunk3_section}<section id="nightly">{previous}</section>')
         diagnostics += '\n\n' + re.sub(r'\]\(([^)]+)\)', link_to_source, trunk_diagnostics)
+    else:
+        body += trunk3_section
     archive_link = f'<p><a href="{ARCHIVE_SLUG}/index.html">Archive: verified results 2026-11</a></p>'
     details = f'<details><summary>Diagnostics</summary>{render(diagnostics)}</details>'
     sortable_headers = """<script>

@@ -4,6 +4,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 import secrets
@@ -24,6 +25,12 @@ POD_PORT = 8765
 MAX_RECEIPT = 32 * 1024 * 1024
 MAX_UNPACKED = 64 * 1024 * 1024
 MAX_RATE = 4.39
+NATIVE_STOP_MINUTES = 165
+WORKER_TIMEOUT_MINUTES = 150
+RECEIPT_TIMEOUT_MINUTES = 156
+TRUNK3_BUDGET_USD = 15.0
+TRUNK3_CODEC_SHA = '90f1879e90b5d2d46bc6076fc5f1bd6037d92878'
+TRUNK3_VOLUME_SHA = '07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130'
 LIFECYCLE = {'policy': 'NEVER', 'terminateOnExit': True}
 VOLUME_REGION = 'EUR-IS-3'
 VOLUME_PATH = '/workspace'
@@ -88,8 +95,10 @@ def create_request(name, image, benchmark_sha, codec_sha, receipt_key, stop_at, 
     if not all(re.fullmatch(r'[0-9a-f]{40}', sha) for sha in (benchmark_sha, codec_sha)):
         raise ValueError('full source commits are required')
     source = f'https://codeload.github.com/yasha1971-coder/hw-apex-bench/tar.gz/{benchmark_sha}'
-    if worker_name not in {'gpu-vram', 'trunk-gpu'}:
+    if worker_name not in {'gpu-vram', 'trunk-gpu', 'trunk-gpu-3'}:
         raise ValueError('unsupported benchmark worker')
+    if worker_name == 'trunk-gpu-3' and (codec_sha != TRUNK3_CODEC_SHA or not volume_id):
+        raise ValueError('TRUNK-GPU-3 requires its exact source and existing input volume')
     worker = shlex.join(['bash', '-e', f'code/benchmarks/{worker_name}/worker.sh', codec_sha, benchmark_sha])
     shell = ('unset RUNPOD_API_KEY; cd /root; mkdir code; '
              'apt-get update -qq; apt-get install -y -qq ca-certificates curl; '
@@ -100,7 +109,7 @@ def create_request(name, image, benchmark_sha, codec_sha, receipt_key, stop_at, 
         'name': name, 'image': image, 'cloud': 'SECURE', 'disk': 55,
         'gpu': {'id': GPU, 'count': 1, 'minVcpuCountPerGpu': 16, 'minRamPerGpu': 48},
         'ports': [f'{POD_PORT}/http'], 'stopAt': stop_at, 'restarts': LIFECYCLE,
-        'entrypoint': ['timeout', '--kill-after=30s', '150m', 'bash', '-euo', 'pipefail', '-c'],
+        'entrypoint': ['timeout', '--kill-after=30s', f'{WORKER_TIMEOUT_MINUTES}m', 'bash', '-euo', 'pipefail', '-c'],
         'cmd': [shell], 'env': {'GPU_BENCH_RECEIPT_KEY': receipt_key},
     }
     if volume_id:
@@ -147,7 +156,7 @@ def delete(key, pod_id):
                 return
         except (URLError, TimeoutError, RuntimeError):
             time.sleep(2 + attempt)
-    raise RuntimeError(f'pod deletion unverified: {pod_id}; native deadline remains armed')
+    raise RuntimeError('pod deletion unverified; native deadline remains armed')
 
 
 def lookup(key, name):
@@ -228,18 +237,22 @@ def download_result(pod_id, receipt_key, deadline, out):
 
 
 def run(args, key):
+    worker_name = getattr(args, 'worker', 'gpu-vram')
+    if worker_name == 'trunk-gpu-3':
+        if (args.volume_id_sha256 != TRUNK3_VOLUME_SHA or args.codec_sha != TRUNK3_CODEC_SHA or
+                not args.owner.endswith('-1') or MAX_RATE * NATIVE_STOP_MINUTES / 60 > TRUNK3_BUDGET_USD):
+            raise ValueError('TRUNK-GPU-3 source, volume, attempt or budget differs')
     volume_id = volume_read(key, args.volume_id_sha256) if args.volume_id_sha256 else None
     start = datetime.now(timezone.utc)
-    stop_at = (start + timedelta(minutes=165)).isoformat(timespec='seconds')
-    deadline = time.monotonic() + 156 * 60
+    stop_at = (start + timedelta(minutes=NATIVE_STOP_MINUTES)).isoformat(timespec='seconds')
+    deadline = time.monotonic() + RECEIPT_TIMEOUT_MINUTES * 60
     name = f'hw-gpu-vram-{args.owner}-{secrets.token_hex(5)}'
     receipt_key = secrets.token_urlsafe(32)
-    worker_name = getattr(args, 'worker', 'gpu-vram')
     request = create_request(name, args.image, args.benchmark_sha, args.codec_sha, receipt_key, stop_at, volume_id, worker_name)
     pod_id = None
     ownership_uncertain = False
     confirmed_deleted = False
-    rate = digest = None
+    rate = reported_rate = digest = None
     stage = 'create'
     try:
         ownership_uncertain = True
@@ -252,6 +265,13 @@ def run(args, key):
         pod_id = pod['id']
         print('Runpod created the requested pod; validating its lifecycle.', flush=True)
         stage = 'confirm_lifecycle'
+        if worker_name == 'trunk-gpu-3':
+            try:
+                candidate_rate = float(pod['cost'])
+                if math.isfinite(candidate_rate) and candidate_rate > 0:
+                    reported_rate = candidate_rate
+            except (TypeError, ValueError, KeyError):
+                pass
         rate = check_created(pod, stop_at, request.get('mounts', {}))
         print(f'H100 provisioned at ${rate:.2f}/h, native stop at {stop_at}', flush=True)
         stage = 'fetch_receipt'
@@ -272,7 +292,7 @@ def run(args, key):
         finally:
             teardown = datetime.now(timezone.utc)
             elapsed = (teardown - start).total_seconds()
-            (args.output / 'lifecycle.json').write_text(json.dumps({
+            record = {
                 'requested_at': start.isoformat(), 'native_stop_at': stop_at,
                 'controller_finished_at': teardown.isoformat(), 'compute_rate_usd_h': rate,
                 'controller_elapsed_s': elapsed, 'receipt_sha256': digest,
@@ -281,7 +301,14 @@ def run(args, key):
                 'volume_receipt_directory': name if volume_id else None,
                 'last_stage': stage, 'owner': args.owner,
                 'compute_cost_upper_estimate_usd': rate * elapsed / 3600 if rate else None,
-            }, indent=2) + '\n', encoding='utf-8')
+            }
+            if worker_name == 'trunk-gpu-3':
+                record.update(worker=worker_name, codec_sha=args.codec_sha,
+                              authorized_budget_usd=TRUNK3_BUDGET_USD,
+                              native_compute_ceiling_usd=MAX_RATE * NATIVE_STOP_MINUTES / 60,
+                              reported_compute_rate_usd_h=reported_rate,
+                              reported_compute_cost_upper_estimate_usd=(reported_rate * elapsed / 3600 if reported_rate else None))
+            (args.output / 'lifecycle.json').write_text(json.dumps(record, indent=2) + '\n', encoding='utf-8')
 
 
 def interrupted(_signum, _frame):
@@ -295,7 +322,7 @@ def main():
     parser.add_argument('--codec-sha')
     parser.add_argument('--owner', help='GitHub run ID and attempt')
     parser.add_argument('--output', type=Path)
-    parser.add_argument('--worker', choices=('gpu-vram', 'trunk-gpu'), default='gpu-vram')
+    parser.add_argument('--worker', choices=('gpu-vram', 'trunk-gpu', 'trunk-gpu-3'), default='gpu-vram')
     parser.add_argument('--inspect', metavar='RUN_ID-ATTEMPT', help='read-only inventory for one benchmark run')
     parser.add_argument('--volume-id-sha256', help='select an existing network volume by its hashed ID')
     args = parser.parse_args()

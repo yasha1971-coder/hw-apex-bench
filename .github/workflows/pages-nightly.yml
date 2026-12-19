@@ -8,6 +8,9 @@ on:
       - 'evidence/hw-gpu-vram-1/RESULTS.md'
       - 'evidence/hw-trunk-gpu-1/RESULTS.md'
       - 'evidence/hw-trunk-gpu-2/RA_RESULTS.md'
+      - 'evidence/hw-trunk-gpu-3/RESULTS.md'
+      - 'evidence/hw-trunk-gpu-3/gpu-public.json'
+      - 'evidence/hw-trunk-gpu-3/CALIBRATION.md'
       - 'benchmarks/compressed-access/nightly.py'
   schedule:
     - cron: '43 21 * * *'
@@ -41,6 +44,8 @@ jobs:
               done
               gh api "repos/$GITHUB_REPOSITORY/contents/evidence/hw-trunk-gpu-2?ref=$GITHUB_SHA" \
                 --jq '[.[] | select(.name == "RA_RESULTS.md") | .sha] | first // "absent"' || exit 1
+              gh api "repos/$GITHUB_REPOSITORY/contents/evidence?ref=$GITHUB_SHA" \
+                --jq '[.[] | select(.name == "hw-trunk-gpu-3" and .type == "dir") | .sha] | first // "absent"' || exit 1
             } | sha256sum | cut -d ' ' -f 1
           )
           [[ $identity =~ ^[a-f0-9]{64}$ ]]
@@ -80,6 +85,11 @@ jobs:
               --baseline-dir evidence/hw-trunk-gpu-1 --cpu-chr1 "$ra/cpu-ra-chr1.jsonl" --cpu-fastq "$ra/cpu-ra-fastq.jsonl" \
               "${retries[@]}" --output "$RUNNER_TEMP/recomputed-ra.md"
             cmp "$ra/RA_RESULTS.md" "$RUNNER_TEMP/recomputed-ra.md"
+          fi
+          gpu3=evidence/hw-trunk-gpu-3
+          if [[ -f "$gpu3/RESULTS.md" && -f "$gpu3/gpu-public.json" ]]; then
+            python3 benchmarks/trunk-gpu-3/render_gpu3.py "$gpu3/gpu-public.json" "$RUNNER_TEMP/recomputed-gpu3.md"
+            cmp "$gpu3/RESULTS.md" "$RUNNER_TEMP/recomputed-gpu3.md"
           fi
           python3 -m venv "$RUNNER_TEMP/site-venv"
           "$RUNNER_TEMP/site-venv/bin/pip" install Markdown==3.8.2
