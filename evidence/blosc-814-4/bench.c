@@ -269,6 +269,13 @@ int main(int argc, char **argv) {
         lanes[i].mode = argv[4 + i];
         prepare(&bench, &lanes[i]);
         verify_lane(&bench, &lanes[i]);
+        for (int j = 0; j < i; ++j) {
+            if (strcmp(lanes[i].mode, lanes[j].mode) == 0) {
+                require(lanes[i].bytes == lanes[j].bytes &&
+                        memcmp(lanes[i].reference, lanes[j].reference, (size_t)lanes[i].bytes) == 0,
+                        "A/A contexts produced different archives");
+            }
+        }
     }
     for (int direction = 0; !bench.verify_only && direction < DIRECTIONS; ++direction) {
         for (int i = 0; i < count; ++i)
