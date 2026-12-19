@@ -1,0 +1,377 @@
+[
+  {
+    "directory": "<build>/_deps/lz4-build",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=LZ4_ -I<pinned-lz4>/build/cmake/../../lib  -std=gnu99 -Wa,-mbranches-within-32B-boundaries -O3 -DNDEBUG -fPIC -o CMakeFiles/lz4_static.dir<pinned-lz4>/lib/lz4.c.o -c <pinned-lz4>/lib/lz4.c",
+    "file": "<pinned-lz4>/lib/lz4.c"
+  },
+  {
+    "directory": "<build>/_deps/lz4-build",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=LZ4_ -I<pinned-lz4>/build/cmake/../../lib  -std=gnu99 -Wa,-mbranches-within-32B-boundaries -O3 -DNDEBUG -fPIC -o CMakeFiles/lz4_static.dir<pinned-lz4>/lib/lz4file.c.o -c <pinned-lz4>/lib/lz4file.c",
+    "file": "<pinned-lz4>/lib/lz4file.c"
+  },
+  {
+    "directory": "<build>/_deps/lz4-build",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=LZ4_ -I<pinned-lz4>/build/cmake/../../lib  -std=gnu99 -Wa,-mbranches-within-32B-boundaries -O3 -DNDEBUG -fPIC -o CMakeFiles/lz4_static.dir<pinned-lz4>/lib/lz4frame.c.o -c <pinned-lz4>/lib/lz4frame.c",
+    "file": "<pinned-lz4>/lib/lz4frame.c"
+  },
+  {
+    "directory": "<build>/_deps/lz4-build",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=LZ4_ -I<pinned-lz4>/build/cmake/../../lib  -std=gnu99 -Wa,-mbranches-within-32B-boundaries -O3 -DNDEBUG -fPIC -o CMakeFiles/lz4_static.dir<pinned-lz4>/lib/lz4hc.c.o -c <pinned-lz4>/lib/lz4hc.c",
+    "file": "<pinned-lz4>/lib/lz4hc.c"
+  },
+  {
+    "directory": "<build>/_deps/lz4-build",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=LZ4_ -I<pinned-lz4>/build/cmake/../../lib  -std=gnu99 -Wa,-mbranches-within-32B-boundaries -O3 -DNDEBUG -fPIC -o CMakeFiles/lz4_static.dir<pinned-lz4>/lib/xxhash.c.o -c <pinned-lz4>/lib/xxhash.c",
+    "file": "<pinned-lz4>/lib/xxhash.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/common/debug.c.o -c <pinned-zstd>/lib/common/debug.c",
+    "file": "<pinned-zstd>/lib/common/debug.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/common/entropy_common.c.o -c <pinned-zstd>/lib/common/entropy_common.c",
+    "file": "<pinned-zstd>/lib/common/entropy_common.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/common/error_private.c.o -c <pinned-zstd>/lib/common/error_private.c",
+    "file": "<pinned-zstd>/lib/common/error_private.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/common/fse_decompress.c.o -c <pinned-zstd>/lib/common/fse_decompress.c",
+    "file": "<pinned-zstd>/lib/common/fse_decompress.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/common/pool.c.o -c <pinned-zstd>/lib/common/pool.c",
+    "file": "<pinned-zstd>/lib/common/pool.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/common/threading.c.o -c <pinned-zstd>/lib/common/threading.c",
+    "file": "<pinned-zstd>/lib/common/threading.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/common/xxhash.c.o -c <pinned-zstd>/lib/common/xxhash.c",
+    "file": "<pinned-zstd>/lib/common/xxhash.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/common/zstd_common.c.o -c <pinned-zstd>/lib/common/zstd_common.c",
+    "file": "<pinned-zstd>/lib/common/zstd_common.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/fse_compress.c.o -c <pinned-zstd>/lib/compress/fse_compress.c",
+    "file": "<pinned-zstd>/lib/compress/fse_compress.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/hist.c.o -c <pinned-zstd>/lib/compress/hist.c",
+    "file": "<pinned-zstd>/lib/compress/hist.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/huf_compress.c.o -c <pinned-zstd>/lib/compress/huf_compress.c",
+    "file": "<pinned-zstd>/lib/compress/huf_compress.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstd_compress.c.o -c <pinned-zstd>/lib/compress/zstd_compress.c",
+    "file": "<pinned-zstd>/lib/compress/zstd_compress.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstd_compress_literals.c.o -c <pinned-zstd>/lib/compress/zstd_compress_literals.c",
+    "file": "<pinned-zstd>/lib/compress/zstd_compress_literals.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstd_compress_sequences.c.o -c <pinned-zstd>/lib/compress/zstd_compress_sequences.c",
+    "file": "<pinned-zstd>/lib/compress/zstd_compress_sequences.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstd_compress_superblock.c.o -c <pinned-zstd>/lib/compress/zstd_compress_superblock.c",
+    "file": "<pinned-zstd>/lib/compress/zstd_compress_superblock.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstd_double_fast.c.o -c <pinned-zstd>/lib/compress/zstd_double_fast.c",
+    "file": "<pinned-zstd>/lib/compress/zstd_double_fast.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstd_fast.c.o -c <pinned-zstd>/lib/compress/zstd_fast.c",
+    "file": "<pinned-zstd>/lib/compress/zstd_fast.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstd_lazy.c.o -c <pinned-zstd>/lib/compress/zstd_lazy.c",
+    "file": "<pinned-zstd>/lib/compress/zstd_lazy.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstd_ldm.c.o -c <pinned-zstd>/lib/compress/zstd_ldm.c",
+    "file": "<pinned-zstd>/lib/compress/zstd_ldm.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstd_opt.c.o -c <pinned-zstd>/lib/compress/zstd_opt.c",
+    "file": "<pinned-zstd>/lib/compress/zstd_opt.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstd_preSplit.c.o -c <pinned-zstd>/lib/compress/zstd_preSplit.c",
+    "file": "<pinned-zstd>/lib/compress/zstd_preSplit.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/compress/zstdmt_compress.c.o -c <pinned-zstd>/lib/compress/zstdmt_compress.c",
+    "file": "<pinned-zstd>/lib/compress/zstdmt_compress.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/decompress/huf_decompress.c.o -c <pinned-zstd>/lib/decompress/huf_decompress.c",
+    "file": "<pinned-zstd>/lib/decompress/huf_decompress.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/decompress/zstd_ddict.c.o -c <pinned-zstd>/lib/decompress/zstd_ddict.c",
+    "file": "<pinned-zstd>/lib/decompress/zstd_ddict.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/decompress/zstd_decompress.c.o -c <pinned-zstd>/lib/decompress/zstd_decompress.c",
+    "file": "<pinned-zstd>/lib/decompress/zstd_decompress.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/decompress/zstd_decompress_block.c.o -c <pinned-zstd>/lib/decompress/zstd_decompress_block.c",
+    "file": "<pinned-zstd>/lib/decompress/zstd_decompress_block.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib -O3 -DNDEBUG -fPIC -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/decompress/huf_decompress_amd64.S.o -c <pinned-zstd>/lib/decompress/huf_decompress_amd64.S",
+    "file": "<pinned-zstd>/lib/decompress/huf_decompress_amd64.S"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/dictBuilder/cover.c.o -c <pinned-zstd>/lib/dictBuilder/cover.c",
+    "file": "<pinned-zstd>/lib/dictBuilder/cover.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/dictBuilder/divsufsort.c.o -c <pinned-zstd>/lib/dictBuilder/divsufsort.c",
+    "file": "<pinned-zstd>/lib/dictBuilder/divsufsort.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/dictBuilder/fastcover.c.o -c <pinned-zstd>/lib/dictBuilder/fastcover.c",
+    "file": "<pinned-zstd>/lib/dictBuilder/fastcover.c"
+  },
+  {
+    "directory": "<build>/_deps/zstd-build/lib",
+    "command": "/usr/bin/cc -DXXH_NAMESPACE=ZSTD_ -DZSTD_LEGACY_SUPPORT=0 -I<build>/_deps/zstd-build/lib -I<pinned-zstd>/build/cmake/lib  -std=gnu99 -Wall -Wextra -Wundef -Wshadow -Wcast-align -Wcast-qual -Wstrict-prototypes -Wa,--noexecstack -O3 -DNDEBUG -fPIC -Wno-maybe-uninitialized -o CMakeFiles/libzstd_static.dir<pinned-zstd>/lib/dictBuilder/zdict.c.o -c <pinned-zstd>/lib/dictBuilder/zdict.c",
+    "file": "<pinned-zstd>/lib/dictBuilder/zdict.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/__/plugins/codecs/ndlz/ndlz.c.o -c <source>/plugins/codecs/ndlz/ndlz.c",
+    "file": "<source>/plugins/codecs/ndlz/ndlz.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/__/plugins/codecs/ndlz/ndlz4x4.c.o -c <source>/plugins/codecs/ndlz/ndlz4x4.c",
+    "file": "<source>/plugins/codecs/ndlz/ndlz4x4.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/__/plugins/codecs/ndlz/ndlz8x8.c.o -c <source>/plugins/codecs/ndlz/ndlz8x8.c",
+    "file": "<source>/plugins/codecs/ndlz/ndlz8x8.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/__/plugins/codecs/ndlz/xxhash.c.o -c <source>/plugins/codecs/ndlz/xxhash.c",
+    "file": "<source>/plugins/codecs/ndlz/xxhash.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/__/plugins/codecs/codecs-registry.c.o -c <source>/plugins/codecs/codecs-registry.c",
+    "file": "<source>/plugins/codecs/codecs-registry.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/__/plugins/tuners/tuners-registry.c.o -c <source>/plugins/tuners/tuners-registry.c",
+    "file": "<source>/plugins/tuners/tuners-registry.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/__/plugins/filters/ndcell/ndcell.c.o -c <source>/plugins/filters/ndcell/ndcell.c",
+    "file": "<source>/plugins/filters/ndcell/ndcell.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/__/plugins/filters/ndmean/ndmean.c.o -c <source>/plugins/filters/ndmean/ndmean.c",
+    "file": "<source>/plugins/filters/ndmean/ndmean.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/__/plugins/filters/int_trunc/int_trunc.c.o -c <source>/plugins/filters/int_trunc/int_trunc.c",
+    "file": "<source>/plugins/filters/int_trunc/int_trunc.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/__/plugins/filters/filters-registry.c.o -c <source>/plugins/filters/filters-registry.c",
+    "file": "<source>/plugins/filters/filters-registry.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -DBLOSCLZ_AVX2_ENABLED -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/blosc2.c.o -c <source>/blosc/blosc2.c",
+    "file": "<source>/blosc/blosc2.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/blizz.c.o -c <source>/blosc/blizz.c",
+    "file": "<source>/blosc/blizz.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/blizz-nf12.c.o -c <source>/blosc/blizz-nf12.c",
+    "file": "<source>/blosc/blizz-nf12.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -DHAVE_SSSE3=1 -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -mssse3 -o CMakeFiles/blosc2_shared.dir/bytedelta.c.o -c <source>/blosc/bytedelta.c",
+    "file": "<source>/blosc/bytedelta.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -DBLOSCLZ_AVX2_ENABLED -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -msse2 -o CMakeFiles/blosc2_shared.dir/blosclz.c.o -c <source>/blosc/blosclz.c",
+    "file": "<source>/blosc/blosclz.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -msse2 -o CMakeFiles/blosc2_shared.dir/fastcopy.c.o -c <source>/blosc/fastcopy.c",
+    "file": "<source>/blosc/fastcopy.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/schunk.c.o -c <source>/blosc/schunk.c",
+    "file": "<source>/blosc/schunk.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/frame.c.o -c <source>/blosc/frame.c",
+    "file": "<source>/blosc/frame.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/prefetch.c.o -c <source>/blosc/prefetch.c",
+    "file": "<source>/blosc/prefetch.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/stune.c.o -c <source>/blosc/stune.c",
+    "file": "<source>/blosc/stune.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/delta.c.o -c <source>/blosc/delta.c",
+    "file": "<source>/blosc/delta.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/shuffle-generic.c.o -c <source>/blosc/shuffle-generic.c",
+    "file": "<source>/blosc/shuffle-generic.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/bitshuffle-generic.c.o -c <source>/blosc/bitshuffle-generic.c",
+    "file": "<source>/blosc/bitshuffle-generic.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/trunc-prec.c.o -c <source>/blosc/trunc-prec.c",
+    "file": "<source>/blosc/trunc-prec.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/timestamp.c.o -c <source>/blosc/timestamp.c",
+    "file": "<source>/blosc/timestamp.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/sframe.c.o -c <source>/blosc/sframe.c",
+    "file": "<source>/blosc/sframe.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/directories.c.o -c <source>/blosc/directories.c",
+    "file": "<source>/blosc/directories.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/blosc2-stdio.c.o -c <source>/blosc/blosc2-stdio.c",
+    "file": "<source>/blosc/blosc2-stdio.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/b2nd.c.o -c <source>/blosc/b2nd.c",
+    "file": "<source>/blosc/b2nd.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/b2nd_utils.c.o -c <source>/blosc/b2nd_utils.c",
+    "file": "<source>/blosc/b2nd_utils.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -msse2 -o CMakeFiles/blosc2_shared.dir/shuffle-sse2.c.o -c <source>/blosc/shuffle-sse2.c",
+    "file": "<source>/blosc/shuffle-sse2.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -msse2 -o CMakeFiles/blosc2_shared.dir/bitshuffle-sse2.c.o -c <source>/blosc/bitshuffle-sse2.c",
+    "file": "<source>/blosc/bitshuffle-sse2.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -mavx2 -o CMakeFiles/blosc2_shared.dir/shuffle-avx2.c.o -c <source>/blosc/shuffle-avx2.c",
+    "file": "<source>/blosc/shuffle-avx2.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -mavx2 -o CMakeFiles/blosc2_shared.dir/bitshuffle-avx2.c.o -c <source>/blosc/bitshuffle-avx2.c",
+    "file": "<source>/blosc/bitshuffle-avx2.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -mavx2 -o CMakeFiles/blosc2_shared.dir/shuffle-bytedelta-avx2.c.o -c <source>/blosc/shuffle-bytedelta-avx2.c",
+    "file": "<source>/blosc/shuffle-bytedelta-avx2.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -mavx2 -o CMakeFiles/blosc2_shared.dir/blosclz-avx2.c.o -c <source>/blosc/blosclz-avx2.c",
+    "file": "<source>/blosc/blosclz-avx2.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -mavx512f -mavx512bw -o CMakeFiles/blosc2_shared.dir/bitshuffle-avx512.c.o -c <source>/blosc/bitshuffle-avx512.c",
+    "file": "<source>/blosc/bitshuffle-avx512.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -DSHUFFLE_AVX2_ENABLED -DSHUFFLE_AVX512_ENABLED -DSHUFFLE_BYTEDELTA_AVX2_ENABLED -DSHUFFLE_BYTEDELTA_NEON_ENABLED -DSHUFFLE_BYTEDELTA_SSSE3_ENABLED -DSHUFFLE_SSE2_ENABLED -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -o CMakeFiles/blosc2_shared.dir/shuffle.c.o -c <source>/blosc/shuffle.c",
+    "file": "<source>/blosc/shuffle.c"
+  },
+  {
+    "directory": "<build>/blosc",
+    "command": "/usr/bin/cc -DBLOSC_FUSED_SHUFFLE_BYTEDELTA -DBLOSC_LZ4_FAST_RESET -DBLOSC_SHARED_LIBRARY -DUSING_CMAKE -Dblosc2_shared_EXPORTS -I<build>/blosc -I<source>/include -I<source>/blosc -I<source>/blosc/../include -I<pinned-lz4>/lib -I<pinned-zstd>/lib  -std=gnu99 -std=gnu99 -O3 -DNDEBUG -fPIC -fvisibility=hidden -Wall -Wextra -mssse3 -o CMakeFiles/blosc2_shared.dir/shuffle-bytedelta-ssse3.c.o -c <source>/blosc/shuffle-bytedelta-ssse3.c",
+    "file": "<source>/blosc/shuffle-bytedelta-ssse3.c"
+  }
+]
