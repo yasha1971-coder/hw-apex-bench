@@ -1,0 +1,70 @@
+{
+  "schema": "hw-blizz-1-passport-v1",
+  "source_pins": {
+    "tag": "v3.10.0",
+    "tag_object": "d8a15c2640b9a177f71902d172d48211b2f87dc5",
+    "source": "b04e42ed53e432a4cb0834dbb12cd939b030f3f2",
+    "lz4": "aa4647fad575d01a874aaaadcdbe8e6a40e072f5",
+    "zstd": "916e8e70b33317d469a41ee837e47317807815c8"
+  },
+  "license": "BSD-3-Clause",
+  "source_url": "https://github.com/Blosc/c-blosc2/tree/v3.10.0",
+  "binary_sha256": {
+    "bench": "6f49a8b1a5a56e4d1fe964478ac60786ce1b235a8daaaab95f0424e8ab4805cf",
+    "libblosc2": "e9604fb2c7edfec8b77fa5b15729d1a9ff16d4204f76b72143509f2f7e85e7de"
+  },
+  "source_sha256": {
+    "prepare.sh": "6637c3367a8b9f9f265aed9a16f93a27b2fd56307951d04f3ace4e0a8b93b525",
+    "make_inputs.py": "61e0fb2c26d65cac8e8217b08dfbc5725e36af0d9e12607b8c0f7897eb609475",
+    "bench.c": "b58eaa639101bec4e7e7a4b4e4a1ae527171c88bfe6b6867b4e9300dae41ba88"
+  },
+  "build": {
+    "compiler": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+    "cmake": "cmake version 3.22.1",
+    "cmake_args": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DBUILD_SHARED=ON",
+      "-DBUILD_STATIC=OFF",
+      "-DBUILD_TESTS=OFF",
+      "-DBUILD_FUZZERS=OFF",
+      "-DBUILD_BENCHMARKS=OFF",
+      "-DBUILD_EXAMPLES=OFF",
+      "-DDEACTIVATE_ZLIB=ON",
+      "-DPREFER_EXTERNAL_LZ4=OFF",
+      "-DPREFER_EXTERNAL_ZSTD=OFF",
+      "-DBUILD_PLUGINS=ON",
+      "-DBLOSC_ENABLE_ZFP=OFF",
+      "-DBLOSC_DEPENDENCY_MODE=BUNDLED",
+      "-DBLOSC_LZ4_SOURCE_DIR=<pinned-lz4>",
+      "-DBLOSC_ZSTD_SOURCE_DIR=<pinned-zstd>",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+    ],
+    "bench_command": "cc -O3 -std=c11 -Wall -Wextra -Werror -I<source>/include bench.c -L<build>/blosc -Wl,-rpath,<build>/blosc -lblosc2 -o bench",
+    "compile_commands_file": "compile-commands.json",
+    "compile_commands_sha256": "36ca8e47b4ed338480f7a259282a81c4b8f66cd7e86bde3c6808e82357740382",
+    "linkage": "libblosc2.so.10 resolved to same measured build; LZ4 and Zstd bundled, system libc"
+  },
+  "host": {
+    "cpu": "AMD EPYC 4344P 8-Core Processor",
+    "logical_cpus": 16,
+    "pin": 0,
+    "kernel": "Linux 5.15.0-163-generic x86_64 GNU/Linux",
+    "governor": "schedutil",
+    "cpu0_max_freq_khz": 3800000
+  },
+  "inputs_sha256": "6c9cf71855d86ad762c6619ff5e5d4b1021ef6e0af6554e16ece3743e056f271",
+  "method": {
+    "threads": 1,
+    "warmup_ms": 250,
+    "grid_batch_min_ms": 20,
+    "aa_batch_min_ms": 100,
+    "negative_batch_min_ms": 100,
+    "repetitions": 5,
+    "aa_limit_percent": 3,
+    "short_boundary_load1_max": 1.0,
+    "timer": "CLOCK_MONOTONIC, repeated context API compress/decompress only, warm RAM input; correctness and preparation outside each timed interval",
+    "archive_size": "complete chunk bytes"
+  },
+  "preregistered_commit": "f9b79105e6c9c7e0880c008b845f5bd6d5a60d2a",
+  "benchmark_source_commit": "fe80db569c4abaa0d1765c1dfe2b65f014b3e126"
+}
