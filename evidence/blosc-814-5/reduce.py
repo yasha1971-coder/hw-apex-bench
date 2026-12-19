@@ -297,9 +297,9 @@ def result_md(grid, inputs, checks):
     cgap = max(point["C_gap_percent"] for point in group["checks"])
     dgap = max(point["D_gap_percent"] for point in group["checks"])
     negative = checks["negative"]
-    rows = ["# BLOSC-814-5 â€” Blizz levels 1 and 2, requested 256 KiB blocks", "",
+    rows = ["# BLOSC-814-5 — Blizz levels 1 and 2, requested 256 KiB blocks", "",
             "Pinned unchanged C-Blosc2 v3.10.0, AMD EPYC 4344P, CPU0 pinned, one thread. All five 16-bit inputs reuse the exact bytes from BLOSC-814-4. Conventional comparators run at clevel 5 throughout, as requested. All sizes include the complete chunk; ratios are uncompressed bytes divided by complete chunk bytes.", "",
-            "[Full CSV](results.csv) Â· [Raw receipts](raw.jsonl) Â· [Input identities](inputs.json) Â· [Measured passport](passport.json) Â· [Gates](gates.json) Â· [Preregistration](CALIBRATION.md)", "",
+            "[Full CSV](results.csv) · [Raw receipts](raw.jsonl) · [Input identities](inputs.json) · [Measured passport](passport.json) · [Gates](gates.json) · [Independent block inventory](block-inventory.csv) · [Preregistration](CALIBRATION.md)", "",
             "## Original 4 MiB terrain tile", "",
             "| Mode | Level | Requested block bytes | Actual block KiB | Stored bytes | Ratio | C MB/s | D MB/s |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for lev in LEVELS:
@@ -307,11 +307,13 @@ def result_md(grid, inputs, checks):
             v=grid[TERRAIN,lev,mode]
             rows.append(mdrow(mode,lev,v["requested_block_bytes"],v["actual_block_bytes"]//1024,v["stored_bytes"],decimal(v["ratio"],3),decimal(v["compression_MB_s"],1),decimal(v["decompression_MB_s"],1)))
     rows += ["", "## Preregistered predictions", "", "All verdicts use exact unrounded rate fractions or integer sizes and block counts.", "",
-             "| Forecast | Coordinator probability | Measured | Verdict |", "| --- | ---: | --- | --- |",
-             mdrow("Terrain Blizz L1/256 KiB D â‰Ą 0.9 Ă— LZ4 L5/256 KiB shuffle", "55%", decimal(d_ratio,6)+"Ă—", "HIT" if d_ratio >= Fraction(9,10) else "MISS"),
-             mdrow("Terrain Blizz L1/256 KiB bytes < BloscLZ L5/256 KiB shuffle", "70%", f"{focal['stored_bytes']:,} / {blosclz['stored_bytes']:,}", "HIT" if focal["stored_bytes"] < blosclz["stored_bytes"] else "MISS")]
+             "| Forecast | Coordinator probability | HW probability | Measured | Verdict |", "| --- | ---: | ---: | --- | --- |",
+             mdrow("Terrain Blizz L1/256 KiB D ≥ 0.9 × LZ4 L5/256 KiB shuffle", "55%", "40%", decimal(d_ratio,6)+"×", "HIT" if d_ratio >= Fraction(9,10) else "MISS"),
+             mdrow("Terrain Blizz L1/256 KiB bytes < BloscLZ L5/256 KiB shuffle", "70%", "65%", f"{focal['stored_bytes']:,} / {blosclz['stored_bytes']:,}", "HIT" if focal["stored_bytes"] < blosclz["stored_bytes"] else "MISS")]
     for level, mode, tags in terrain_tags:
-        rows.append(mdrow(f"Terrain L{level} {mode}: majority shuffle+ByteDelta of all actual blocks", "75%", f"{tags['bytedelta']}/{tags['blocks']}", "HIT" if 2*tags['bytedelta'] > tags['blocks'] else "MISS"))
+        rows.append(mdrow(f"Terrain L{level} {mode}: majority shuffle+ByteDelta of all actual blocks", "75%", "75%", f"{tags['bytedelta']}/{tags['blocks']}", "HIT" if 2*tags['bytedelta'] > tags['blocks'] else "MISS"))
+    explicit = sum(grid[input_id, level, "blizz:256k"]["actual_block_bytes"] == 262144 for input_id in inputs for level in (1, 2))
+    rows.append(mdrow("Explicit Blizz 256 KiB actual block on all inputs", "-", "95%", f"{explicit}/10", "HIT" if explicit == 10 else "MISS"))
     rows += ["", "## Complete comparison", "", "Each cell gives stored bytes / ratio / C MB/s / D MB/s / actual block KiB. Each links to its raw receipt.", "",
              "| Input | L1 auto | L1 256 KiB | L2 auto | L2 256 KiB | L5 auto | BloscLZ L5/256 KiB shuffle | LZ4 L5/256 KiB shuffle |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for input_id in inputs:
