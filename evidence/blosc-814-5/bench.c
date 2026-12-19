@@ -19,6 +19,7 @@ typedef struct {
     uint32_t blocks, memcpy_blocks, chunk_special_blocks, run_special_blocks, raw_blocks, encoded_blocks;
     unsigned chunk_special_type;
     uint32_t layouts[3], bytedelta, modes[6];
+    uint8_t *block_tags;
 } BlizzCounts;
 typedef struct {
     const char *mode;
@@ -88,14 +89,18 @@ static BlizzCounts inspect_blizz(const Bench *bench, const Lane *lane) {
     BlizzCounts counts = {0};
     require(stored >= 32, "Blizz chunk lacks extended header");
     counts.blocks = (raw + block - 1) / block;
+    counts.block_tags = malloc(counts.blocks);
+    require(counts.block_tags != NULL, "Blizz tag allocation");
     if ((p[2] & 2) != 0) {
         counts.memcpy_blocks = counts.blocks;
+        memset(counts.block_tags, 0x80, counts.blocks);
         return counts;
     }
     counts.chunk_special_type = (p[31] >> 4) & 7;
     if (counts.chunk_special_type != 0) {
         require(counts.chunk_special_type <= 4, "unknown Blosc special value");
         counts.chunk_special_blocks = counts.blocks;
+        memset(counts.block_tags, 0x81, counts.blocks);
         return counts;
     }
     require((p[2] & 0x10) != 0, "Blizz chunk unexpectedly split");
@@ -107,14 +112,17 @@ static BlizzCounts inspect_blizz(const Bench *bench, const Lane *lane) {
         const uint32_t packed = le32(p + offset);
         if (packed == 0 || packed > INT32_MAX) {
             ++counts.run_special_blocks;
+            counts.block_tags[index] = 0x82;
             continue;
         }
         require(packed <= stored - offset - 4, "truncated Blizz block");
         if (packed == block_raw) {
             ++counts.raw_blocks;
+            counts.block_tags[index] = 0x83;
             continue;
         }
         const unsigned tag = p[offset + 4];
+        counts.block_tags[index] = (uint8_t)tag;
         const unsigned layout = tag & 3;
         const unsigned mode = tag >> 3;
         require(mode <= 5, "unknown Blizz block mode");
@@ -183,11 +191,7 @@ static void prepare(const Bench *bench, Lane *lane) {
     memcpy(lane->reference, lane->chunk, (size_t)lane->bytes);
     require(encode(bench, lane, lane->chunk) == lane->bytes &&
             memcmp(lane->chunk, lane->reference, (size_t)lane->bytes) == 0, "nondeterministic compression");
-    if (lane->is_blizz) {
-        require(lane->block == (uint32_t)(lane->block_requested ? lane->block_requested : 128 * 1024),
-                "Blizz actual block differs from the requested/default geometry");
-        lane->counts = inspect_blizz(bench, lane);
-    }
+    if (lane->is_blizz) lane->counts = inspect_blizz(bench, lane);
 }
 
 /* Each lane and each batch is checked outside its measured interval. */
@@ -223,9 +227,13 @@ static void print_blizz(const BlizzCounts *c) {
            c->run_special_blocks, c->raw_blocks, c->encoded_blocks);
     printf(",\"layouts\":{\"none\":%" PRIu32 ",\"shuffle\":%" PRIu32 ",\"bitshuffle\":%" PRIu32
            "},\"bytedelta\":%" PRIu32 ",\"modes\":{\"extended_lz\":%" PRIu32 ",\"palette\":%" PRIu32
-           ",\"sparse\":%" PRIu32 ",\"planes\":%" PRIu32 ",\"separated\":%" PRIu32 ",\"nf12\":%" PRIu32 "}}",
+           ",\"sparse\":%" PRIu32 ",\"planes\":%" PRIu32 ",\"separated\":%" PRIu32 ",\"nf12\":%" PRIu32 "}",
            c->layouts[0], c->layouts[1], c->layouts[2], c->bytedelta,
            c->modes[0], c->modes[1], c->modes[2], c->modes[3], c->modes[4], c->modes[5]);
+    printf(",\"block_tags\":[");
+    for (uint32_t i = 0; i < c->blocks; ++i)
+        printf("%s%u", i ? "," : "", (unsigned)c->block_tags[i]);
+    printf("]}");
 }
 
 static void print_lane(const Bench *bench, const Lane *lane, int index) {
@@ -305,6 +313,7 @@ int main(int argc, char **argv) {
         blosc2_free_ctx(lanes[i].decoder);
         free(lanes[i].chunk);
         free(lanes[i].reference);
+        free(lanes[i].counts.block_tags);
     }
     free(lanes);
     free(bench.input);

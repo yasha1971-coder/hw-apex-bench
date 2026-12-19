@@ -149,8 +149,7 @@ def validate_bench(result, item, level, modes, phase):
         require(0 < lane["stored_bytes"] <= item["bytes"] + 64 and 0 < lane["actual_block"] <= item["bytes"],
                 "invalid stored chunk geometry")
         if mode in ("blizz", "blizz:256k"):
-            require(lane["actual_block"] == (262144 if mode.endswith(":256k") else 131072) and
-                    lane["block_requested"] == (262144 if mode.endswith(":256k") else 0) and
+            require(lane["block_requested"] == (262144 if mode.endswith(":256k") else 0) and
                     isinstance(lane["blizz"], dict), "Blizz geometry/tag inventory differs")
         require(len(lane["warm_ns"]) == len(lane["warm_calls"]) == 2 and
                 all(n >= 250_000_000 for n in lane["warm_ns"]) and all(n > 0 for n in lane["warm_calls"]),

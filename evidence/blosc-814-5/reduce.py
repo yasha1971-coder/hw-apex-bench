@@ -127,6 +127,27 @@ def check_tags(info, n, block):
     require(sum(representations.values()) == info["encoded_blocks"] and
             sum(layouts.values()) == info["encoded_blocks"] - representations["nf12"] and
             integer(info["bytedelta"]) and layouts["none"] == 0 and info["bytedelta"] <= layouts["shuffle"], "invalid 16-bit Blizz representation totals")
+    # Stored ordinary tags retain the exact byte; four synthetic sentinels identify
+    # blocks without an ordinary Blizz payload tag, as declared by the inspector.
+    tags = info["block_tags"]
+    require(len(tags) == blocks and all(integer(tag) and tag <= 255 for tag in tags), "wrong per-block tag inventory")
+    counts = Counter(tags)
+    for tag, key in zip((0x80,0x81,0x82,0x83), SPECIALS[:4]):
+        require(counts.pop(tag,0) == info[key], "special/raw tag count differs")
+    actual_layouts, actual_reps = Counter(), Counter()
+    deltas = 0
+    for tag, count in counts.items():
+        mode, layout = tag >> 3, tag & 3
+        require(mode <= 5, "unknown mode tag")
+        actual_reps[REPRESENTATIONS[mode]] += count
+        if mode == 5:
+            require(tag == 40, "unexpected NF12 tag")
+        else:
+            require(layout in (1,2) and (not (tag & 4) or layout == 1), "invalid shuffle/ByteDelta tag")
+            actual_layouts[LAYOUTS[layout]] += count
+            deltas += count if tag & 4 else 0
+    require(deltas == info["bytedelta"] and all(actual_layouts[k] == layouts[k] for k in LAYOUTS) and
+            all(actual_reps[k] == representations[k] for k in REPRESENTATIONS), "per-block tags disagree with aggregate counts")
 
 
 def check_bench(row, item):
@@ -276,9 +297,9 @@ def result_md(grid, inputs, checks):
     cgap = max(point["C_gap_percent"] for point in group["checks"])
     dgap = max(point["D_gap_percent"] for point in group["checks"])
     negative = checks["negative"]
-    rows = ["# BLOSC-814-5 — Blizz levels 1 and 2, requested 256 KiB blocks", "",
+    rows = ["# BLOSC-814-5 â€” Blizz levels 1 and 2, requested 256 KiB blocks", "",
             "Pinned unchanged C-Blosc2 v3.10.0, AMD EPYC 4344P, CPU0 pinned, one thread. All five 16-bit inputs reuse the exact bytes from BLOSC-814-4. Conventional comparators run at clevel 5 throughout, as requested. All sizes include the complete chunk; ratios are uncompressed bytes divided by complete chunk bytes.", "",
-            "[Full CSV](results.csv) · [Raw receipts](raw.jsonl) · [Input identities](inputs.json) · [Measured passport](passport.json) · [Gates](gates.json) · [Preregistration](CALIBRATION.md)", "",
+            "[Full CSV](results.csv) Â· [Raw receipts](raw.jsonl) Â· [Input identities](inputs.json) Â· [Measured passport](passport.json) Â· [Gates](gates.json) Â· [Preregistration](CALIBRATION.md)", "",
             "## Original 4 MiB terrain tile", "",
             "| Mode | Level | Requested block bytes | Actual block KiB | Stored bytes | Ratio | C MB/s | D MB/s |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for lev in LEVELS:
@@ -287,7 +308,7 @@ def result_md(grid, inputs, checks):
             rows.append(mdrow(mode,lev,v["requested_block_bytes"],v["actual_block_bytes"]//1024,v["stored_bytes"],decimal(v["ratio"],3),decimal(v["compression_MB_s"],1),decimal(v["decompression_MB_s"],1)))
     rows += ["", "## Preregistered predictions", "", "All verdicts use exact unrounded rate fractions or integer sizes and block counts.", "",
              "| Forecast | Coordinator probability | Measured | Verdict |", "| --- | ---: | --- | --- |",
-             mdrow("Terrain Blizz L1/256 KiB D ≥ 0.9 × LZ4 L5/256 KiB shuffle", "55%", decimal(d_ratio,6)+"×", "HIT" if d_ratio >= Fraction(9,10) else "MISS"),
+             mdrow("Terrain Blizz L1/256 KiB D â‰Ą 0.9 Ă— LZ4 L5/256 KiB shuffle", "55%", decimal(d_ratio,6)+"Ă—", "HIT" if d_ratio >= Fraction(9,10) else "MISS"),
              mdrow("Terrain Blizz L1/256 KiB bytes < BloscLZ L5/256 KiB shuffle", "70%", f"{focal['stored_bytes']:,} / {blosclz['stored_bytes']:,}", "HIT" if focal["stored_bytes"] < blosclz["stored_bytes"] else "MISS")]
     for level, mode, tags in terrain_tags:
         rows.append(mdrow(f"Terrain L{level} {mode}: majority shuffle+ByteDelta of all actual blocks", "75%", f"{tags['bytedelta']}/{tags['blocks']}", "HIT" if 2*tags['bytedelta'] > tags['blocks'] else "MISS"))
@@ -295,7 +316,7 @@ def result_md(grid, inputs, checks):
              "| Input | L1 auto | L1 256 KiB | L2 auto | L2 256 KiB | L5 auto | BloscLZ L5/256 KiB shuffle | LZ4 L5/256 KiB shuffle |", "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for input_id in inputs:
         rows.append(mdrow(input_id,*(cell(grid[input_id,lev,mode]) for lev in LEVELS for mode in MODES[lev])))
-    rows += ["", "## Blizz internal block inventory", "", "Shuffle-only, shuffle+ByteDelta, bitshuffle and NF12 are exclusive encoded-block classes. Raw, run-special, whole-chunk special and memcpy are counted separately from encoded classes. The sum is the actual header block count.", "",
+    rows += ["", "## Blizz internal block inventory", "", "Shuffle-only, shuffle+ByteDelta, bitshuffle and NF12 are exclusive encoded-block classes. Raw, run-special, whole-chunk special and memcpy are counted separately from encoded classes. The sum is the actual header block count. Raw receipts retain `block_tags` in block order; ordinary tags are exact stored bytes and 128/129/130/131 denote memcpy/whole-chunk special/run-special/raw respectively.", "",
              "| Input | Level | Mode | Actual block KiB | Total | Shuffle only | Shuffle+ByteDelta | Bitshuffle | NF12 | Raw | Run special | Chunk special (type) | Memcpy |", "| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: |"]
     for input_id in inputs:
         for lev in LEVELS:
