@@ -1,0 +1,106 @@
+{
+  "archives": [
+    {
+      "compressed_payload_bytes": 50332216,
+      "data_and_dictionary_pages": 3021,
+      "decoded_payload_bytes": 75096365,
+      "dictionary_pages": 437,
+      "file_bytes": 50552503,
+      "level": 1,
+      "records": 2964624,
+      "sha256": "30c194521f8c71eab01d444aed7c69885538006d39571f57f7f313a3ba9542df"
+    },
+    {
+      "compressed_payload_bytes": 46564657,
+      "data_and_dictionary_pages": 3021,
+      "decoded_payload_bytes": 75096365,
+      "dictionary_pages": 437,
+      "file_bytes": 46784937,
+      "level": 3,
+      "records": 2964624,
+      "sha256": "78c4d357a37462e48ef0b39f5298663c80a4305ef438e254d14d6093175fc6d4"
+    },
+    {
+      "compressed_payload_bytes": 46332843,
+      "data_and_dictionary_pages": 3021,
+      "decoded_payload_bytes": 75096365,
+      "dictionary_pages": 437,
+      "file_bytes": 46553112,
+      "level": 9,
+      "records": 2964624,
+      "sha256": "3036edb3ca8e08060809ad516655be9fc0acceeda5976f132699f337ab518daa"
+    }
+  ],
+  "crates": {
+    "parquet": "60.2.0",
+    "parquet-format": "4.0.0",
+    "runtime_libzstd": "1.6.0",
+    "ruzstd": "0.9.1",
+    "thrift": "0.13.0",
+    "zstd": "0.14.5",
+    "zstd-safe": "8.4.0",
+    "zstd-sys": "2.2.0+zstd.1.6.0"
+  },
+  "date": "2026-12-20 UTC",
+  "input": {
+    "bytes": 49961641,
+    "records": 2964624,
+    "sha256": "c4d59da7bbc8abaeeeb1727947ee93d9891a71acb42854bd80db1571b2030510",
+    "url": "https://d37ci6vzurychx.cloudfront.net/trip-data/yellow_tripdata_2024-01.parquet"
+  },
+  "machine": {
+    "L1d_per_core_KiB": 32,
+    "L2_per_core_KiB": 1024,
+    "L3_total_MiB": 32,
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 4344P 8-Core Processor",
+    "governor": "schedutil",
+    "kernel": "Linux 5.15.0-163-generic #173-Ubuntu",
+    "logical_cpus": 16,
+    "physical_cores": 8,
+    "pinned_logical_cpu": 2,
+    "threads": 1
+  },
+  "method": {
+    "A_A": "absolute symmetric relative difference of lane medians",
+    "A_A_limit_pct": 3,
+    "denominator": "decoded encoded Parquet V1 page payload bytes, including dictionary pages",
+    "end_load1_max_inclusive": 1.0,
+    "file_cache": "compressed bytes loaded into RAM outside the timer",
+    "median": "of five paired lane means",
+    "native_page_decode": "zstd::bulk::Decompressor::decompress_to_buffer, reused context",
+    "observation_min_ms": 1000,
+    "observations_per_backend_per_level": 10,
+    "page_rows": 20000,
+    "page_size_target_B": 262144,
+    "prewarm_min_ms": 250,
+    "pure_Rust_page_decode": "ruzstd::decoding::FrameDecoder::decode_all, reused context",
+    "rounds": 5,
+    "row_group_rows": 131072,
+    "scope": "page decompression only; not full reader or Wasm",
+    "start_load1_max_exclusive": 0.3,
+    "writer_batch_rows": 1024
+  },
+  "receipts": {
+    "admitted": 3,
+    "preadmission_waits": 9,
+    "private_receipt_manifest_sha256": "1c042148b5d24991e497db23ee6cf22fda46616a2ca0b159f635a6e145ae04a8",
+    "timed_LOADED": 0,
+    "verified_pages": 9063,
+    "verified_private_receipt_files": 43
+  },
+  "toolchain": {
+    "build": "cargo build --locked --release",
+    "build_jobs": 2,
+    "cargo": "1.100.1 (3acc79c0c 2026-11-05)",
+    "cargo_lock_sha256": "68ec4b57cddd19ad401d59782115bb24b2a9eb234c6e6370e4602f5bf0ef789c",
+    "cc": "Ubuntu 11.4.0-1ubuntu1~22.04.5 11.4.0",
+    "executable_sha256": "bcfb518f41b5116698e6d5d77c5af02b58ce528add867de81e428c07e0d94708",
+    "llvm": "23.1.5",
+    "rustc": "1.100.1 (20ddd0171 2026-11-25)",
+    "rustc_commit": "20ddd01716a87c0fcf06ae4752d85a4abc15bcdf",
+    "rustflags": "-C target-cpu=generic",
+    "target": "x86_64-unknown-linux-gnu",
+    "toolchain_component_manifest": "install-toolchain.sh"
+  }
+}
