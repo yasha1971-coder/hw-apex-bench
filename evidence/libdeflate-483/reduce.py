@@ -258,6 +258,45 @@ def combine_groups(items, by_file):
 def markdown(out, groups, files, historical, gates):
     valid_anchors = [row for row in historical if row["actual_bytes"] is not None]
     exact_anchors = sum(row["exact"] is True for row in historical)
+    expected = {(r["file_id"], r["codec"]): r["expected_bytes"] for r in historical}
+    current_sizes = {(r["file_id"], r["codec"]): r["archive_bytes"] for r in files}
+    current_exact = sum(current_sizes.get(k) == v for k, v in expected.items())
+    times = {(g["file_id"], g["codec"], g["metric"]): g["a_ns_per_call"] for g in gates if g["passed"]}
+    new_ids = [r["file_id"] for r in files if r["group"] in ("genome", "fastq", "source") and r["codec"] == "LD12"]
+    genome_ids = [r["file_id"] for r in files if r["group"] in ("genome", "fastq") and r["codec"] == "LD12"]
+
+    def speed_ratio(file_id, metric):
+        left, right = times.get((file_id, "LD12", metric)), times.get((file_id, "ZT12", metric))
+        return left / right if left is not None and right is not None else None
+
+    def verdict(value, predicate):
+        return "WITHHELD" if value is None else "HIT" if predicate(value) else "MISS"
+
+    def median_ratio(metric):
+        ratios = [speed_ratio(k, metric) for k in new_ids]
+        return median(ratios) if all(v is not None for v in ratios) else None
+
+    genome_pairs = [(current_sizes.get((k, "LD12")), current_sizes.get((k, "ZT12"))) for k in genome_ids]
+    gain = None
+    if genome_pairs and all(a is not None and b is not None for a, b in genome_pairs):
+        ld = sum(a for a, _ in genome_pairs)
+        gain = Fraction(ld - sum(b for _, b in genome_pairs), ld)
+    all_ids = [r["file_id"] for r in files if r["codec"] == "LD12"]
+    d_ratios = [speed_ratio(k, "D") for k in all_ids]
+    d_inside = sum(Fraction(95, 100) <= v <= Fraction(105, 100) for v in d_ratios if v is not None)
+    d_count = sum(v is not None for v in d_ratios)
+    c_median, d_median = median_ratio("C"), median_ratio("D")
+    size_pairs = [(current_sizes.get((k, "LD12")), current_sizes.get((k, "ZT12"))) for k in new_ids]
+    nsmaller = sum(b < a for a, b in size_pairs) if all(a is not None and b is not None for a, b in size_pairs) else None
+    forecast_rows = [
+        "| Forecast | Probability | Measured | Verdict |", "|---|---:|---|---|",
+        f"| Historical 39/39 raw sizes | Coordinator 70%, HW 80% | {exact_anchors}/{len(historical)} | {verdict(exact_anchors if len(valid_anchors) == len(historical) else None, lambda n: n == len(historical))} |",
+        f"| Combined chr1 + FASTQ Z12 byte gain <0.3% | Coordinator 60%, HW 55% | {fmt(gain*100) if gain is not None else 'WITHHELD'}% | {verdict(gain, lambda g: g < Fraction(3,1000))} |",
+        f"| Z12 per-file D speed within 0.95–1.05× L12 | Coordinator 80% | {d_inside}/{d_count} admitted pairs | {verdict(d_inside if d_count == len(all_ids) else None, lambda n: n == len(all_ids))} |",
+        f"| Novel-input median Z12 C speed 0.40–0.65× L12 | HW 70% | {fmt(c_median) if c_median is not None else 'WITHHELD'}× | {verdict(c_median, lambda r: Fraction(40,100) <= r <= Fraction(65,100))} |",
+        f"| Novel-input median Z12 D speed 0.55–0.85× L12 | HW 65% | {fmt(d_median) if d_median is not None else 'WITHHELD'}× | {verdict(d_median, lambda r: Fraction(55,100) <= r <= Fraction(85,100))} |",
+        f"| Z12 smaller on at least 2 of 3 novel inputs | HW 60% | {nsmaller if nsmaller is not None else 'WITHHELD'}/{len(new_ids)} | {verdict(nsmaller, lambda n: n >= 2)} |",
+    ]
     group_rows = ["| Group | Codec | Files | Raw B | DEFLATE B | Delta vs LD12 (%) | Smaller/equal/larger | C MB/s | C time / LD12 | D MB/s | D speed / LD12 |",
                   "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for row in groups:
@@ -270,11 +309,15 @@ def markdown(out, groups, files, historical, gates):
     for row in files:
         values = [row[key] for key in ("file_id", "codec", "archive_bytes", "c_mb_s", "c_aa_pct", "d_mb_s", "d_aa_pct", "clean_cycles")]
         file_rows.append("| " + " | ".join(str(v) if v is not None and v != "" else "WITHHELD" for v in values) + " |")
-    text = ["# HW-LIBDEFLATE-483 measured results", "", "## Historical size reproduction", "",
+    text = ["# HW-LIBDEFLATE-483 measured results", "",
+            "Historical libdeflate v1.26 and zlib-turbo `6c2af987` are used solely for raw-byte reproduction. Modern libdeflate v1.27 and zlib-turbo v1.2.3 are the timed pair. AMD EPYC 4344P, CPU2 pinned, GCC 11.4 -O2, one worker, resident RAM, whole-file raw DEFLATE, median five per lane. Exact [source pins](sources.json), [binary and execution passport](passport.json), [inputs and SHA-256](inputs.json) and [preregistration](CALIBRATION.md). All speeds refer to these measured versions and this host.", "",
+            "[Upstream published raw counts](https://github.com/icodywu/zlib-turbo/blob/6c2af987ca5da66ee220146e97f12e9b03becfba/turbo/results/levels10-12_epyc9334.txt), [historical reproduction CSV](historical.csv), [modern full CSV](per-file.csv), [group CSV](groups.csv), [gates](gates.json) and [raw timing receipts](raw.jsonl).", "", "## Historical size reproduction", "",
             f"{exact_anchors}/{len(valid_anchors)} measured historical codec/file sizes match their published raw-byte anchors exactly ({len(historical)} expected anchors in the manifest).",
             "Historical outputs were verified using the libdeflate decoder only. See `historical.csv` for every expected and actual size and any wrapped-payload control.", "",
+            f"{current_exact}/{len(historical)} modern reference codec/file sizes match the same historical anchors. The speed comparison uses the current released binaries.", "",
             "## Modern group totals", "", "Negative size delta is smaller. C time factor >1 is slower compression; D speed factor >1 is faster decompression. MB/s uses decimal bytes.", "",
             *group_rows, "", "Group throughput = total input bytes / sum of lane A per-file median seconds. A group metric is withheld if any constituent file/codec metric is withheld. Size totals are summed only with every constituent size available.", "",
+            "## Registered forecasts", "", "Decisions use exact integer bytes or rational lane timing fractions, before display rounding.", "", *forecast_rows, "",
             "## Modern per-file observations", "", *file_rows, "",
             f"A/A accepted {sum(g['passed'] for g in gates)}/{len(gates)} codec/file/metric comparisons. Five lane A and five lane B observations are required; median lane A is reported only when the symmetric relative difference between lane medians is no more than 3%. Incomplete files and rejected metrics are explicitly withheld. All selected rows were verified for stable archive identity, round trip through both decoder implementations, and output guard integrity.", "",
             "The exact pre-rounding A/A fractions and lane median times are retained in `gates.json`. All receipt rows are retained separately in `raw.jsonl`.", ""]
