@@ -4,6 +4,8 @@
 
 **chr1 on H100:** ACEAPEX v2 `--ra-gpu`, 4 KiB read [0.634 / 0.792 ms (p50 / p99)](https://github.com/yasha1971-coder/hw-apex-bench/blob/624d491e92b2679fd7f1fdf59be177f2a6914d8f/evidence/hw-trunk-gpu-3/gpu-public.json#L3949), [24.56% stored](https://github.com/yasha1971-coder/hw-apex-bench/blob/624d491e92b2679fd7f1fdf59be177f2a6914d8f/evidence/hw-trunk-gpu-3/gpu-public.json#L3835). Median full decode in VRAM without a global check: ACEAPEX [1.874 ms](https://github.com/yasha1971-coder/hw-apex-bench/blob/624d491e92b2679fd7f1fdf59be177f2a6914d8f/evidence/hw-trunk-gpu-3/gpu-public.json#L3919); nvCOMP Zstd [7.489 ms, 31.55% stored](https://github.com/yasha1971-coder/hw-apex-bench/blob/624d491e92b2679fd7f1fdf59be177f2a6914d8f/evidence/hw-trunk-gpu-3/gpu-public.json#L5824).
 
+**Release:** ACEAPEX 2.11.0 · [DOI: 10.5281/zenodo.25442954](https://doi.org/10.5281/zenodo.25442954). The benchmark results below are tied to the builds in their measurement receipts; the release citation does not relabel those runs as 2.11.0.
+
 Stored sizes include required indexes. Full decode is median time; region reads are p50 / p99. All times in this table are in ms. `N/S` marks a mode not measured. [Results and measurement passport](https://github.com/yasha1971-coder/hw-apex-bench/blob/624d491e92b2679fd7f1fdf59be177f2a6914d8f/evidence/hw-trunk-gpu-3/RESULTS.md#measurement-passport)
 
 | Corpus | Codec / profile | Block | Stored B | Stored % | VRAM checked ms | VRAM no global check ms | H2D+decode checked ms | H2D+decode no global check ms | 4 KiB p50 / p99 ms | 64 KiB p50 / p99 ms |
