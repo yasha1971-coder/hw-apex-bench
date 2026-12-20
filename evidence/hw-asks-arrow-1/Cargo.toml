@@ -1,0 +1,12 @@
+[package]
+name = "arrow-zstd-pages"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+parquet = { version = "=60.2.0", default-features = false, features = ["arrow", "snap", "zstd", "lz4", "brotli", "flate2-zlib-rs"] }
+zstd = "=0.14.5"
+ruzstd = "=0.9.1"
+parquet-format = "=4.0.0"
+thrift = "=0.13.0"
