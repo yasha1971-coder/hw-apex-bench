@@ -1,8 +1,8 @@
 # Latest results (nightly)
 
-Run started at 2026-12-17T10:07:55Z UTC · benchmark commit `858e23f008b79a1145111e8704ef2d85f357111a`.
+Run started at 2026-12-21T10:54:30Z UTC · benchmark commit `497575f203aa9671504797bef4b19ea57ccc1c9a`.
 
-[Run and runner receipts](https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/50027949099) · [H100 and CPU thread results](https://github.com/yasha1971-coder/hw-apex-bench/blob/main/evidence/hw-gpu-vram-1/RESULTS.md)
+[Run and runner receipts](https://github.com/yasha1971-coder/hw-apex-bench/actions/runs/50784826722) · [H100 and CPU thread results](https://github.com/yasha1971-coder/hw-apex-bench/blob/main/evidence/hw-gpu-vram-1/RESULTS.md) · [Genomic storage, CPU and H100 results](https://github.com/yasha1971-coder/hw-apex-bench/blob/main/evidence/hw-trunk-gpu-1/RESULTS.md) · [Genomic CPU region-access profile](https://github.com/yasha1971-coder/hw-apex-bench/blob/main/evidence/hw-trunk-gpu-2/RA_RESULTS.md)
 
 Search uses all of UCSC hg38 chr22, with hg19 chr22 as panvram's reference. Files are warm. Compare rows within a runner. Region uses 4 KiB requests on the deterministic 24 MiB fixture, equal independent block sizes, one open reader and the compressed archive in RAM. Stored bytes include all required indexes. The p50 and p99 fronts compare stored bytes and latency across all three block sizes. Compressed traffic counts RAM reads, FAST payload spans, or interactive encoded chunks fetched on cache misses. Decoded bytes are corpus output before clipping, including extra blocks decoded by the reader. FM-index build time is one-time setup. Loading a saved index precedes each query series. Extract uses three 4 KiB locations and excludes load and query time.
 
@@ -18,12 +18,12 @@ Search uses all of UCSC hg38 chr22, with hg19 chr22 as panvram's reference. File
 
 | Runner | Axis | A/A gap | Measured difference | Outcome |
 | --- | --- | --- | --- | --- |
-| ubuntu-24.04 | 1 | 3.26% |  | Published |
-| ubuntu-24.04 | 4 | 1.07% | +28275.80% | Published |
-| ubuntu-24.04-arm | 1 | 0.37% |  | Published |
-| ubuntu-24.04-arm | 4 | 1.02% | +22726.05% | Published |
-| macos-15 | 1 | 0.45% |  | Published |
-| macos-15 | 4 | 0.57% | +34150.19% | Published |
+| ubuntu-24.04 | 1 | 0.65% |  | Published |
+| ubuntu-24.04 | 4 | 0.94% | +26185.04% | Published |
+| ubuntu-24.04-arm | 1 | 1.10% |  | Published |
+| ubuntu-24.04-arm | 4 | 0.01% | +28950.75% | Published |
+| macos-15 | 1 | 2.97% |  | Published |
+| macos-15 | 4 | 3.60% | +27688.05% | Published |
 
 ## 1 · Region Pareto points for 4 KiB reads
 
@@ -31,29 +31,28 @@ Search uses all of UCSC hg38 chr22, with hg19 chr22 as panvram's reference. File
 
 | Codec | Block KiB | Stored bytes incl. index | Stored % of raw | p50 µs | p99 µs | Median compressed B/read | Median decoded B/read | Decoded/request | Pareto p50 | Pareto p99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ACEAPEX fast 3 | 4 | 15,191,135 | 60.364 | 1.804 | 3.186 | 3084.500 | 8192.000 | 2.000 | Yes | Yes |
-| zstd-seekable 3 | 4 | 11,593,863 | 46.070 | 11.161 | 12.623 | 1313.500 | 8192.000 | 2.000 | Yes | Yes |
-| ACEAPEX fast 3 | 16 | 14,313,872 | 56.878 | 3.186 | 6.362 | 9996.000 | 16384.000 | 4.000 | Yes | Yes |
-| ACEAPEX fast 3 | 64 | 13,819,328 | 54.913 | 7.885 | 16.020 | 35976.000 | 65536.000 | 16.000 | Yes |  |
+| ACEAPEX fast 3 | 4 | 15,191,135 | 60.364 | 1.111 | 1.303 | 3084.500 | 8192.000 | 2.000 | Yes | Yes |
+| zstd-seekable 3 | 4 | 11,593,863 | 46.070 | 8.150 | 9.031 | 1313.500 | 8192.000 | 2.000 | Yes | Yes |
+| ACEAPEX fast 3 | 16 | 14,313,872 | 56.878 | 1.818 | 3.865 | 9996.000 | 16384.000 | 4.000 | Yes | Yes |
+| ACEAPEX fast 3 | 64 | 13,819,328 | 54.913 | 4.386 | 8.704 | 35976.000 | 65536.000 | 16.000 | Yes | Yes |
 
 ### ubuntu-24.04-arm
 
 | Codec | Block KiB | Stored bytes incl. index | Stored % of raw | p50 µs | p99 µs | Median compressed B/read | Median decoded B/read | Decoded/request | Pareto p50 | Pareto p99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ACEAPEX fast 3 | 4 | 15,191,135 | 60.364 | 1.587 | 1.736 | 3084.500 | 8192.000 | 2.000 | Yes | Yes |
-| zstd-seekable 3 | 4 | 11,593,863 | 46.070 | 8.655 | 9.143 | 1313.500 | 8192.000 | 2.000 | Yes | Yes |
-| ACEAPEX fast 3 | 16 | 14,313,872 | 56.878 | 2.555 | 5.103 | 9996.000 | 16384.000 | 4.000 | Yes | Yes |
-| ACEAPEX fast 3 | 64 | 13,819,328 | 54.913 | 5.727 | 11.367 | 35976.000 | 65536.000 | 16.000 | Yes |  |
+| ACEAPEX fast 3 | 4 | 15,191,135 | 60.364 | 1.132 | 1.284 | 3084.500 | 8192.000 | 2.000 | Yes | Yes |
+| zstd-seekable 3 | 4 | 11,593,863 | 46.070 | 7.742 | 8.171 | 1313.500 | 8192.000 | 2.000 | Yes | Yes |
+| ACEAPEX fast 3 | 16 | 14,313,872 | 56.878 | 1.744 | 3.476 | 9996.000 | 16384.000 | 4.000 | Yes | Yes |
+| ACEAPEX fast 3 | 64 | 13,819,328 | 54.913 | 4.114 | 8.087 | 35976.000 | 65536.000 | 16.000 | Yes | Yes |
 
 ### macos-15
 
 | Codec | Block KiB | Stored bytes incl. index | Stored % of raw | p50 µs | p99 µs | Median compressed B/read | Median decoded B/read | Decoded/request | Pareto p50 | Pareto p99 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| ACEAPEX fast 3 | 4 | 15,191,135 | 60.364 | 1.250 | 1.458 | 0.000 | 8192.000 | 2.000 | Yes | Yes |
-| zstd-seekable 3 | 4 | 11,593,863 | 46.070 | 9.771 | 10.584 | 1313.500 | 8192.000 | 2.000 | Yes | Yes |
-| BGZF | 4 | 12,311,543 | 48.922 | 9.333 | 15.792 | 4096.000 | 8192.000 | 2.000 | Yes |  |
-| ACEAPEX fast 3 | 16 | 14,313,872 | 56.878 | 2.000 | 4.459 | 0.000 | 16384.000 | 4.000 | Yes | Yes |
-| ACEAPEX fast 3 | 64 | 13,819,328 | 54.913 | 4.417 | 8.708 | 0.000 | 65536.000 | 16.000 | Yes | Yes |
+| ACEAPEX fast 3 | 4 | 15,191,135 | 60.364 | 1.292 | 1.959 | 0.000 | 8192.000 | 2.000 | Yes | Yes |
+| zstd-seekable 3 | 4 | 11,593,863 | 46.070 | 9.792 | 28.250 | 1313.500 | 8192.000 | 2.000 | Yes | Yes |
+| ACEAPEX fast 3 | 16 | 14,313,872 | 56.878 | 2.000 | 7.417 | 0.000 | 16384.000 | 4.000 | Yes | Yes |
+| ACEAPEX fast 3 | 64 | 13,819,328 | 54.913 | 4.833 | 10.709 | 0.000 | 65536.000 | 16.000 | Yes | Yes |
 
 ## 4 · Exact 23-mer search
 
@@ -61,31 +60,31 @@ Search uses all of UCSC hg38 chr22, with hg19 chr22 as panvram's reference. File
 
 | Codec | Load / index, ms | 1 query, ms | 10 queries, ms | 100 queries, ms | Setup + 100, ms | Build, ms | Extract 4 KiB, ms | Stored bytes | Pareto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| panvram parse | 275.833 | 163.756 | 1636.601 | 16268.922 | 16545.705 | n/a | n/a | 53,144,543 |  |
-| zstdcat \| rg | 0.000 | 212.899 | 2309.149 | 26178.941 | 26178.941 | n/a | n/a | 10,634,490 | Yes |
-| xzcat \| rg | 0.000 | 297.292 | 3131.424 | 34471.977 | 34471.977 | n/a | n/a | 10,018,992 | Yes |
-| rg (raw) | 0.000 | 23.290 | 382.899 | 6868.883 | 6868.883 | n/a | n/a | 50,818,469 |  |
-| SDSL FM-index | 9.498 | 0.086 | 5.209 | 112.015 | 121.484 | 10292.158 | 0.210 | 17,291,309 | Yes |
+| panvram parse | 220.606 | 116.448 | 1151.813 | 11484.313 | 11701.470 | n/a | n/a | 53,144,543 |  |
+| zstdcat \| rg | 0.000 | 154.946 | 1606.621 | 18309.743 | 18309.743 | n/a | n/a | 10,634,490 | Yes |
+| xzcat \| rg | 0.000 | 238.934 | 2515.043 | 27426.025 | 27426.025 | n/a | n/a | 10,018,992 | Yes |
+| rg (raw) | 0.000 | 28.968 | 329.910 | 5576.903 | 5576.903 | n/a | n/a | 50,818,469 |  |
+| SDSL FM-index | 6.877 | 0.082 | 4.148 | 97.641 | 104.341 | 6899.081 | 0.162 | 17,291,309 | Yes |
 
 ### ubuntu-24.04-arm
 
 | Codec | Load / index, ms | 1 query, ms | 10 queries, ms | 100 queries, ms | Setup + 100, ms | Build, ms | Extract 4 KiB, ms | Stored bytes | Pareto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| panvram parse | 360.189 | 144.230 | 1433.719 | 14362.965 | 14720.420 | n/a | n/a | 53,144,542 |  |
-| zstdcat \| rg | 0.000 | 140.841 | 1490.975 | 17137.173 | 17137.173 | n/a | n/a | 10,634,490 | Yes |
-| xzcat \| rg | 0.000 | 220.446 | 2327.207 | 25620.908 | 25620.908 | n/a | n/a | 10,018,992 | Yes |
-| rg (raw) | 0.000 | 30.028 | 410.815 | 6443.590 | 6443.590 | n/a | n/a | 50,818,469 |  |
-| SDSL FM-index | 6.277 | 0.082 | 4.150 | 105.590 | 112.244 | 10736.508 | 0.170 | 17,291,309 | Yes |
+| panvram parse | 381.536 | 110.062 | 1092.220 | 10936.569 | 11315.869 | n/a | n/a | 53,144,542 |  |
+| zstdcat \| rg | 0.000 | 110.477 | 1220.316 | 14629.264 | 14629.264 | n/a | n/a | 10,634,490 | Yes |
+| xzcat \| rg | 0.000 | 195.703 | 2074.476 | 23282.925 | 23282.925 | n/a | n/a | 10,018,992 | Yes |
+| rg (raw) | 0.000 | 30.080 | 411.559 | 6548.299 | 6548.299 | n/a | n/a | 50,818,469 |  |
+| SDSL FM-index | 4.727 | 0.054 | 3.087 | 75.419 | 80.146 | 5720.083 | 0.156 | 17,291,309 | Yes |
 
 ### macos-15
 
 | Codec | Load / index, ms | 1 query, ms | 10 queries, ms | 100 queries, ms | Setup + 100, ms | Build, ms | Extract 4 KiB, ms | Stored bytes | Pareto |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| panvram parse | 310.322 | 324.246 | 3318.193 | 34131.403 | 34433.591 | n/a | n/a | 53,144,543 |  |
-| zstdcat \| rg | 0.000 | 82.839 | 1057.871 | 13866.276 | 13866.276 | n/a | n/a | 10,634,490 | Yes |
-| xzcat \| rg | 0.000 | 264.923 | 2839.957 | 31849.564 | 31849.564 | n/a | n/a | 10,018,992 | Yes |
-| rg (raw) | 0.000 | 45.617 | 607.029 | 9609.071 | 9609.071 | n/a | n/a | 50,818,469 |  |
-| SDSL FM-index | 5.240 | 0.080 | 3.734 | 92.837 | 100.535 | 7043.739 | 0.166 | 17,291,309 | Yes |
+| panvram parse | 386.329 | 393.539 | 3748.287 | 36939.476 | 37325.805 | n/a | n/a | 53,144,543 |  |
+| zstdcat \| rg | 0.000 | 144.217 | 1240.018 | 15888.241 | 15888.241 | n/a | n/a | 10,634,490 | Yes |
+| xzcat \| rg | 0.000 | 333.753 | 3330.922 | 35969.339 | 35969.339 | n/a | n/a | 10,018,992 | Yes |
+| rg (raw) | 0.000 | 79.201 | 735.890 | 10357.465 | 10357.465 | n/a | n/a | 50,818,469 |  |
+| SDSL FM-index | 13.050 | 0.092 | 4.092 | 121.274 | 134.323 | 10146.182 | 0.180 | 17,291,309 | Yes |
 
 ## Pinned competitors
 
@@ -106,6 +105,6 @@ Search uses all of UCSC hg38 chr22, with hg19 chr22 as panvram's reference. File
 
 | Runner | OS / architecture | vCPUs | 24 MiB fixture SHA-256 | chr22 text SHA-256 |
 | --- | --- | --- | --- | --- |
-| ubuntu-24.04 | Linux-7.0.0-1020-azure-x86_64-with-glibc2.39 | 4 | 4e56a51f59dcef6111f6c649d3f00456337de532825096402f1d1548b305deb4 | 292914196668b049e0db93ef46c2460c2381ae8a49be8696837daf5a8ac13752 |
+| ubuntu-24.04 | Linux-7.0.0-1018-aws-x86_64-with-glibc2.39 | 4 | 4e56a51f59dcef6111f6c649d3f00456337de532825096402f1d1548b305deb4 | 292914196668b049e0db93ef46c2460c2381ae8a49be8696837daf5a8ac13752 |
 | ubuntu-24.04-arm | Linux-7.0.0-1020-azure-aarch64-with-glibc2.39 | 4 | 4e56a51f59dcef6111f6c649d3f00456337de532825096402f1d1548b305deb4 | 292914196668b049e0db93ef46c2460c2381ae8a49be8696837daf5a8ac13752 |
 | macos-15 | macOS-15.8.3-arm64-arm-64bit | 3 | 4e56a51f59dcef6111f6c649d3f00456337de532825096402f1d1548b305deb4 | 292914196668b049e0db93ef46c2460c2381ae8a49be8696837daf5a8ac13752 |
