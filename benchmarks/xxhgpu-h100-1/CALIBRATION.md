@@ -1,0 +1,11 @@
+# XXHGPU H100 — before timing
+
+One H100, resident decode, no read or write to a network volume. ACEAPEX aa8129d41609d1be4b6037124aa957f68e48554f and its research driver unchanged. Level 12, 8 CPU encoding threads, both default and --ra-gpu on hg38 chr1 FASTA and the reference Silesia tar. A uses precomputed XXH3 checkpoints, B verifies independent blocks. Count their table sizes separately. The NVCOMP comparison uses 64 KiB libzstd-3 frames, no digest. The driver reports event times for the decode paths and synchronized diagnostic phases. It holds input and auxiliary tables in GPU memory before timing. No estimate of host-to-device time or end-to-end file performance.
+
+Forecast on chr1 --ra-gpu: A 1 MiB and B native checks each at most 0.6 ms (55%). Checked decode with A 1 MiB at most 3.2 ms (60%). Above 5 ms, stop and give the profile. Prior reference only: 8.732 ms checked vs 1.874 ms without full verification, NVCOMP 7.489 ms with different input encoder. No selection by time.
+
+Five pairs per profile, 15 trials within each call, reverse profile order between halves, also alternate starting order by pair. Primary A checkpoint stride 1 MiB, B natural image block size. B 64 KiB on --ra-gpu is a duplicate, use the first. For each elapsed time use the median of five pair means. A/A = 200 times the absolute difference between the two half medians divided by their sum. Require <=3% per full-decode path, byte-exact CPU and GPU restoration, clean error bits and all negative controls. Publish no speed claim for a comparison with a failed path. Keep failed observations. No second rental.
+
+## Single-use execution
+
+Only the repository owner's initial push creating codex/xxhgpu-h100-1-exec can allocate. Run the SM90 build and CPU comparisons first on a runner without a provider credential. Allocate at most one secure H100. Check the price in the creation response itself. A missing, invalid or over-$4.90/h price triggers immediate deletion. No POST retry. Use a 20-minute container timeout, terminate on exit and a provider stop deadline 23 minutes from the request. Confirm deletion with GET 404 and the pod list. Cap is 30 minutes and $2. Estimate compute from createdAt to the verified GET 404, plus temporary 40 GB at $0.10/GB per 30-day month. No persistent disk, catalog or billing API. This is a calculation, not an invoice.
