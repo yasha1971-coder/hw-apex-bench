@@ -17,12 +17,16 @@ IMAGE = 'nvidia/cuda:test@sha256:' + '1' * 64
 
 
 def check(case):
-    volume_case = case in {'volume', 'different_mount', 'different_region'}
-    accepted = case in {'normal', 'volume'}
+    volume_case = case in {'volume', 'different_mount', 'different_region', 'trunk3'}
+    accepted = case in {'normal', 'volume', 'trunk3'}
     with tempfile.TemporaryDirectory() as directory:
         args = SimpleNamespace(image=IMAGE, benchmark_sha='a' * 40, codec_sha='b' * 40,
                                owner='1-1', output=Path(directory),
                                volume_id_sha256='e' * 64 if volume_case else None)
+        if case == 'trunk3':
+            args.worker = 'trunk-gpu-3'
+            args.codec_sha = runpod.TRUNK3_CODEC_SHA
+            args.volume_id_sha256 = runpod.TRUNK3_VOLUME_SHA
 
         def api(key, method, route, expected, request=None):
             assert key == 'mock-secret' and method == 'POST' and route == '/pods'
@@ -30,6 +34,8 @@ def check(case):
             assert 'GPU_BENCH_RECEIPT_KEY' in request['env'] and 'mock-secret' not in str(request)
             assert request['restarts'] == {'policy': 'NEVER', 'terminateOnExit': True}
             assert request['entrypoint'][2] == '150m'
+            if case == 'trunk3':
+                assert 'code/benchmarks/trunk-gpu-3/worker.sh' in request['cmd'][0]
             if volume_case:
                 assert request['mounts'] == {'network': [{'volumeId': 'mock-volume', 'path': '/workspace'}]}
                 assert request['dataCenterIds'] == ['EUR-IS-3']
@@ -73,13 +79,34 @@ def check(case):
             assert record['confirmed_deleted'] == delete.called
             assert bool(record['receipt_sha256']) == accepted
             assert record['persistent_storage_requested'] == volume_case
+            if case == 'trunk3':
+                assert record['worker'] == 'trunk-gpu-3' and record['codec_sha'] == runpod.TRUNK3_CODEC_SHA
+                assert record['native_compute_ceiling_usd'] < record['authorized_budget_usd'] == 15
+
+
+def trunk3_invalid():
+    for change in ({'owner': '1-2'}, {'codec_sha': 'b' * 40}, {'volume_id_sha256': None}):
+        args = SimpleNamespace(worker='trunk-gpu-3', owner='1-1', codec_sha=runpod.TRUNK3_CODEC_SHA,
+                               volume_id_sha256=runpod.TRUNK3_VOLUME_SHA)
+        for field, value in change.items():
+            setattr(args, field, value)
+        with (mock.patch.object(runpod, 'api') as api, mock.patch.object(runpod, 'volume_read') as volume):
+            try:
+                runpod.run(args, 'mock-secret')
+            except ValueError:
+                pass
+            else:
+                raise AssertionError('invalid TRUNK-GPU-3 launch admitted')
+            assert not volume.called and not api.called
 
 
 if __name__ == '__main__':
     for scenario in ('normal', 'lost_create', 'rejected', 'failed_result', 'excess_rate',
-                     'volume', 'different_mount', 'different_region'):
+                     'volume', 'different_mount', 'different_region', 'trunk3'):
         check(scenario)
         print(scenario, 'PASS')
+    trunk3_invalid()
+    print('trunk3 invalid source/volume/attempt rejected PASS')
     good = gzip.compress(b'receipt')
     digest = hashlib.sha256(good).hexdigest()
     runpod.verify_receipt(good, str(len(good)), digest)

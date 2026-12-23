@@ -1,0 +1,97 @@
+{
+  "schema": "hw-libdeflate-483-v1",
+  "preregistration_commit": "8a4185670c4b14978cca7ad380acfd2e1fe95aca",
+  "frozen_source_commit": "ef4ae9b2805b7d898230cb43339a3e760f3958bf",
+  "inputs_sha256": "c0f21f26c4cfc18b54f60030537f804129a7d64088ce45a71797b6dad4d196dc",
+  "source_manifest_sha256": "4e819e9cf0eba35273db6333b73f8bb99e67949c7007394652053d0a9e2dcc9e",
+  "source_sha256": {
+    "build.sh": "6afc3acf025bac0772dc292b9ecba69fc8ce49ffbdc12b7aad3e44604af82d1d",
+    "deflate_bench.c": "c2e97ec9e6a0923493c5b01b815aa195b31670b63bf8201a1c293ee9187ce90b",
+    "prepare.py": "c9f3640297865c027b2316a8ef525c6105d39b18b22ec36965bb6ea89f7606cd",
+    "run.py": "a3fed96c15bd3a149899c798cc2e93ec25816f496e990e952d6b446302fae384",
+    "reduce.py": "85f6f9bd2e29605c3a24c5b13c565a264b9a87531ca45e9ec992dc7b2d8af5ed"
+  },
+  "binary_sha256": {
+    "historical": "5612a90d2864f3725f06e909382e59a122dc3292dd342684da0c0dc0a80d48e1",
+    "current": "3073e4e3fa234da2954eb2e6e6ca7684a1be619a044d9b8f79044cd17300ef48"
+  },
+  "library_sha256": {
+    "historical_libdeflate_a": "5bb4bd79ed54bdf3214fc44817909a765b7f519a102e4f161e07d0c620ffd297",
+    "historical_zlib_turbo_a": "033b2f2132fa2e7bdeb46ab5f2702fdb89e82f68db7035576d9b9947a100df15",
+    "current_libdeflate_a": "6c9a212979807e49d33a454e41df208379ae03776384dbb00bc4c299b4ce10a1",
+    "current_zlib_turbo_a": "c1025f995bb3173bf19673966b1cdc1f0614375d339779884003cac885764ee2",
+    "libcrypto_runtime": "338c34b423a37327ae73cf312e77e8407b78c8e66f0bcdbf49a4c0e2d8986818"
+  },
+  "host": {
+    "cpu": "AMD EPYC 4344P 8-Core Processor",
+    "logical_cpus": 16,
+    "threads_per_core": 2,
+    "pinned_cpu": 2,
+    "kernel": "Linux 5.15.0-163-generic x86_64 GNU/Linux",
+    "governor": "schedutil",
+    "scaling_min_freq_khz": 3000000,
+    "scaling_max_freq_khz": 3800000
+  },
+  "build": {
+    "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+    "cmake": "3.22.1",
+    "common_flags": [
+      "-O2",
+      "-DNDEBUG",
+      "-std=gnu11"
+    ],
+    "zlib_turbo_extra_defines": [],
+    "wrapper_flags": [
+      "-Wall",
+      "-Wextra",
+      "-DHAVE_OPENSSL_ABI",
+      "-Wl,-l:libcrypto.so.3",
+      "-pthread"
+    ],
+    "libdeflate_compile_commands": {
+      "historical": {
+        "raw_sha256": "1f2797f7cc463488b31f1d169a4519a465ccf63c6cc18bded2c4d15662294307",
+        "public_sha256": "402f88ebbaf439be8ca6d7b536fd86f10286466b1517ebee9bd598fef0ec66a4",
+        "public_file": "compile-historical.json"
+      },
+      "current": {
+        "raw_sha256": "33c635e6b5d501e10160abbc1419e8fbeb672fd77adfb3cb70e7e7b6ba396015",
+        "public_sha256": "307fa56c5caf1c2058d4cbb8ccc52e922b927c1f59b1b9a2187b95d4174fcef1",
+        "public_file": "compile-current.json"
+      }
+    },
+    "linkage": "both codec libraries static; libcrypto.so.3 (archive SHA only), libc.so.6; no system zlib",
+    "build_script": "build.sh"
+  },
+  "historical_checks": {
+    "receipt_sha256": "d0361fdd0036573c9eb25307f9a93533c93b85ce3641c1b51eb7a685d850ce7d",
+    "reference_rows_matched": 39,
+    "reference_rows": 39,
+    "historical_decoder": "libdeflate only, all 39 raw outputs byte-equal, zlib-turbo raw vs stripped zlib wrapper 26/26 exact"
+  },
+  "current_control": {
+    "receipt_sha256": "b3dd5e6037fa7bbc5ae774b9460e3d1b0fb311d21340286d983aa8d902777ffd",
+    "input": "silesia/xml",
+    "raw_wrapper_payload_equal": true,
+    "both_decoders_byte_equal": true
+  },
+  "method": {
+    "format": "raw DEFLATE, whole input in one stream; libdeflate level 12, zlib-turbo level 11 and 12",
+    "threads": 1,
+    "timing": "resident RAM native APIs, allocation/input I/O/verification outside; codec reset+finish inside; clock CLOCK_MONOTONIC",
+    "warmup_c_prefix_bytes": 1048576,
+    "warmup_min_ms": 250,
+    "c_min_ms": 250,
+    "d_min_ms": 1000,
+    "cycles": 5,
+    "lanes": "mirrored A/B, lane A median five, B independent A/A",
+    "aa_max_pct": 3,
+    "short_load1_max": 1.0,
+    "long_threshold_s": 300,
+    "long_start_load1_lt": 0.3,
+    "long_foreign_max_pct": 10,
+    "lock": "/run/lock/ovh-bench.lock",
+    "loaded_limit_per_cycle": 3,
+    "novel_first": true
+  }
+}
