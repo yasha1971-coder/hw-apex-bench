@@ -21,8 +21,8 @@
       "sha256": "cb52b8cb9fac484a6474d976681ea85ae2c052d80d820422b7f57c25ec938100"
     },
     "README.md": {
-      "bytes": 10913,
-      "sha256": "ae77b7adbe3463b438fbc2306843d80f2d88f21d464b2e36002d7fd03039ff7a"
+      "bytes": 11849,
+      "sha256": "d16fc8549cdcbc7ffe883e8d0d5a36fb92bc45719e1dc068ec21a1a026742812"
     },
     "docs/RESULTS/BATCH_RESULTS.md": {
       "bytes": 19250,
@@ -67,6 +67,14 @@
     "docs/RESULTS/details/0f4016ddf92e89d0ca3325a9ed763ca459053ba73df81f5d328379d07b0c4a08.json": {
       "bytes": 3779,
       "sha256": "0f4016ddf92e89d0ca3325a9ed763ca459053ba73df81f5d328379d07b0c4a08"
+    },
+    "evidence/hw-gpu-vram-1/RESULTS.md": {
+      "bytes": 7773,
+      "sha256": "c6a7f85932e1679e247871f8491b66386030d6a057d259761867d431a908cda0"
+    },
+    "evidence/hw-gpu-vram-1/receipt.json": {
+      "bytes": 2691,
+      "sha256": "3bf41e70f85b504df54511e35e028e778b429024ee5e5c9220e0806cdf489c84"
     }
   },
   "publication_state": "candidate in draft PR #14; not deployed",

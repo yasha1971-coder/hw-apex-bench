@@ -1,0 +1,10 @@
+[2026-12-19T18:39:16Z] bench-lock: acquired after 0 s | date 2026-12-19T18:39:16Z load 0.02 0.19 0.11 nproc 16
+[2026-12-19T18:39:25Z] bench-lock: released, rc=0 | date 2026-12-19T18:39:25Z load 0.17 0.22 0.12 nproc 16
+[2026-12-19T18:39:25Z] bench-lock: acquired after 0 s | date 2026-12-19T18:39:25Z load 0.17 0.22 0.12 nproc 16
+[2026-12-19T18:39:33Z] bench-lock: released, rc=0 | date 2026-12-19T18:39:33Z load 0.30 0.24 0.13 nproc 16
+[2026-12-19T18:39:33Z] bench-lock: acquired after 0 s | date 2026-12-19T18:39:33Z load 0.30 0.24 0.13 nproc 16
+[2026-12-19T18:39:41Z] bench-lock: released, rc=0 | date 2026-12-19T18:39:41Z load 0.36 0.25 0.13 nproc 16
+[2026-12-19T18:39:41Z] bench-lock: acquired after 0 s | date 2026-12-19T18:39:41Z load 0.36 0.25 0.13 nproc 16
+[2026-12-19T18:39:50Z] bench-lock: released, rc=0 | date 2026-12-19T18:39:50Z load 0.46 0.28 0.14 nproc 16
+[2026-12-19T18:39:50Z] bench-lock: acquired after 0 s | date 2026-12-19T18:39:50Z load 0.46 0.28 0.14 nproc 16
+[2026-12-19T18:39:59Z] bench-lock: released, rc=0 | date 2026-12-19T18:39:59Z load 0.54 0.30 0.15 nproc 16

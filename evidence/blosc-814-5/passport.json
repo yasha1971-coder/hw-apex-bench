@@ -1,0 +1,103 @@
+{
+  "schema": "hw-blizz-2-passport-v1",
+  "source_pins": {
+    "tag": "v3.10.0",
+    "tag_object": "d8a15c2640b9a177f71902d172d48211b2f87dc5",
+    "source": "b04e42ed53e432a4cb0834dbb12cd939b030f3f2",
+    "lz4": "aa4647fad575d01a874aaaadcdbe8e6a40e072f5",
+    "zstd": "916e8e70b33317d469a41ee837e47317807815c8"
+  },
+  "license": "BSD-3-Clause",
+  "prior_receipt": "5a2e328231e91c3f62b1afb2b2ec0d819f621031",
+  "preregistration_commit": "4a86d86f0823f42d2eb1403ae46991d83a02d74f",
+  "frozen_source_commit": "67b83736d91dc80b325d1307222fe98a5bcc22989",
+  "binary_sha256": {
+    "bench": "70a8f915d2ad3997d4feca3b69da0a5916c0a8574f2755e6fef8daf33245b544",
+    "libblosc2": "e9604fb2c7edfec8b77fa5b15729d1a9ff16d4204f76b72143509f2f7e85e7de"
+  },
+  "source_sha256": {
+    "bench.c": "8825d304a9301b69b8c7963d8eb185f39ab83041ee34f9fbf1c4e224134fe9bf",
+    "run.py": "e240a3ae48a0e5db269f361a5883754e81b77f52a663d7472e66bc2887074c67",
+    "reduce.py": "ffb060725352f778dca1d8b4bcdf7cecbbd5823cdca30faf4ce6f31127caa70b",
+    "classify_blizz.py": "234b031d81a44f63cf31ebe663b31381dcd52087410ca255b962fc7f5948e441",
+    "prepare.sh": "c725dbe1b43ec3ed77c1b10c95329e937fa32f55fb8cc8c13307d062ba2554f7",
+    "inputs.json": "af6117c4c18d013af0cb578255f1f44a71db09cdbdd5ed2c971f27c29eb4798f"
+  },
+  "inputs_sha256": "af6117c4c18d013af0cb578255f1f44a71db09cdbdd5ed2c971f27c29eb4798f",
+  "runner_source_sha256": "e240a3ae48a0e5db269f361a5883754e81b77f52a663d7472e66bc2887074c67",
+  "verification_sha256": "ad2eb919e7f9ca371061920e839997dda2f7518664701f125dec88f0689bad07",
+  "build": {
+    "compiler": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+    "cmake": "cmake version 3.22.1",
+    "cmake_args": [
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DBUILD_SHARED=ON",
+      "-DBUILD_STATIC=OFF",
+      "-DBUILD_TESTS=OFF",
+      "-DBUILD_FUZZERS=OFF",
+      "-DBUILD_BENCHMARKS=OFF",
+      "-DBUILD_EXAMPLES=OFF",
+      "-DDEACTIVATE_ZLIB=ON",
+      "-DPREFER_EXTERNAL_LZ4=OFF",
+      "-DPREFER_EXTERNAL_ZSTD=OFF",
+      "-DBUILD_PLUGINS=ON",
+      "-DBLOSC_ENABLE_ZFP=OFF",
+      "-DBLOSC_DEPENDENCY_MODE=BUNDLED",
+      "-DBLOSC_LZ4_SOURCE_DIR=<pinned-lz4>",
+      "-DBLOSC_ZSTD_SOURCE_DIR=<pinned-zstd>",
+      "-DCMAKE_EXPORT_COMPILE_COMMANDS=ON"
+    ],
+    "bench_command": "cc -O3 -std=c11 -Wall -Wextra -Werror -I<prior-source>/include bench.c -L<prior-build>/blosc -Wl,-rpath,<prior-build>/blosc -lblosc2 -o bench",
+    "compile_commands_file": "compile-commands.json",
+    "compile_commands_sha256": "36ca8e47b4ed338480f7a259282a81c4b8f66cd7e86bde3c6808e82357740382",
+    "linkage": "libblosc2.so.10 resolved to same measured build; LZ4 and Zstd bundled, system libc",
+    "compile_commands_reference": "prior BLOSC-814-4 at 5a2e328231e91c3f62b1afb2b2ec0d819f621031, identical measured libblosc2"
+  },
+  "host": {
+    "cpu": "AMD EPYC 4344P 8-Core Processor",
+    "logical_cpus": 16,
+    "pin": 0,
+    "kernel": "Linux 5.15.0-163-generic x86_64 GNU/Linux",
+    "governor": "schedutil",
+    "cpu0_max_freq_khz": 3800000,
+    "cpu0_scaling_max_freq_khz": 3800000,
+    "cpu0_scaling_min_freq_khz": 3000000,
+    "cpu0_hardware_max_freq_khz": 5389699
+  },
+  "method": {
+    "threads": 1,
+    "warmup_ms": 250,
+    "grid_batch_min_ms": 20,
+    "aa_batch_min_ms": 100,
+    "negative_batch_min_ms": 100,
+    "repetitions": 5,
+    "aa_limit_percent": 3,
+    "short_boundary_load1_max": 1.0,
+    "timer": "CLOCK_MONOTONIC, repeated context API compress/decompress only, warm RAM input; correctness and preparation outside each timed interval",
+    "archive_size": "complete chunk bytes",
+    "max_loaded_attempts": 3,
+    "grid_rows": 35,
+    "aa_cells": 14,
+    "aa_anchors": [
+      "seed0-1MiB-u16",
+      "terrain-4MiB-i16-old"
+    ],
+    "mode_grid": {
+      "1": [
+        "blizz",
+        "blizz:256k"
+      ],
+      "2": [
+        "blizz",
+        "blizz:256k"
+      ],
+      "5": [
+        "blizz",
+        "blosclz:256k:shuffle",
+        "lz4:256k:shuffle"
+      ]
+    },
+    "internal_tags": "ordered on-disk tag plus special sentinels, independent classifier",
+    "prior_library_unchanged": true
+  }
+}

@@ -1,6 +1,8 @@
 # hw-apex-bench — Compressed Access Benchmark
 
-Measure random access into compressed data: density, region latency and decoded work, alongside full-file and batch costs.<br>[Benchmark showcase](docs/SHOWCASE.md)
+**ACEAPEX v2 / 12 stored 23.40% of chr1 and 25.01% of FASTQ, including required indexes.** For each input, the same SHA-256-identified archive decoded byte-exactly on AMD EPYC and NVIDIA H100.<br>[Full HW-TRUNK-GPU-1 table and receipts](docs/SHOWCASE.md#genomic-storage-cpu-and-nvidia-h100--hw-trunk-gpu-1)<br>**Trade-offs:** Zstd-seekable had lower measured CPU region latency on both inputs. All three measured nvCOMP paths completed full H100 decode sooner in both timing modes. GPU region timings are available only for ACEAPEX in this run.<br>**In progress:** a separate region-read profile; not part of this comparison.<br>[Details: region reads, search, reproducibility and nightly history](docs/DETAILS.md)
+
+Measure random access into compressed data: density, region latency and decoded work, alongside full-file and batch costs.<br>[Benchmark showcase](docs/SHOWCASE.md) · [Latest results (nightly)](docs/RESULTS/LATEST.md)
 
 [lzbench](https://github.com/inikep/lzbench) and [TurboBench](https://github.com/powturbo/TurboBench) rank compressors by density and bulk throughput; [SeqBench](https://dl.acm.org/doi/10.1145/3698587.3701386) covers sequence compression; per-format seekable readers exist for gzip ([rapidgzip](https://pypi.org/project/rapidgzip/)), zstd ([zstdra](https://github.com/derijkp/zstdra), [seekable-zstd](https://github.com/3leaps/seekable-zstd)) and BGZF ([htslib bgzip](https://www.htslib.org/doc/bgzip.html)). None of them compares the cost of reading one region across formats at matched block sizes. That is what this measures.
 
@@ -53,6 +55,10 @@ Same-run non-genome, g=16 KiB, ACEAPEX / zstd: [enwik8](evidence/hw-region-1/cas
 
 [Registered coordinate rows](evidence/hw-region-2/casefix/RESULTS.md) · [Separate reader change and audit](evidence/hw-region-2/binary-search/RESULTS.md).
 
+## GPU / VRAM — 2026-12-14 UTC
+
+One hg38 chr1 archive restored byte for byte on the CPU and NVIDIA H100. Tables cover resident decode, window batches, host-to-device transfers, cold disk and CPU throughput at 1–16 threads. [Results and receipt](evidence/hw-gpu-vram-1/RESULTS.md)
+
 ## Example pick frontier — chrX
 
 Retained PR #79 evidence (accepted attempt 2), CPU, 16 KiB reads; not a new benchmark.
@@ -86,8 +92,7 @@ Retained PR #79 evidence (accepted attempt 2), CPU, 16 KiB reads; not a new benc
 | H_alpha | bits | Entropy of request-start frequencies across blocks. |
 | Break-even N | queries | First integer where repeated p50 reads exceed one full decode. |
 
-[Definitions and procedures →](docs/METHOD.md)
-[New to compressed random access? →](docs/AXES.md)
+[Definitions and procedures →](docs/METHOD.md) · [New to compressed random access? →](docs/AXES.md)
 
 Amplification can reach one when decoded work matches the requested bytes.
 Break-even is a cost model, not a promise about batched or overlapping requests.
@@ -114,19 +119,15 @@ Follow [CONTRIBUTING.md](CONTRIBUTING.md) for native companions and provenance.
 
 ## Read the evidence
 
-The overview is generated from [results.jsonl](results.jsonl), never edited by hand.
-The published 435 records retain their original bytes and separate evidence scopes. No rounded display value replaces the underlying record.
+The overview is generated from [results.jsonl](results.jsonl), whose 435 records retain their original bytes and separate evidence scopes.
 
-[PROVENANCE.md](docs/PROVENANCE.md) explains row identities, commands and hashes.
-[CODECS.md](docs/CODECS.md) explains configuration choices and backend differences.
-[AUDITS](docs/AUDITS/README.md) collects the checks behind the claims.
-[HISTORY.md](docs/HISTORY.md) preserves decisions, corrections and review boundaries.
+[PROVENANCE.md](docs/PROVENANCE.md) explains row identities, commands and hashes. [CODECS.md](docs/CODECS.md) explains configurations and backends. [AUDITS](docs/AUDITS/README.md) collects the checks. [HISTORY.md](docs/HISTORY.md) preserves decisions, corrections and review boundaries.
 
 The full migration comparison and untimed BGZF closure remain distinct receipts.
 Their deterministic checks do not assert byte-identical timing on different hosts.
 The strict c(g) run uses its own baseline and configuration; do not splice it
 into the interactive/dense CPU rows as though it were the same experiment.
-Current open-profile GPU rows are measured external Colab evidence with retained logs; older owner-declared GPU observations remain historical.
+Prior open-profile GPU rows are measured external Colab evidence with retained logs. Older owner-declared GPU observations remain historical.
 
 The Pages explorer selects only measured profile points, without interpolation. Unavailable comparisons stay visible with their reasons.
 Its tables provide the same values as the graph for keyboard and screen-reader users.
@@ -139,8 +140,7 @@ The detailed result pages retain commands and scope for reviewing each conclusio
 `python3 web/build.py /tmp/hw-apex-bench/index.html` exports the explorer.
 These commands render or audit existing evidence; they do not benchmark codecs.
 
-[Documentation index →](docs/README.md)
-[Report an issue →](https://github.com/yasha1971-coder/hw-apex-bench/issues)
+[Documentation index →](docs/README.md) · [Report an issue →](https://github.com/yasha1971-coder/hw-apex-bench/issues)
 
 ## License and citation
 

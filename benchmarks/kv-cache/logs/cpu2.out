@@ -1,0 +1,18 @@
+=== rep 1
+IN enwik8_4k.bf16 n 117440512 frames 896 zstd 1.6.0 aceapex 2.9.1
+ROW zstd-13    ratio 1.4196 c_MBs 24.7 d_GBs med 2.081 min 1.895 max 2.094 exact 1
+ROW zstd-14    ratio 1.4279 c_MBs 19.8 d_GBs med 2.186 min 1.985 max 2.205 exact 1
+ROW zstd-15    ratio 1.4279 c_MBs 19.8 d_GBs med 2.196 min 1.982 max 2.202 exact 1
+ROW zstd-16    ratio 1.4624 c_MBs 17.2 d_GBs med 2.161 min 1.954 max 2.166 exact 1
+ROW zstd-17    ratio 1.4623 c_MBs 16.9 d_GBs med 2.156 min 1.946 max 2.161 exact 1
+ROW zstd-18    ratio 1.4623 c_MBs 16.7 d_GBs med 2.161 min 1.952 max 2.172 exact 1
+ROW aceapex-13 ratio 1.4292 c_MBs 117.2 d_GBs med 2.258 min 2.001 max 2.267 exact 1
+=== rep 2
+IN enwik8_4k.bf16 n 117440512 frames 896 zstd 1.6.0 aceapex 2.9.1
+ROW zstd-13    ratio 1.4196 c_MBs 24.7 d_GBs med 2.089 min 1.908 max 2.093 exact 1
+ROW zstd-14    ratio 1.4279 c_MBs 19.8 d_GBs med 2.198 min 1.985 max 2.206 exact 1
+ROW zstd-15    ratio 1.4279 c_MBs 19.8 d_GBs med 2.191 min 1.981 max 2.226 exact 1
+ROW zstd-16    ratio 1.4624 c_MBs 17.2 d_GBs med 2.160 min 1.954 max 2.185 exact 1
+ROW zstd-17    ratio 1.4623 c_MBs 16.9 d_GBs med 2.158 min 1.956 max 2.175 exact 1
+ROW zstd-18    ratio 1.4623 c_MBs 16.7 d_GBs med 2.173 min 1.964 max 2.176 exact 1
+ROW aceapex-13 ratio 1.4292 c_MBs 117.3 d_GBs med 2.066 min 1.865 max 2.093 exact 1

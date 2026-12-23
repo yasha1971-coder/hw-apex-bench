@@ -19,7 +19,7 @@ import rapidgzip
 
 from region import GRANULARITIES, cell as region_cell, offsets as region_offsets
 from report import AA_ATTEMPTS, AA_LIMIT
-from search import Search, benchmark as search_benchmark
+from search import Search, benchmark as search_benchmark, input_identity as search_identity
 
 
 MEDIAN = statistics.median
@@ -144,6 +144,17 @@ def aa(test):
         if gap <= AA_LIMIT:
             return attempts
     raise AANoise(attempts)
+
+
+def qualify_axis(runner, timed, benchmark, identity=None):
+    try:
+        return benchmark()
+    except AANoise as error:
+        if runner != "macos-15" or not timed:
+            raise
+        print(f"{error}. No verdict; timings withheld.", flush=True)
+        return {"status": "aa_noise", "aa": error.attempts, "accepted": False,
+                "effect": None, "rows": []} | (identity() if identity else {})
 
 
 def result(rows, attempts, effect):
@@ -333,9 +344,12 @@ def main():
         for axis in enabled:
             print(f"{stage} {axis}", flush=True)
             if axis == "parallel":
-                axes[axis] = pilot.parallel(directory, raw, original, timed)
+                axes[axis] = qualify_axis(
+                    args.runner, timed, lambda: pilot.parallel(directory, raw, original, timed))
             elif axis == "search":
-                axes[axis] = search_benchmark(search, timed, aa, result)
+                axes[axis] = qualify_axis(
+                    args.runner, timed, lambda: search_benchmark(search, timed, aa, result),
+                    lambda: search_identity(search))
             else:
                 axes[axis] = pilot.region(directory, raw, original, timed, args.runner)
         payload = dict(runner=args.runner, platform=platform.platform(), machine=platform.machine(),
