@@ -1,0 +1,4 @@
+{"name": "event_time", "type": "DateTime('UTC')", "data_compressed_bytes": 2915864, "data_uncompressed_bytes": 4000000, "marks_bytes": 3974}
+{"name": "resolution_width", "type": "Int16", "data_compressed_bytes": 770222, "data_uncompressed_bytes": 2000000, "marks_bytes": 2954}
+{"name": "url", "type": "String", "data_compressed_bytes": 35352205, "data_uncompressed_bytes": 96562192, "marks_bytes": 9331}
+{"name": "watch_id", "type": "UInt64", "data_compressed_bytes": 7512701, "data_uncompressed_bytes": 8000000, "marks_bytes": 4306}
