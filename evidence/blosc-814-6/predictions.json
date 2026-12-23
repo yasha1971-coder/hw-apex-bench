@@ -1,0 +1,870 @@
+{
+  "P1_1x8_D128_over_D256": {
+    "registered": 20,
+    "eligible": 20,
+    "excluded": 0,
+    "median_ratio": {
+      "numerator": 114304717170250033527724,
+      "denominator": 111183288923780380438605,
+      "decimal": 1.0280746169382478
+    },
+    "wins_gt_1": 12,
+    "ties_eq_1": 0,
+    "pairs": [
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blizz1",
+        "block": null,
+        "ratio": {
+          "numerator": 1967266631160,
+          "denominator": 1159022330453,
+          "decimal": 1.6973500677860973
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blizz2",
+        "block": null,
+        "ratio": {
+          "numerator": 1551707382400,
+          "denominator": 883014037051,
+          "decimal": 1.757285068289779
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blosclz5",
+        "block": null,
+        "ratio": {
+          "numerator": 55220257490860,
+          "denominator": 32287053499559,
+          "decimal": 1.7102910146822237
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "lz45",
+        "block": null,
+        "ratio": {
+          "numerator": 1019081650837,
+          "denominator": 1129006723195,
+          "decimal": 0.9026355910025755
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blizz1",
+        "block": null,
+        "ratio": {
+          "numerator": 123031678527,
+          "denominator": 123463473248,
+          "decimal": 0.9965026520829148
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blizz2",
+        "block": null,
+        "ratio": {
+          "numerator": 27800351253,
+          "denominator": 28000711480,
+          "decimal": 0.9928444594294288
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blosclz5",
+        "block": null,
+        "ratio": {
+          "numerator": 4415186335075,
+          "denominator": 5233309045281,
+          "decimal": 0.8436700941742165
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "lz45",
+        "block": null,
+        "ratio": {
+          "numerator": 221030601649,
+          "denominator": 316279056961,
+          "decimal": 0.6988467835107243
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blizz1",
+        "block": null,
+        "ratio": {
+          "numerator": 27605671319733,
+          "denominator": 14582637687965,
+          "decimal": 1.8930506202259874
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blizz2",
+        "block": null,
+        "ratio": {
+          "numerator": 27126702851967,
+          "denominator": 14307705341240,
+          "decimal": 1.8959506227583536
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blosclz5",
+        "block": null,
+        "ratio": {
+          "numerator": 2477002454707,
+          "denominator": 1456005633264,
+          "decimal": 1.70123136759724
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "lz45",
+        "block": null,
+        "ratio": {
+          "numerator": 26784061757129,
+          "denominator": 19947749583120,
+          "decimal": 1.3427109481960793
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blizz1",
+        "block": null,
+        "ratio": {
+          "numerator": 462229819893,
+          "denominator": 436421153707,
+          "decimal": 1.0591370651188168
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blizz2",
+        "block": null,
+        "ratio": {
+          "numerator": 2663383671725,
+          "denominator": 2561540291609,
+          "decimal": 1.0397586485169157
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blosclz5",
+        "block": null,
+        "ratio": {
+          "numerator": 953000940611,
+          "denominator": 922678856145,
+          "decimal": 1.0328630966929135
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "lz45",
+        "block": null,
+        "ratio": {
+          "numerator": 3079291147161,
+          "denominator": 3421557653789,
+          "decimal": 0.8999676342589238
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blizz1",
+        "block": null,
+        "ratio": {
+          "numerator": 2852755452785,
+          "denominator": 2826838952169,
+          "decimal": 1.0091680145400976
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blizz2",
+        "block": null,
+        "ratio": {
+          "numerator": 2793732408026,
+          "denominator": 2825066096525,
+          "decimal": 0.9889086883533301
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blosclz5",
+        "block": null,
+        "ratio": {
+          "numerator": 616532596821,
+          "denominator": 602502637745,
+          "decimal": 1.023286137183582
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "lz45",
+        "block": null,
+        "ratio": {
+          "numerator": 16500372438,
+          "denominator": 17001288617,
+          "decimal": 0.9705365757687848
+        }
+      }
+    ],
+    "HW_verdict": "MISS",
+    "coordinator_component_verdict": "MISS"
+  },
+  "P2_8x1_over_1x8": {
+    "registered": 40,
+    "eligible": 40,
+    "excluded": 0,
+    "median_ratio": {
+      "numerator": 1228494169609450687059601,
+      "denominator": 1755384099283136801357340,
+      "decimal": 0.6998435100962478
+    },
+    "wins_gt_1": 16,
+    "ties_eq_1": 0,
+    "pairs": [
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blizz1",
+        "block": 131072,
+        "ratio": {
+          "numerator": 164464707142,
+          "denominator": 159764834373,
+          "decimal": 1.02941744212639
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blizz1",
+        "block": 262144,
+        "ratio": {
+          "numerator": 227655615360,
+          "denominator": 128800146349,
+          "decimal": 1.7675105332810634
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blizz2",
+        "block": 131072,
+        "ratio": {
+          "numerator": 2731043414707,
+          "denominator": 2660472708600,
+          "decimal": 1.0265256267725955
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blizz2",
+        "block": 262144,
+        "ratio": {
+          "numerator": 539930834080,
+          "denominator": 294379831819,
+          "decimal": 1.8341298408376614
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blosclz5",
+        "block": 131072,
+        "ratio": {
+          "numerator": 2318003840926,
+          "denominator": 1882568052375,
+          "decimal": 1.2312988303406431
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blosclz5",
+        "block": 262144,
+        "ratio": {
+          "numerator": 67076312775388,
+          "denominator": 32288250507797,
+          "decimal": 2.0774217159641504
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "lz45",
+        "block": 131072,
+        "ratio": {
+          "numerator": 47964285625620,
+          "denominator": 46884729407899,
+          "decimal": 1.0230257534031777
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "lz45",
+        "block": 262144,
+        "ratio": {
+          "numerator": 761120969291,
+          "denominator": 376356616324,
+          "decimal": 2.022339813565977
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blizz1",
+        "block": 131072,
+        "ratio": {
+          "numerator": 470785408,
+          "denominator": 752778387,
+          "decimal": 0.625397083829932
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blizz1",
+        "block": 262144,
+        "ratio": {
+          "numerator": 659169724791,
+          "denominator": 1053501855881,
+          "decimal": 0.625693937899866
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blizz2",
+        "block": 131072,
+        "ratio": {
+          "numerator": 14600370986,
+          "denominator": 23272975303,
+          "decimal": 0.6273530047581816
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blizz2",
+        "block": 262144,
+        "ratio": {
+          "numerator": 29355926463,
+          "denominator": 46883866820,
+          "decimal": 0.6261413243857517
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blosclz5",
+        "block": 131072,
+        "ratio": {
+          "numerator": 103006082871,
+          "denominator": 806421621910,
+          "decimal": 0.12773229297477331
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blosclz5",
+        "block": 262144,
+        "ratio": {
+          "numerator": 564023803620,
+          "denominator": 5253672291443,
+          "decimal": 0.10735801023194053
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "lz45",
+        "block": 131072,
+        "ratio": {
+          "numerator": 47850337031,
+          "denominator": 111004646870,
+          "decimal": 0.43106607137842246
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "lz45",
+        "block": 262144,
+        "ratio": {
+          "numerator": 377052202813,
+          "denominator": 1269148214082,
+          "decimal": 0.29709075632725
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blizz1",
+        "block": 131072,
+        "ratio": {
+          "numerator": 62795592910390,
+          "denominator": 55215812245971,
+          "decimal": 1.1372755440172317
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blizz1",
+        "block": 262144,
+        "ratio": {
+          "numerator": 10438898116733,
+          "denominator": 4861472406535,
+          "decimal": 2.1472708767616546
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blizz2",
+        "block": 131072,
+        "ratio": {
+          "numerator": 58862844787424,
+          "denominator": 54259375866813,
+          "decimal": 1.0848419069896942
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blizz2",
+        "block": 262144,
+        "ratio": {
+          "numerator": 29585721240369,
+          "denominator": 14309391766265,
+          "decimal": 2.067573641398134
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blosclz5",
+        "block": 131072,
+        "ratio": {
+          "numerator": 111655431993195,
+          "denominator": 91655445032627,
+          "decimal": 1.2182083885299833
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blosclz5",
+        "block": 262144,
+        "ratio": {
+          "numerator": 56279055772489,
+          "denominator": 26937490153392,
+          "decimal": 2.0892464536233817
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "lz45",
+        "block": 131072,
+        "ratio": {
+          "numerator": 66017826004704,
+          "denominator": 53573416201693,
+          "decimal": 1.2322870312425165
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "lz45",
+        "block": 262144,
+        "ratio": {
+          "numerator": 83997761732104,
+          "denominator": 39898898499505,
+          "decimal": 2.105265180018594
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blizz1",
+        "block": 131072,
+        "ratio": {
+          "numerator": 1117224817473,
+          "denominator": 2778882525734,
+          "decimal": 0.40204103884452685
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blizz1",
+        "block": 262144,
+        "ratio": {
+          "numerator": 61897345758,
+          "denominator": 146005570711,
+          "decimal": 0.4239382474009718
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blizz2",
+        "block": 131072,
+        "ratio": {
+          "numerator": 1120236285280,
+          "denominator": 2674554269671,
+          "decimal": 0.4188497118878061
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blizz2",
+        "block": 262144,
+        "ratio": {
+          "numerator": 139020026425,
+          "denominator": 321521431348,
+          "decimal": 0.4323818348349262
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blosclz5",
+        "block": 131072,
+        "ratio": {
+          "numerator": 140027143480,
+          "denominator": 478428547027,
+          "decimal": 0.29268141366175127
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blosclz5",
+        "block": 262144,
+        "ratio": {
+          "numerator": 371000366177,
+          "denominator": 1235519515530,
+          "decimal": 0.30027883939805855
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "lz45",
+        "block": 131072,
+        "ratio": {
+          "numerator": 1091177842819,
+          "denominator": 3091316126239,
+          "decimal": 0.35298164220641
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "lz45",
+        "block": 262144,
+        "ratio": {
+          "numerator": 183684034003,
+          "denominator": 573283479329,
+          "decimal": 0.32040698995546335
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blizz1",
+        "block": 131072,
+        "ratio": {
+          "numerator": 139254381919,
+          "denominator": 190299066405,
+          "decimal": 0.7317659752604082
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blizz1",
+        "block": 262144,
+        "ratio": {
+          "numerator": 4369391261426,
+          "denominator": 5658512969757,
+          "decimal": 0.7721801266126
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blizz2",
+        "block": 131072,
+        "ratio": {
+          "numerator": 8363195669111,
+          "denominator": 11183489039018,
+          "decimal": 0.7478163245774823
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blizz2",
+        "block": 262144,
+        "ratio": {
+          "numerator": 1075339456499,
+          "denominator": 1413685742900,
+          "decimal": 0.7606637202785077
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blosclz5",
+        "block": 131072,
+        "ratio": {
+          "numerator": 1608507042013,
+          "denominator": 2467691121150,
+          "decimal": 0.651826733186688
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blosclz5",
+        "block": 262144,
+        "ratio": {
+          "numerator": 781541321031,
+          "denominator": 1205898945665,
+          "decimal": 0.6480985192337277
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "lz45",
+        "block": 131072,
+        "ratio": {
+          "numerator": 9241700477041,
+          "denominator": 13836516377442,
+          "decimal": 0.6679210449320873
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "lz45",
+        "block": 262144,
+        "ratio": {
+          "numerator": 2313802225965,
+          "denominator": 3563695508044,
+          "decimal": 0.6492704611665807
+        }
+      }
+    ],
+    "HW_verdict": "MISS",
+    "coordinator_component_verdict": "MISS"
+  },
+  "P2_8x1_D256_over_D128": {
+    "registered": 20,
+    "eligible": 20,
+    "excluded": 0,
+    "median_ratio": {
+      "numerator": 128168164276311565070505,
+      "denominator": 127579973160311129439724,
+      "decimal": 1.0046103718430897
+    },
+    "wins_gt_1": 12,
+    "ties_eq_1": 0,
+    "pairs": [
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blizz1",
+        "block": null,
+        "ratio": {
+          "numerator": 1081563944968,
+          "denominator": 1069185684231,
+          "decimal": 1.0115772787828738
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blizz2",
+        "block": null,
+        "ratio": {
+          "numerator": 925735911870,
+          "denominator": 910477146883,
+          "decimal": 1.0167590861991849
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "blosclz5",
+        "block": null,
+        "ratio": {
+          "numerator": 25154409299025,
+          "denominator": 25498987563038,
+          "decimal": 0.9864865903730043
+        }
+      },
+      {
+        "input": "seed0-1MiB-u16",
+        "codec": "lz45",
+        "block": null,
+        "ratio": {
+          "numerator": 35016772858757,
+          "denominator": 15988989145584,
+          "decimal": 2.190055452531737
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blizz1",
+        "block": null,
+        "ratio": {
+          "numerator": 165360319011,
+          "denominator": 164703817316,
+          "decimal": 1.0039859531229955
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blizz2",
+        "block": null,
+        "ratio": {
+          "numerator": 221176981117,
+          "denominator": 220019289291,
+          "decimal": 1.0052617742277534
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "blosclz5",
+        "block": null,
+        "ratio": {
+          "numerator": 103017394056,
+          "denominator": 103406888213,
+          "decimal": 0.9962333828651945
+        }
+      },
+      {
+        "input": "seed0-16MiB-u16",
+        "codec": "lz45",
+        "block": null,
+        "ratio": {
+          "numerator": 94680434095,
+          "denominator": 96005676711,
+          "decimal": 0.9861962056682408
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blizz1",
+        "block": null,
+        "ratio": {
+          "numerator": 20879486384971,
+          "denominator": 20934418636610,
+          "decimal": 0.9973759838955865
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blizz2",
+        "block": null,
+        "ratio": {
+          "numerator": 59177953835091,
+          "denominator": 58869782851364,
+          "decimal": 1.0052347905631838
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "blosclz5",
+        "block": null,
+        "ratio": {
+          "numerator": 8040422529731,
+          "denominator": 7975798355565,
+          "decimal": 1.0081025336004024
+        }
+      },
+      {
+        "input": "terrain-1MiB-u16",
+        "codec": "lz45",
+        "block": null,
+        "ratio": {
+          "numerator": 84006060956884,
+          "denominator": 66023451115223,
+          "decimal": 1.2723670080541238
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blizz1",
+        "block": null,
+        "ratio": {
+          "numerator": 1116363192812,
+          "denominator": 1121309398287,
+          "decimal": 0.9955889021508638
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blizz2",
+        "block": null,
+        "ratio": {
+          "numerator": 139603095563,
+          "denominator": 140610700160,
+          "decimal": 0.9928340830686893
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "blosclz5",
+        "block": null,
+        "ratio": {
+          "numerator": 26607253927,
+          "denominator": 26786330960,
+          "decimal": 0.9933146113490714
+        }
+      },
+      {
+        "input": "terrain-16MiB-u16",
+        "codec": "lz45",
+        "block": null,
+        "ratio": {
+          "numerator": 553204022591,
+          "denominator": 548481972477,
+          "decimal": 1.0086093077821223
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blizz1",
+        "block": null,
+        "ratio": {
+          "numerator": 291469455258,
+          "denominator": 278746946507,
+          "decimal": 1.0456417869699624
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blizz2",
+        "block": null,
+        "ratio": {
+          "numerator": 4304652439307,
+          "denominator": 4185010218716,
+          "decimal": 1.028588274421874
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "blosclz5",
+        "block": null,
+        "ratio": {
+          "numerator": 3128143732650,
+          "denominator": 3219399923821,
+          "decimal": 0.9716542854785525
+        }
+      },
+      {
+        "input": "terrain-4MiB-i16-old",
+        "codec": "lz45",
+        "block": null,
+        "ratio": {
+          "numerator": 4630684858365,
+          "denominator": 4623348334948,
+          "decimal": 1.0015868420212994
+        }
+      }
+    ],
+    "HW_verdict": "HIT",
+    "coordinator_component_verdict": "HIT"
+  },
+  "coordinator_P2_joint": "MISS",
+  "gate_counts": {
+    "D_tested": 120,
+    "D_gate_pass": 120,
+    "p50_tested": 80,
+    "p50_gate_pass": 79,
+    "p99_tested": 80,
+    "p99_gate_pass": 67,
+    "D_reported": 120,
+    "p50_reported": 79,
+    "p99_reported": 67
+  },
+  "admission_audit": {
+    "batches": 9,
+    "attempts": 40,
+    "waits": 47
+  },
+  "attempt_counts": {
+    "CLEAN": 40
+  }
+}

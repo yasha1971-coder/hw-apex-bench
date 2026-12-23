@@ -1,0 +1,102 @@
+{
+  "task": "HW-RAPIDGZ-2",
+  "date_utc": "2026-12-19",
+  "source_commit": "e03d6dd3cc92dd3a54392bddf1d7f2509846d035",
+  "forecast_commit": "cbbbf1618f8279ddd42c4498e28e3e412def51fd",
+  "previous_receipt": "e8f85eb48cd704eb37cff8ffa989dd5961c5fcdd",
+  "manifest_sha256": "cad947737dc2a2b97551f170cd6238bd79f2dc2b3f10be88de2dfcb7ae63d39a",
+  "bench_sha256": "602b42fa0c22afc2efeded4dd65530547af6afe14644a6f9b3e99cf9f47cf630",
+  "prepare_sha256": "1033e5f07924e957b17b2ef7690f844dadf686576b61e6d3e8a7dfe0f81b7935",
+  "structural_sha256": "3e83d2cb2bc4a055eaebd01bead594d72222d6ed25324e0b2966bf3abd3427cd",
+  "files": {
+    "raw_path": {
+      "bytes": 253935557,
+      "sha256": "04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0"
+    },
+    "archive_path": {
+      "bytes": 82264992,
+      "sha256": "046e714000dbce0611bbefbd1fbe70ab0b95c10e537abc0365328d2ab51ace5f"
+    },
+    "gzi_path": {
+      "bytes": 247976,
+      "sha256": "eb1fe3d4904a51320583be4b247cbfcb6da20b6196b4cb8b70ed4326d99d1ac6"
+    },
+    "derived_gzi_path": {
+      "bytes": 247992,
+      "sha256": "f8bcef681e0669080620e11ba8d6f5d0359878e475c37fa5891d0e36badaf17e"
+    },
+    "native_index_path": {
+      "bytes": 85625,
+      "sha256": "bd6be2edfd07f3a88064a279340abb5d858329542ad755a59dc0e7d64327e7aa"
+    },
+    "region_time_path": {
+      "bytes": 4128520,
+      "sha256": "4157fed3edf4ebfad8e10a76b0055d53ec5e53abc5bc0e54437b9301dccd8b02"
+    },
+    "offsets_path": {
+      "bytes": 9520,
+      "sha256": "df204b4863f3373bc84b6522fa6fb5652d58036630ee33535e42f8e176e26cc2"
+    }
+  },
+  "host": {
+    "cpu": "AMD EPYC 4344P 8-Core Processor",
+    "sockets": 1,
+    "logical_cpus": 16,
+    "pinned_cpu": 2,
+    "kernel": "Linux 5.15.0-163-generic",
+    "governor": "schedutil",
+    "glibc": "2.35"
+  },
+  "htslib": {
+    "version": "1.22.1",
+    "source_tar_sha256": "3dfa6eeb71db719907fe3ef7c72cb2ec9965b20b58036547c858c89b58c342f7",
+    "static_lib_sha256": "1a23df4260fec144cad9b0f3a58387c7a6953f854f0be13e7301988d1abd8e6e",
+    "original_native_binary": true,
+    "host_gcc": "11.4.0",
+    "wrapper_flags": "c++ -O3 -std=c++17 [HTSlib, zstd/seekable, ace-region include paths and existing static objects] -lz -pthread",
+    "mode": "RAM hFILE, persistent indexed handle, bgzf_useek + bgzf_read, no multithreading",
+    "library_cc": "gcc",
+    "library_cflags": "-Wall -g -O2 -fvisibility=hidden",
+    "library_cppflags": "",
+    "library_ldflags": "-fvisibility=hidden",
+    "library_config_libs": "-lz -lm",
+    "wrapper_source_sha256": "3d98ef72ff616853034a7ff13ddfbc1f0e0a0b881df1cbf6507c703dcffb867e",
+    "build_script_sha256": "afa512c067ce9182aba032efc0b6006ca40d50813fc9d51823cb50251a9e0a5e",
+    "source_matches_receipt_and_main": true
+  },
+  "rapidgzip": {
+    "version": "0.16.2",
+    "python": "3.12.12 (main, Dec 17 2025, 21:10:06) [Clang 21.1.4 ]",
+    "extension_sha256": "ba30f98020d63de5eb29b2c77baf0d93ad0e23f5decdecd455b84a05390fc419",
+    "build": "existing pinned wheel extension, upstream wheel flags unknown",
+    "modes": [
+      "tmpfs path default PREAD, parallelization=1",
+      "tmpfs path default PREAD, omitted parallelization",
+      "BytesIO LOCKED_READ_AND_SEEK, parallelization=1",
+      "BytesIO LOCKED_READ_AND_SEEK, omitted parallelization",
+      "native INDEXED_GZIP, tmpfs path default PREAD, parallelization=1"
+    ],
+    "omitted_parallelization": "default available-core detection on single CPU affinity",
+    "python_binary_sha256": "cc8522e13ca1c114e1fd116948b2e6b43b031f85ca42f1b25dee62807e553ee1"
+  },
+  "query": {
+    "read_bytes": 4096,
+    "block_bytes": 16384,
+    "offsets": 1000,
+    "seed": "0xCABE2026",
+    "cycles": 5,
+    "order": "H,R,R,H",
+    "warmup_min_ms": 250,
+    "timing": "seek+read, resident archive, persistent reader; index import and byte check outside timer",
+    "aa_max_pct": 3,
+    "max_load1": 1,
+    "lock": "/run/lock/ovh-bench.lock"
+  },
+  "receipt_sha256": {
+    "raw.jsonl": "b4c6f9cf16ff514299669eb92bbad8a88b811719439b0a011be76e3546fcfefe",
+    "accepted.json": "3a3fe7d9c4459849db5f0db9cc2d63508d3219d60010e0da2f49619a25e2c1cb",
+    "lock.stderr": "5f9ce4008711bdaa977a2a1872a468bdb8163c25af4b97a89c40b19521f6e1d7"
+  },
+  "timed_utc": "2026-12-19T18:39:16Z to 2026-12-19T18:39:59Z",
+  "provenance_note": "Timing source and fixture hashes were registered before the run. The release binary hashes and library source were fixed; the historical library flags and Python executable hash were additionally inspected read-only after timing."
+}
