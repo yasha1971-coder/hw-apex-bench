@@ -1,326 +1,104 @@
-name: GPU / VRAM benchmark
-
+name: BLOCKSUM single H100
 on:
   push:
-    branches: [codex/hw-gpu-vram-1, codex/hw-gpu-vram-1-first-run, 'codex/hw-gpu-vram-1-inspect-*']
-  pull_request:
-    paths:
-      - benchmarks/gpu-vram/**
-      - benchmarks/trunk-gpu-3/**
-      - .github/workflows/gpu-vram.yml
-  workflow_dispatch:
-    inputs:
-      rent_h100:
-        description: Run one explicitly authorized paid H100 benchmark
-        type: boolean
-        default: false
-      from_volume:
-        description: Use the designated verified input volume
-        type: boolean
-        default: false
-      trunk_table:
-        description: Run the pinned ACEAPEX v2 genomics table
-        type: boolean
-        default: false
-      trunk_gpu_3:
-        description: Select the single authorized TRUNK-GPU-3 H100 matrix (or free preflight)
-        type: boolean
-        default: false
-      trunk_gpu_3_receipt_cert:
-        description: Base64 of the public RSA PEM certificate for private CMS receipt transfer
-        type: string
-        default: ''
-
+    branches: [codex/blocksum-h100-1]
 permissions:
   contents: read
-
 env:
-  BENCH_BOOTSTRAP_SHA: 4c3b63778d0a68de013f44aca4b9327c3703b40a
   CUDA_IMAGE: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
-  TRUNK3_CODEC_SHA: 90f1879e90b5d2d46bc6076fc5f1bd6037d92878
-
 jobs:
-  inspect:
+  build:
     if: >-
-      github.repository == 'yasha1971-coder/hw-apex-bench' && github.event_name == 'push' &&
-      github.actor == github.repository_owner && startsWith(github.ref_name, 'codex/hw-gpu-vram-1-inspect-')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Inspect selected benchmark and network-volume access
-        env:
-          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-        run: |
-          python3 benchmarks/gpu-vram/runpod.py --inspect "${GITHUB_REF_NAME#codex/hw-gpu-vram-1-inspect-}" \
-            --volume-id-sha256 07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130
-
-  source:
-    if: ${{ !startsWith(github.ref_name, 'codex/hw-gpu-vram-1-inspect-') }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 3
-    outputs:
-      codec_sha: ${{ steps.pin.outputs.codec_sha }}
-    steps:
-      - id: pin
-        name: Resolve a public ACEAPEX commit
-        env:
-          RELEASE_TAG: ${{ github.event.client_payload.tag }}
-          REPEAT_BASELINE: ${{ github.event_name == 'workflow_dispatch' && inputs.from_volume }}
-          TRUNK_REQUEST: ${{ inputs.trunk_table || github.head_ref == 'codex/trunk-gpu-1' }}
-          TRUNK3_REQUEST: ${{ inputs.trunk_gpu_3 || github.head_ref == 'codex/trunk-gpu-3' || github.ref_name == 'codex/trunk-gpu-3' }}
-        run: |
-          set -euo pipefail
-          if [[ $TRUNK3_REQUEST == true ]]; then
-            [[ $TRUNK_REQUEST != true ]]
-            echo "codec_sha=$TRUNK3_CODEC_SHA" >> "$GITHUB_OUTPUT"
-            exit 0
-          elif [[ $TRUNK_REQUEST == true ]]; then
-            echo 'codec_sha=e2cb0463c30d6d3dcce7321cc0ac80f779a09b30' >> "$GITHUB_OUTPUT"
-            exit 0
-          elif [[ $REPEAT_BASELINE == true ]]; then
-            tag=''
-          elif [[ $GITHUB_EVENT_NAME == repository_dispatch ]]; then
-            [[ $RELEASE_TAG =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            tag=$(curl -fSs --max-time 25 "https://api.github.com/repos/yasha1971-coder/aceapex/releases/tags/$RELEASE_TAG" | jq -er 'select(.draft == false and .prerelease == false).tag_name')
-          elif [[ $GITHUB_REF_NAME == main ]]; then
-            tag=$(curl -fSs --max-time 25 https://api.github.com/repos/yasha1971-coder/aceapex/releases/latest | jq -er '.tag_name')
-          else
-            tag=''
-          fi
-          if [[ -n $tag ]]; then
-            [[ $tag =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
-            sha=$(git ls-remote https://github.com/yasha1971-coder/aceapex.git "refs/tags/$tag" "refs/tags/$tag^{}" |
-              awk '$2 ~ /\^\{\}$/ { peeled=$1; next } { direct=$1 } END { print peeled ? peeled : direct }')
-          else
-            sha=$BENCH_BOOTSTRAP_SHA
-          fi
-          [[ $sha =~ ^[a-f0-9]{40}$ ]]
-          echo "codec_sha=$sha" >> "$GITHUB_OUTPUT"
-
-  preflight:
-    needs: source
-    outputs:
-      trunk_verified: ${{ steps.compile.outputs.trunk_verified }}
-      trunk3_verified: ${{ steps.compile.outputs.trunk3_verified }}
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
-    container:
-      image: nvidia/cuda:12.6.3-devel-ubuntu24.04@sha256:392c0df7b577ecae17a17f6ba7f2009c217bb4422f8431c053ae9af61a8c148a
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Build and verify CPU round trip without GPU
-        id: compile
-        shell: bash
-        env:
-          ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
-          TRUNK_REQUEST: ${{ inputs.trunk_table || github.head_ref == 'codex/trunk-gpu-1' }}
-          TRUNK3_REQUEST: ${{ inputs.trunk_gpu_3 || github.head_ref == 'codex/trunk-gpu-3' || github.ref_name == 'codex/trunk-gpu-3' }}
-        run: |
-          set -euo pipefail
-          if [[ $TRUNK3_REQUEST == true ]]; then
-            [[ $ACEAPEX_GPU_SHA == "$TRUNK3_CODEC_SHA" ]]
-            for script in benchmarks/trunk-gpu-3/*.sh; do bash -n "$script"; done
-            bash benchmarks/trunk-gpu-3/build_gpu.sh "$ACEAPEX_GPU_SHA" /tmp/trunk-gpu-3-build | tee /tmp/trunk-gpu-3-build.log
-            test -x /tmp/trunk-gpu-3-build/arch3_gpu
-            test -x /tmp/trunk-gpu-3-build/trunk_nv_gpu
-            grep -Fxq 'TRUNK_GPU3_PREFLIGHT_PASS' /tmp/trunk-gpu-3-build.log
-            python3 -m py_compile benchmarks/trunk-gpu-3/verify_gpu3.py
-            python3 -m unittest discover -s benchmarks/trunk-gpu-3 -p test_verify_gpu3.py -v
-            gpu3=evidence/hw-trunk-gpu-3
-            if [[ -f "$gpu3/RESULTS.md" && -f "$gpu3/gpu-public.json" ]]; then
-              python3 benchmarks/trunk-gpu-3/render_gpu3.py "$gpu3/gpu-public.json" /tmp/recomputed-gpu3.md
-              cmp "$gpu3/RESULTS.md" /tmp/recomputed-gpu3.md
-            fi
-            echo 'trunk3_verified=true' >> "$GITHUB_OUTPUT"
-          elif [[ $TRUNK_REQUEST == true ]]; then
-            bash benchmarks/trunk-gpu/build_gpu.sh "$ACEAPEX_GPU_SHA" /tmp/trunk-gpu-build
-            test -x /tmp/trunk-gpu-build/trunk_ace_gpu
-            test -x /tmp/trunk-gpu-build/trunk_nv_gpu
-            cmp /tmp/trunk-gpu-build/fixture.bin /tmp/trunk-gpu-build/fixture.restored
-            echo 'trunk_verified=true' >> "$GITHUB_OUTPUT"
-            echo 'TRUNK_PREFLIGHT_PASS'
-          else
-            bash benchmarks/gpu-vram/build.sh "$ACEAPEX_GPU_SHA" /tmp/gpu-vram-build
-          fi
-      - name: Verify create, cleanup and failure paths without renting
-        run: |
-          bash -n benchmarks/gpu-vram/worker.sh
-          bash -n benchmarks/gpu-vram/prepare_cold.sh
-          python3 benchmarks/gpu-vram/check_runpod.py
-          python3 -m py_compile benchmarks/gpu-vram/report.py benchmarks/gpu-vram/serve_receipt.py
-
-  h100:
-    needs: [source, preflight]
-    if: >-
-      github.repository == 'yasha1971-coder/hw-apex-bench' && github.run_attempt == 1 && (
-        github.event_name == 'workflow_dispatch' && github.ref_name == 'main' &&
-        github.actor == github.repository_owner && inputs.rent_h100 && !inputs.trunk_table && !inputs.trunk_gpu_3
-      )
-    runs-on: ubuntu-24.04
-    timeout-minutes: 175
-    concurrency:
-      group: hw-gpu-vram-h100
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Run one bounded H100 pod
-        env:
-          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-          ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
-          FROM_VOLUME: ${{ github.event_name == 'workflow_dispatch' && inputs.from_volume }}
-        run: |
-          volume=()
-          if [[ $FROM_VOLUME == true ]]; then
-            volume=(--volume-id-sha256 07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130)
-          fi
-          python3 benchmarks/gpu-vram/runpod.py --image "$CUDA_IMAGE" --benchmark-sha "$GITHUB_SHA" \
-            --codec-sha "$ACEAPEX_GPU_SHA" --owner "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output gpu-receipt "${volume[@]}"
-      - name: Validate and render accepted axes
-        env:
-          ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
-        run: |
-          python3 benchmarks/gpu-vram/report.py gpu-receipt "$GITHUB_SHA" "$ACEAPEX_GPU_SHA"
-          cat gpu-receipt/TABLE.md >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: gpu-vram-receipts
-          path: gpu-receipt/
-          if-no-files-found: error
-
-  trunk_h100:
-    needs: [source, preflight]
-    if: >-
+      github.event_name == 'push' && github.event.created == true &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
       github.repository == 'yasha1971-coder/hw-apex-bench' &&
-      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
-      github.actor == github.repository_owner && inputs.trunk_table &&
-      !inputs.trunk_gpu_3 && inputs.rent_h100 && inputs.from_volume && needs.preflight.outputs.trunk_verified == 'true' &&
-      (github.ref_name == 'main' || github.ref_name == 'codex/trunk-gpu-1') &&
-      needs.source.outputs.codec_sha == 'e2cb0463c30d6d3dcce7321cc0ac80f779a09b30'
+      github.ref == 'refs/heads/codex/blocksum-h100-1' &&
+      github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
+      github.event.sender.login == github.repository_owner && github.run_attempt == 1
     runs-on: ubuntu-24.04
-    timeout-minutes: 175
-    concurrency:
-      group: hw-gpu-vram-h100
-      cancel-in-progress: false
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          sparse-checkout: |
+            benchmarks/gpu-vram
+            benchmarks/blocksum-h100-1
           persist-credentials: false
-      - name: Run one bounded H100 genomics benchmark
-        env:
-          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-          ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
-        run: |
-          python3 benchmarks/gpu-vram/runpod.py --worker trunk-gpu --image "$CUDA_IMAGE" --benchmark-sha "$GITHUB_SHA" \
-            --codec-sha "$ACEAPEX_GPU_SHA" --owner "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output trunk-gpu-receipt \
-            --volume-id-sha256 07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130
-      - name: Verify corpus, archive, decoded hashes, A/A and deletion
-        run: |
-          python3 benchmarks/trunk-gpu/verify_gpu_receipt.py trunk-gpu-receipt/receipt.tar.gz \
-            trunk-gpu-receipt/lifecycle.json trunk-gpu-receipt/verified.json --benchmark-sha "$GITHUB_SHA"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: trunk-gpu-receipt
-          path: trunk-gpu-receipt/
-          if-no-files-found: error
-
-  trunk3_h100:
-    needs: [source, preflight]
-    if: >-
-      github.repository == 'yasha1971-coder/hw-apex-bench' &&
-      github.event_name == 'workflow_dispatch' && github.run_attempt == 1 &&
-      github.actor == github.repository_owner && github.ref_name == 'codex/trunk-gpu-3' &&
-      inputs.trunk_gpu_3 && !inputs.trunk_table && inputs.rent_h100 && inputs.from_volume &&
-      inputs.trunk_gpu_3_receipt_cert != '' && needs.preflight.outputs.trunk3_verified == 'true' &&
-      needs.source.outputs.codec_sha == '90f1879e90b5d2d46bc6076fc5f1bd6037d92878'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 175
-    concurrency:
-      group: hw-gpu-vram-h100
-      cancel-in-progress: false
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - name: Validate the public recipient before any rental
-        env:
-          RECEIPT_CERT_B64: ${{ inputs.trunk_gpu_3_receipt_cert }}
+      - name: Check CPU round-trips, CUDA build, warm-up and negative controls
         run: |
           set -euo pipefail
-          umask 077
-          cert="$RUNNER_TEMP/trunk3-recipient.pem"
-          printf '%s' "$RECEIPT_CERT_B64" | base64 --decode > "$cert"
-          [[ $(sha256sum "$cert" | cut -d ' ' -f 1) == 162c1efcd83c92a4ef3108ae42579c707faba0429c7a93f62e977df3429f602e ]]
-          [[ $(grep -c '^-----BEGIN CERTIFICATE-----$' "$cert") == 1 ]]
-          [[ $(grep -c '^-----BEGIN ' "$cert") == 1 ]]
-          openssl x509 -in "$cert" -noout -checkend 0 > /dev/null
-          printf 'receipt encryption preflight' | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out /dev/null -recip "$cert"
-      - name: Run one bounded H100 genomics matrix
+          docker run --rm -v "$PWD/benchmarks:/bench:ro" "$CUDA_IMAGE" bash /bench/blocksum-h100-1/worker.sh preflight >"$RUNNER_TEMP/build.log" 2>&1
+          grep -Fx BLOCKSUM_FREE_PASS "$RUNNER_TEMP/build.log"
+          sha256sum "$RUNNER_TEMP/build.log"
+  trial:
+    needs: build
+    if: >-
+      needs.build.result == 'success' &&
+      github.event_name == 'push' && github.event.created == true &&
+      github.event.before == '0000000000000000000000000000000000000000' &&
+      github.repository == 'yasha1971-coder/hw-apex-bench' &&
+      github.ref == 'refs/heads/codex/blocksum-h100-1' &&
+      github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
+      github.event.sender.login == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 29
+    concurrency:
+      group: hw-gpu-vram-h100
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            benchmarks/gpu-vram
+            benchmarks/blocksum-h100-1
+          persist-credentials: false
+      - name: Validate recipient and test controller with fixtures offline
+        env:
+          CERT_B64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVJVENDQW9tZ0F3SUJBZ0lVZTR6WXhXMEsxNWpndjkzNWJBRVg0MTJvdDNzd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0lERWVNQndHQTFVRUF3d1ZZbXh2WTJ0emRXMHRhREV3TUMxeVpXTmxhWEIwTUI0WERUSTJNVEl5TkRFMApNalkwT1ZvWERUSTNNREV3TnpFME1qWTBPVm93SURFZU1Cd0dBMVVFQXd3VllteHZZMnR6ZFcwdGFERXdNQzF5ClpXTmxhWEIwTUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUE2dUhIMk02WnJ3UjQKd2lnc0ZvKzVsS3dIbXo1WmRCVlJTc3lWNEVTVG9tK3hZOEswYXZFdUxBZ0tld09nMy9TU0ZONS93ZysrWVE4VgpnZTNSNXdGNEpaWHpCVnBzcnovQVpLaC9SNGRsd25QbEFFN3BXQ3VDRFNHSmNESWZDSU9kV3QyRlRaS3dxSXdQCk0rMWRmendJNkpGSFpmYVJ0RlN0bzlnN0liVTR2UzJ2QU12bzh3cXNxeWMyK0hQWU92TFc5Ukxmb1ZHNGNOc1IKUWZGclJQNG50NHVsbThVYjB6OW02MjE0cXgwNGlvU0cvYXFhMEUvT3pvR0hON09INytJc2h1dEZydkdKSjFHLwpMTDE2QVYyd3Zjb0FvRzVXL0JidkdCc1J4TXdiYTVwdHZoS3E0U3krZURkRDdlWWhaUUlYczM4NEcrQVZ6VjN6ClFsUGJnZ3BTS0l4S000LzNvQW0xUjJhOGptTjI3Wkk5YXFiWHlZR2hCT3ZqaEEyMUUvQnV0SG5IZXBxdVNNN3EKWXNUcnpPdGpndHdXaHR6NFN2Zzk4d3VvYm5MaDBIMXE0bzdvTXlYZ0wyWTRITVJwbGhVazFtNno5RmNIRU9SYgo2eG5XWHJDSDNsR0V2RXA2ZkJqUU1DZU5EK1JOeXUxZ0g1R0hFcEJDT0dtNU5Va1R1TTNEQWdNQkFBR2pVekJSCk1CMEdBMVVkRGdRV0JCVGpvcm41WVZMZEMwY09YaE5JakZMR0FHNERiekFmQmdOVkhTTUVHREFXZ0JUam9ybjUKWVZMZEMwY09YaE5JakZMR0FHNERiekFQQmdOVkhSTUJBZjhFQlRBREFRSC9NQTBHQ1NxR1NJYjNEUUVCQ3dVQQpBNElCZ1FDa21jcTQvUHVNZ3VzcnNrVXZvcXFURmhYRWxMWkt0WW40QUtRQTdzQi8wTkhaMElXMG5pV0NCb2s0CjRNdFJzU25MR0lsV3VkalJrMUpyRm9TVlExVmlzeGVUWUJZT0RVUzVVdGcwaklGN3JYckE5SjU0bmt3RG5UdUkKdDNBM1IvMXoyUy9ZT3BWaUxlNDRwbVhDc0h0MlNqS082YjAxZEtHamNmWWh6cW52b28wUFFyZWRoWC9YY3gxSwpZdmxsRGpWR2x0ZmhYTm9abGJBWEJCVkdraFdYYkpDTHZWSkRQY01uaWdMY0NGMkJTaW44LzV1NEdsMFdVcEtFCmx3ZG0xaVpyemNFY0h3enpzQzlISFZ1SmRxc0dtVGxWcFg2RkU5QmxsV0RJdENGNTNLcHFsaUxzbVlRTTkzOFcKcEw4amVqeTFMSDI0bWJzT29sdEQxcXZSQzFnd1NlSHdIVjN0K1htOTZUTVVjbkdsbmhjNUJ2eFNuTStlNFBlbwpYOFV4Y0FCdGNKSmVEampkUjJ6VWxoR3U0MTFYeFRmaFBUVWlUZC9nclBPMUQ3TWlsRzQ1ZTU5eStOY3gxYmNpCnY0cys1c0VKNjdiMEJ2ZU1SZjNZbHg1SitZaFh3RTFzMTdxWGpqVTQzQm5XMW5vMkhXM0VNdlFUNkcyRWFYNnUKVGFtb2lLTT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
+        run: |
+          set -euo pipefail
+          cert="$RUNNER_TEMP/receipt.pem"
+          printf '%s' "$CERT_B64" | base64 -d > "$cert"
+          [[ $(sha256sum "$cert" | cut -d ' ' -f1) == 957b8f5ec4f9a23d56e78f47a6e4dc8a221c3848ace284c74f9662f773613a9c ]]
+          openssl x509 -in "$cert" -noout -checkend 3600
+          printf 'test' | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out /dev/null -recip "$cert"
+          python3 -B benchmarks/blocksum-h100-1/test_offline.py > /dev/null
+      - name: Rent exactly one H100 and enforce the price and lifecycle
+        timeout-minutes: 3
         env:
           RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
-          ACEAPEX_GPU_SHA: ${{ needs.source.outputs.codec_sha }}
         run: |
           set -euo pipefail
           umask 077
           mkdir trunk-gpu-3-private
-          python3 benchmarks/gpu-vram/runpod.py --worker trunk-gpu-3 --image "$CUDA_IMAGE" --benchmark-sha "$GITHUB_SHA" \
-            --codec-sha "$ACEAPEX_GPU_SHA" --owner "$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" --output trunk-gpu-3-private/runpod \
-            --volume-id-sha256 07e50d6639a1004fe29fba248e4acf26c6f41c334bb897719fd894c807321130 \
-            > trunk-gpu-3-private/controller.log 2>&1
-      - name: Verify the private receipt (including teardown)
+          python3 -Bu benchmarks/blocksum-h100-1/one.py rent >trunk-gpu-3-private/rent.log 2>&1
+      - name: Collect receipt without provider credentials
+        timeout-minutes: 22
+        run: python3 -Bu benchmarks/blocksum-h100-1/one.py collect >trunk-gpu-3-private/collect.log 2>&1
+      - name: Delete only this pod and confirm GET 404 and zero inventory matches
+        if: always()
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
         run: |
-          set -euo pipefail
-          umask 077
-          python3 benchmarks/trunk-gpu-3/verify_gpu3.py trunk-gpu-3-private/runpod/receipt.tar.gz \
-            trunk-gpu-3-private/runpod/lifecycle.json trunk-gpu-3-private/runpod/verified.json --benchmark-sha "$GITHUB_SHA" \
-            > trunk-gpu-3-private/verification.log 2>&1
-      - name: Seal private raw receipt and lifecycle
+          if test -f trunk-gpu-3-private/runpod/lifecycle.json; then
+            python3 -Bu benchmarks/blocksum-h100-1/one.py delete >trunk-gpu-3-private/delete.log 2>&1
+          fi
+      - name: Seal the receipt and confirm teardown
         id: seal
         if: always()
         run: |
           set -euo pipefail
           umask 077
           test -d trunk-gpu-3-private
-          cert="$RUNNER_TEMP/trunk3-recipient.pem"
-          test -s "$cert"
-          bundle="$RUNNER_TEMP/trunk3-private.tar.gz"
-          trap 'rm -f -- "$bundle"' EXIT
-          tar -czf "$bundle" trunk-gpu-3-private
-          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$bundle" \
-            -out "$RUNNER_TEMP/trunk-gpu-3-receipt.cms" -recip "$cert"
-          digest=$(sha256sum "$RUNNER_TEMP/trunk-gpu-3-receipt.cms" | cut -d ' ' -f 1)
-          echo "Encrypted private receipt SHA-256: $digest"
-      - name: Report only receipt status and expenditure
-        if: always()
-        run: |
-          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
-          import json, math
-          from pathlib import Path
-          path = Path('trunk-gpu-3-private/runpod/lifecycle.json')
-          try:
-              life = json.loads(path.read_text(encoding='utf-8'))
-          except (OSError, ValueError):
-              print('RunPod lifecycle receipt unavailable.')
-          else:
-              print('RunPod deletion confirmed.' if life.get('confirmed_deleted') is True else 'RunPod deletion not confirmed.')
-              cost = life.get('reported_compute_cost_upper_estimate_usd')
-              if type(cost) in (int, float) and math.isfinite(cost) and cost >= 0:
-                  print(f'Compute upper estimate: USD {cost:.6f}.')
-              else:
-                  print('Compute expenditure unavailable.')
-          PY
+          tar czf "$RUNNER_TEMP/private.tar.gz" trunk-gpu-3-private
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/private.tar.gz" -out "$RUNNER_TEMP/blocksum.cms" -recip "$RUNNER_TEMP/receipt.pem"
+          sha256sum "$RUNNER_TEMP/blocksum.cms"
+          echo "sealed=true" >>"$GITHUB_OUTPUT"
+          python3 -B benchmarks/blocksum-h100-1/one.py verify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always() && steps.seal.outcome == 'success'
+        if: always() && steps.seal.outputs.sealed == 'true'
         with:
-          name: trunk-gpu-3-sealed-receipt
-          path: ${{ runner.temp }}/trunk-gpu-3-receipt.cms
+          name: blocksum-sealed
+          path: ${{ runner.temp }}/blocksum.cms
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 2
