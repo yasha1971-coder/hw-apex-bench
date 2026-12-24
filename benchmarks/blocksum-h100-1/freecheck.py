@@ -10,7 +10,7 @@ def require(x, message):
         raise SystemExit(message)
 
 src = Path("ace/scripts/gpu_bsum_test.cu").read_bytes()
-require(hashlib.sha256(src).hexdigest()=="6c5349d37d346354f84a4cd37ffa2a88c53e3655375a6ee50f5113d9f0e4f026","unexpected source")
+require(hashlib.sha256(src).hexdigest()=="df94bcf5fd34fe77aff2f221b3af033986dd4d235ffc90fc93a9860a899cbfff","unexpected source")
 lines=src.decode().splitlines()
 loop, = [l.split("//",1)[0].strip() for l in lines if 'printf("warm-up ' in l]
 clock, = [l for l in lines if l.startswith("static double now_ms()")]

@@ -63,7 +63,7 @@ git -C ace fetch --no-tags --depth=1 https://github.com/yasha1971-coder/aceapex.
 git -C ace checkout --detach FETCH_HEAD
 test "$(git -C ace rev-parse HEAD)" = "$pin"
 echo "$pin" >results/ace.commit
-echo '6c5349d37d346354f84a4cd37ffa2a88c53e3655375a6ee50f5113d9f0e4f026  ace/scripts/gpu_bsum_test.cu'|sha256sum -c
+echo 'df94bcf5fd34fe77aff2f221b3af033986dd4d235ffc90fc93a9860a899cbfff  ace/scripts/gpu_bsum_test.cu'|sha256sum -c
 make -C ace -j3 aceapex >results/cpu-build.txt 2>&1 &
 cpu_pid=$!
 download https://files.pythonhosted.org/packages/b7/20/e025aa3fa2ee33ee6a4871aa5a9e10b05472913adaff649ba21f2c98291d/nvidia_libnvcomp_cu12-5.3.0.16-py3-none-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl native.whl

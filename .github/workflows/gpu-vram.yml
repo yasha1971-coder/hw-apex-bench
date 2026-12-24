@@ -10,7 +10,7 @@ jobs:
   build:
     if: >-
       github.event_name == 'push' && github.event.created == false &&
-      github.event.before == '4659d601b46af91f3bfa65a3ab098d5ae3c5b1db' &&
+      github.event.before == '8244831b08fb0385024e3b1a02f1f0211c91eee7' &&
       github.repository == 'yasha1971-coder/hw-apex-bench' &&
       github.ref == 'refs/heads/codex/blocksum-h100-1' &&
       github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
