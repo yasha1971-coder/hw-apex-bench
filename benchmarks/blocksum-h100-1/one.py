@@ -35,7 +35,8 @@ def authorized(env, event):
     return (env.get('GITHUB_REPOSITORY') == REPO and env.get('GITHUB_ACTOR') == OWNER
             and env.get('GITHUB_TRIGGERING_ACTOR') == OWNER and env.get('GITHUB_REF') == REF
             and env.get('GITHUB_EVENT_NAME') == 'push' and env.get('GITHUB_RUN_ATTEMPT') == '1'
-            and event.get('created') is True and event.get('before') == '0'*40
+            and event.get('created') is False and event.get('forced') is False
+            and event.get('before') == '4199278b5e7f9c9a5e23943eaf641b9e68f4c34c'
             and event.get('sender',{}).get('login') == OWNER and event.get('ref') == REF
             and event.get('after') == env.get('GITHUB_SHA'))
 

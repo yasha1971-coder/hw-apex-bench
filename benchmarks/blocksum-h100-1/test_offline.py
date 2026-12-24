@@ -137,8 +137,10 @@ class Tests(unittest.TestCase):
     def test_gate(self):
         env = dict(GITHUB_REPOSITORY=one.REPO,GITHUB_ACTOR=one.OWNER,GITHUB_TRIGGERING_ACTOR=one.OWNER,
                    GITHUB_REF=one.REF,GITHUB_EVENT_NAME='push',GITHUB_RUN_ATTEMPT='1',GITHUB_SHA='a'*40)
-        event = dict(sender={'login':one.OWNER},ref=one.REF,before='0'*40,after='a'*40,created=True)
+        event = dict(sender={'login':one.OWNER},ref=one.REF,before='4199278b5e7f9c9a5e23943eaf641b9e68f4c34c',after='a'*40,created=False,forced=False)
         self.assertTrue(one.authorized(env,event))
+        for change in (dict(created=True),dict(forced=True),dict(before='0'*40),dict(before='b'*40)):
+            self.assertFalse(one.authorized(env,{**event,**change}))
         for field in env:
             self.assertFalse(one.authorized({**env,field:'other'},event))
         for field in event:

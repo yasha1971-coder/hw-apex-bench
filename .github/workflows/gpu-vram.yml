@@ -1,4 +1,4 @@
-name: BLOCKSUM free CUDA diagnosis
+name: BLOCKSUM single H100
 on:
   push:
     branches: [codex/blocksum-h100-1]
@@ -9,8 +9,8 @@ env:
 jobs:
   build:
     if: >-
-      github.event_name == 'push' && github.event.created == false &&
-      github.event.before == '8244831b08fb0385024e3b1a02f1f0211c91eee7' &&
+      github.event_name == 'push' && github.event.created == false && github.event.forced == false &&
+      github.event.before == '4199278b5e7f9c9a5e23943eaf641b9e68f4c34c' &&
       github.repository == 'yasha1971-coder/hw-apex-bench' &&
       github.ref == 'refs/heads/codex/blocksum-h100-1' &&
       github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
@@ -27,26 +27,78 @@ jobs:
       - name: Check CPU round-trips, CUDA build, warm-up and negative controls
         run: |
           set -euo pipefail
-          docker run --rm -v "$PWD/benchmarks:/bench:ro" "$CUDA_IMAGE" bash -x /bench/blocksum-h100-1/worker.sh preflight >"$RUNNER_TEMP/build.log" 2>&1
+          docker run --rm -v "$PWD/benchmarks:/bench:ro" "$CUDA_IMAGE" bash /bench/blocksum-h100-1/worker.sh preflight >"$RUNNER_TEMP/build.log" 2>&1
           grep -Fx BLOCKSUM_FREE_PASS "$RUNNER_TEMP/build.log"
           sha256sum "$RUNNER_TEMP/build.log"
-
-      - name: Seal the free diagnostic log
-        id: diag
-        if: always()
+  trial:
+    needs: build
+    if: >-
+      needs.build.result == 'success' &&
+      github.event_name == 'push' && github.event.created == false && github.event.forced == false &&
+      github.event.before == '4199278b5e7f9c9a5e23943eaf641b9e68f4c34c' &&
+      github.repository == 'yasha1971-coder/hw-apex-bench' &&
+      github.ref == 'refs/heads/codex/blocksum-h100-1' &&
+      github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
+      github.event.sender.login == github.repository_owner && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 29
+    concurrency:
+      group: hw-gpu-vram-h100
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          sparse-checkout: |
+            benchmarks/gpu-vram
+            benchmarks/blocksum-h100-1
+          persist-credentials: false
+      - name: Validate recipient and test controller with fixtures offline
         env:
           CERT_B64: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUVJVENDQW9tZ0F3SUJBZ0lVZTR6WXhXMEsxNWpndjkzNWJBRVg0MTJvdDNzd0RRWUpLb1pJaHZjTkFRRUwKQlFBd0lERWVNQndHQTFVRUF3d1ZZbXh2WTJ0emRXMHRhREV3TUMxeVpXTmxhWEIwTUI0WERUSTJNVEl5TkRFMApNalkwT1ZvWERUSTNNREV3TnpFME1qWTBPVm93SURFZU1Cd0dBMVVFQXd3VllteHZZMnR6ZFcwdGFERXdNQzF5ClpXTmxhWEIwTUlJQm9qQU5CZ2txaGtpRzl3MEJBUUVGQUFPQ0FZOEFNSUlCaWdLQ0FZRUE2dUhIMk02WnJ3UjQKd2lnc0ZvKzVsS3dIbXo1WmRCVlJTc3lWNEVTVG9tK3hZOEswYXZFdUxBZ0tld09nMy9TU0ZONS93ZysrWVE4VgpnZTNSNXdGNEpaWHpCVnBzcnovQVpLaC9SNGRsd25QbEFFN3BXQ3VDRFNHSmNESWZDSU9kV3QyRlRaS3dxSXdQCk0rMWRmendJNkpGSFpmYVJ0RlN0bzlnN0liVTR2UzJ2QU12bzh3cXNxeWMyK0hQWU92TFc5Ukxmb1ZHNGNOc1IKUWZGclJQNG50NHVsbThVYjB6OW02MjE0cXgwNGlvU0cvYXFhMEUvT3pvR0hON09INytJc2h1dEZydkdKSjFHLwpMTDE2QVYyd3Zjb0FvRzVXL0JidkdCc1J4TXdiYTVwdHZoS3E0U3krZURkRDdlWWhaUUlYczM4NEcrQVZ6VjN6ClFsUGJnZ3BTS0l4S000LzNvQW0xUjJhOGptTjI3Wkk5YXFiWHlZR2hCT3ZqaEEyMUUvQnV0SG5IZXBxdVNNN3EKWXNUcnpPdGpndHdXaHR6NFN2Zzk4d3VvYm5MaDBIMXE0bzdvTXlYZ0wyWTRITVJwbGhVazFtNno5RmNIRU9SYgo2eG5XWHJDSDNsR0V2RXA2ZkJqUU1DZU5EK1JOeXUxZ0g1R0hFcEJDT0dtNU5Va1R1TTNEQWdNQkFBR2pVekJSCk1CMEdBMVVkRGdRV0JCVGpvcm41WVZMZEMwY09YaE5JakZMR0FHNERiekFmQmdOVkhTTUVHREFXZ0JUam9ybjUKWVZMZEMwY09YaE5JakZMR0FHNERiekFQQmdOVkhSTUJBZjhFQlRBREFRSC9NQTBHQ1NxR1NJYjNEUUVCQ3dVQQpBNElCZ1FDa21jcTQvUHVNZ3VzcnNrVXZvcXFURmhYRWxMWkt0WW40QUtRQTdzQi8wTkhaMElXMG5pV0NCb2s0CjRNdFJzU25MR0lsV3VkalJrMUpyRm9TVlExVmlzeGVUWUJZT0RVUzVVdGcwaklGN3JYckE5SjU0bmt3RG5UdUkKdDNBM1IvMXoyUy9ZT3BWaUxlNDRwbVhDc0h0MlNqS082YjAxZEtHamNmWWh6cW52b28wUFFyZWRoWC9YY3gxSwpZdmxsRGpWR2x0ZmhYTm9abGJBWEJCVkdraFdYYkpDTHZWSkRQY01uaWdMY0NGMkJTaW44LzV1NEdsMFdVcEtFCmx3ZG0xaVpyemNFY0h3enpzQzlISFZ1SmRxc0dtVGxWcFg2RkU5QmxsV0RJdENGNTNLcHFsaUxzbVlRTTkzOFcKcEw4amVqeTFMSDI0bWJzT29sdEQxcXZSQzFnd1NlSHdIVjN0K1htOTZUTVVjbkdsbmhjNUJ2eFNuTStlNFBlbwpYOFV4Y0FCdGNKSmVEampkUjJ6VWxoR3U0MTFYeFRmaFBUVWlUZC9nclBPMUQ3TWlsRzQ1ZTU5eStOY3gxYmNpCnY0cys1c0VKNjdiMEJ2ZU1SZjNZbHg1SitZaFh3RTFzMTdxWGpqVTQzQm5XMW5vMkhXM0VNdlFUNkcyRWFYNnUKVGFtb2lLTT0KLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQo='
         run: |
           set -euo pipefail
-          test -f "$RUNNER_TEMP/build.log"
-          printf '%s' "$CERT_B64" | base64 -d > "$RUNNER_TEMP/pub.pem"
-          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/build.log" -out "$RUNNER_TEMP/build.cms" -recip "$RUNNER_TEMP/pub.pem"
-          sha256sum "$RUNNER_TEMP/build.cms"
+          cert="$RUNNER_TEMP/receipt.pem"
+          printf '%s' "$CERT_B64" | base64 -d > "$cert"
+          [[ $(sha256sum "$cert" | cut -d ' ' -f1) == 957b8f5ec4f9a23d56e78f47a6e4dc8a221c3848ace284c74f9662f773613a9c ]]
+          openssl x509 -in "$cert" -noout -checkend 3600
+          printf 'test' | openssl cms -encrypt -binary -aes-256-gcm -outform DER -out /dev/null -recip "$cert"
+          python3 -B benchmarks/blocksum-h100-1/test_offline.py > /dev/null
+      - name: Rent exactly one H100 and enforce the price and lifecycle
+        timeout-minutes: 3
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir trunk-gpu-3-private
+          python3 -Bu benchmarks/blocksum-h100-1/one.py rent >trunk-gpu-3-private/rent.log 2>&1
+      - name: Collect receipt without provider credentials
+        timeout-minutes: 22
+        run: python3 -Bu benchmarks/blocksum-h100-1/one.py collect >trunk-gpu-3-private/collect.log 2>&1
+      - name: Delete only this pod and confirm GET 404 and zero inventory matches
+        if: always()
+        env:
+          RUNPOD_API_KEY: ${{ secrets.RUNPOD_API_KEY }}
+        run: |
+          if test -f trunk-gpu-3-private/runpod/lifecycle.json; then
+            python3 -Bu benchmarks/blocksum-h100-1/one.py delete >trunk-gpu-3-private/delete.log 2>&1
+          fi
+      - name: Seal the receipt and confirm teardown
+        id: seal
+        if: always()
+        run: |
+          set -euo pipefail
+          umask 077
+          test -d trunk-gpu-3-private
+          tar czf "$RUNNER_TEMP/private.tar.gz" trunk-gpu-3-private
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER -in "$RUNNER_TEMP/private.tar.gz" -out "$RUNNER_TEMP/blocksum.cms" -recip "$RUNNER_TEMP/receipt.pem"
+          sha256sum "$RUNNER_TEMP/blocksum.cms"
           echo "sealed=true" >>"$GITHUB_OUTPUT"
+          python3 -B benchmarks/blocksum-h100-1/one.py verify
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always() && steps.diag.outputs.sealed == 'true'
+        if: always() && steps.seal.outputs.sealed == 'true'
         with:
-          name: free-log
-          path: ${{ runner.temp }}/build.cms
+          name: blocksum-sealed
+          path: ${{ runner.temp }}/blocksum.cms
           if-no-files-found: error
           retention-days: 2
