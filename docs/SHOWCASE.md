@@ -62,6 +62,8 @@ Stored sizes include required indexes and container overhead. Full decode is in 
 
 **Trade-offs:** Zstd-seekable had lower measured CPU region latency than the default ACEAPEX profile on both inputs. All three measured nvCOMP paths completed full H100 decode sooner in both timing modes. GPU region timings are available only for ACEAPEX in this run.
 
+[KV-cache compression benchmark](https://github.com/yasha1971-coder/hw-apex-bench/tree/main/benchmarks/kv-cache): Measures stored size and compression and decompression throughput for language-model key/value tensors.
+
 ## Capability map
 
 ✓ = published check or measurement for the linked profile; ✗ = tested, did not meet the named condition; — = no result for this profile in the cited reports. A blank claim is not a statement about what a format can do. The sources in each row cover different workloads.

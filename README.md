@@ -1,10 +1,6 @@
 # hw-apex-bench — Compressed Access Benchmark
 
-**ACEAPEX v2 / 12 stored 23.40% of chr1 and 25.01% of FASTQ, including required indexes.** For each input, the same SHA-256-identified archive decoded byte-exactly on AMD EPYC and NVIDIA H100.<br>[Full HW-TRUNK-GPU-1 table and receipts](docs/SHOWCASE.md#genomic-storage-cpu-and-nvidia-h100--hw-trunk-gpu-1)<br>**Trade-offs:** Zstd-seekable had lower measured CPU region latency on both inputs. All three measured nvCOMP paths completed full H100 decode sooner in both timing modes. GPU region timings are available only for ACEAPEX in this run.<br>**In progress:** a separate region-read profile; not part of this comparison.<br>[Details: region reads, search, reproducibility and nightly history](docs/DETAILS.md)
-
-Measure random access into compressed data: density, region latency and decoded work, alongside full-file and batch costs.<br>[Benchmark showcase](docs/SHOWCASE.md) · [Latest results (nightly)](docs/RESULTS/LATEST.md)
-
-[lzbench](https://github.com/inikep/lzbench) and [TurboBench](https://github.com/powturbo/TurboBench) rank compressors by density and bulk throughput; [SeqBench](https://dl.acm.org/doi/10.1145/3698587.3701386) covers sequence compression; per-format seekable readers exist for gzip ([rapidgzip](https://pypi.org/project/rapidgzip/)), zstd ([zstdra](https://github.com/derijkp/zstdra), [seekable-zstd](https://github.com/3leaps/seekable-zstd)) and BGZF ([htslib bgzip](https://www.htslib.org/doc/bgzip.html)). None of them compares the cost of reading one region across formats at matched block sizes. That is what this measures.
+Measure random access into compressed data: density, region latency and decoded work, alongside full-file and batch costs.<br>[Benchmark showcase](docs/SHOWCASE.md) · [Latest results (nightly)](docs/RESULTS/LATEST.md)<br>For codec authors, benchmark maintainers and engineers choosing formats and block sizes for compressed genomic data, column stores or caches.<br>**Try on Ubuntu (after the setup in Quick start):** `./run.sh --pick enwik8 --output-dir .work/quickstart-pick`<br>**ACEAPEX v2 / 12 stored 23.40% of chr1 and 25.01% of FASTQ, including required indexes.** For each input, the same SHA-256-identified archive decoded byte-exactly on AMD EPYC and NVIDIA H100.<br>[Full HW-TRUNK-GPU-1 table and receipts](docs/SHOWCASE.md#genomic-storage-cpu-and-nvidia-h100--hw-trunk-gpu-1)<br>[Original measurement report and verification receipts](evidence/hw-trunk-gpu-1/RESULTS.md)<br>**In progress:** a separate region-read profile; not part of this comparison.<br>[Details: region reads, search, reproducibility and nightly history](docs/DETAILS.md)
 
 ## Quick start
 
@@ -16,7 +12,11 @@ for codec in bgzip zstd_seekable xz; do ./run.sh --check "codecs/$codec.sh" || e
 ./run.sh --pick enwik8 --output-dir .work/quickstart-pick
 ```
 
+[lzbench](https://github.com/inikep/lzbench) and [TurboBench](https://github.com/powturbo/TurboBench) rank compressors by density and bulk throughput; [SeqBench](https://dl.acm.org/doi/10.1145/3698587.3701386) covers sequence compression; per-format seekable readers exist for gzip ([rapidgzip](https://pypi.org/project/rapidgzip/)), zstd ([zstdra](https://github.com/derijkp/zstdra), [seekable-zstd](https://github.com/3leaps/seekable-zstd)) and BGZF ([htslib bgzip](https://www.htslib.org/doc/bgzip.html)). None of them compares the cost of reading one region across formats at matched block sizes. That is what this measures.
+
 ## Limitations
+
+**Trade-offs:** Zstd-seekable had lower measured CPU region latency on both inputs. All three measured nvCOMP paths completed full H100 decode sooner in both timing modes. GPU region timings are available only for ACEAPEX in this run.
 
 - One host per run; absolute times are declared for that host.
 - pick supports CPU measurements only.
