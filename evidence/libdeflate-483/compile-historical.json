@@ -1,0 +1,57 @@
+[
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/arm/cpu_features.c.o -c <WORK>/src/libdeflate-1.26/lib/arm/cpu_features.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/arm/cpu_features.c"
+  },
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/utils.c.o -c <WORK>/src/libdeflate-1.26/lib/utils.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/utils.c"
+  },
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/x86/cpu_features.c.o -c <WORK>/src/libdeflate-1.26/lib/x86/cpu_features.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/x86/cpu_features.c"
+  },
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/deflate_compress.c.o -c <WORK>/src/libdeflate-1.26/lib/deflate_compress.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/deflate_compress.c"
+  },
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/deflate_decompress.c.o -c <WORK>/src/libdeflate-1.26/lib/deflate_decompress.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/deflate_decompress.c"
+  },
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/adler32.c.o -c <WORK>/src/libdeflate-1.26/lib/adler32.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/adler32.c"
+  },
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/zlib_compress.c.o -c <WORK>/src/libdeflate-1.26/lib/zlib_compress.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/zlib_compress.c"
+  },
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/zlib_decompress.c.o -c <WORK>/src/libdeflate-1.26/lib/zlib_decompress.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/zlib_decompress.c"
+  },
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/crc32.c.o -c <WORK>/src/libdeflate-1.26/lib/crc32.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/crc32.c"
+  },
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/gzip_compress.c.o -c <WORK>/src/libdeflate-1.26/lib/gzip_compress.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/gzip_compress.c"
+  },
+  {
+    "directory": "<WORK>/build/historical/ld",
+    "command": "/usr/bin/gcc  -I<WORK>/src/libdeflate-1.26 -std=gnu11 -O2 -DNDEBUG -Wall -Wdeclaration-after-statement -Wimplicit-fallthrough -Wmissing-field-initializers -Wmissing-prototypes -Wpedantic -Wshadow -Wstrict-prototypes -Wundef -Wvla -o CMakeFiles/libdeflate_static.dir/lib/gzip_decompress.c.o -c <WORK>/src/libdeflate-1.26/lib/gzip_decompress.c",
+    "file": "<WORK>/src/libdeflate-1.26/lib/gzip_decompress.c"
+  }
+]

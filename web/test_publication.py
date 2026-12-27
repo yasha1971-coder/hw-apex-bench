@@ -114,5 +114,53 @@ class ManifestRefreshTests(unittest.TestCase):
             self.assertEqual(before, target.read_bytes())
 
 
+
+class GenomicPresentationTests(unittest.TestCase):
+    def test_published_comparison_preserves_values_and_receipt_links(self):
+        import importlib.util
+        import re
+
+        root = Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location(
+            "nightly", root / "benchmarks/compressed-access/nightly.py")
+        nightly = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(nightly)
+
+        original = (root / nightly.TRUNK_REPORT).read_text(encoding="utf-8")
+        site = nightly.combined_trunk_presentation(root)
+
+        def table(text):
+            lines = text.splitlines()
+            start = next(i for i, line in enumerate(lines) if line.startswith("| Corpus | Codec | Stored B |"))
+            end = next(i for i in range(start, len(lines)) if not lines[i].startswith("| "))
+            return lines[start:end]
+
+        def unlinked(row):
+            return re.sub(r"\[([^\]]+) · P1\]\([^)]+\)", r"\1", row)
+
+        expected, rows = table(original), table(site)
+        self.assertEqual(len(expected), 14)
+        expected_ra = table((root / nightly.RA_REPORT).read_text(encoding="utf-8"))[2:]
+        self.assertEqual(len(expected_ra), 2)
+        self.assertEqual(len(rows), 16)
+        old_rows = [row for row in rows if "ACEAPEX v2 / 12 --ra" not in row]
+        new_rows = [row for row in rows if "ACEAPEX v2 / 12 --ra" in row]
+        self.assertEqual(sum(row.count(" · P1") for row in old_rows), 68)
+        self.assertEqual(sum(row.count("retry1.jsonl") for row in old_rows), 4)
+        self.assertEqual([unlinked(row) for row in old_rows], expected)
+        self.assertEqual([unlinked(row) for row in new_rows], expected_ra)
+        self.assertIn("--ra", rows[3])
+        self.assertIn("--ra", rows[10])
+        self.assertEqual(site.count("| Corpus | Codec | Stored B |"), 1)
+        for shown, raw in zip(new_rows, expected_ra):
+            numeric = sum(bool(re.search(r"\d", cell)) for cell in raw.strip("|").split("|")[2:])
+            self.assertEqual(shown.count(" · P1"), numeric)
+        for row in rows:
+            for directory, path, number in re.findall(
+                    r"/evidence/(hw-trunk-gpu-[12])/([^/#]+)#L(\d+)\)", row):
+                receipt = root / "evidence" / directory / path
+                self.assertTrue(receipt.is_file())
+                self.assertLessEqual(int(number), len(receipt.read_text(encoding="utf-8").splitlines()))
+
 if __name__ == "__main__":
     unittest.main()

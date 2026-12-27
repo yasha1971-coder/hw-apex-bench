@@ -1,0 +1,58 @@
+{
+  "passport_sha256": "01978104aefca84bc39b4321d98621a7bdc4a2640e0dd6c0dd140505e4563ada",
+  "binary_sha256": {
+    "bench": "0bf7801a27ce522ec0f220ebadf7287e89f6241a4d3272530e5095600b07ad98",
+    "libblosc2": "e9604fb2c7edfec8b77fa5b15729d1a9ff16d4204f76b72143509f2f7e85e7de"
+  },
+  "inputs_sha256": "af6117c4c18d013af0cb578255f1f44a71db09cdbdd5ed2c971f27c29eb4798f",
+  "topology": [
+    {
+      "cpu": 0,
+      "package": 0,
+      "core": 0,
+      "thread_siblings": "0,8"
+    },
+    {
+      "cpu": 1,
+      "package": 0,
+      "core": 1,
+      "thread_siblings": "1,9"
+    },
+    {
+      "cpu": 2,
+      "package": 0,
+      "core": 2,
+      "thread_siblings": "2,10"
+    },
+    {
+      "cpu": 3,
+      "package": 0,
+      "core": 3,
+      "thread_siblings": "3,11"
+    },
+    {
+      "cpu": 4,
+      "package": 0,
+      "core": 4,
+      "thread_siblings": "4,12"
+    },
+    {
+      "cpu": 5,
+      "package": 0,
+      "core": 5,
+      "thread_siblings": "5,13"
+    },
+    {
+      "cpu": 6,
+      "package": 0,
+      "core": 6,
+      "thread_siblings": "6,14"
+    },
+    {
+      "cpu": 7,
+      "package": 0,
+      "core": 7,
+      "thread_siblings": "7,15"
+    }
+  ]
+}

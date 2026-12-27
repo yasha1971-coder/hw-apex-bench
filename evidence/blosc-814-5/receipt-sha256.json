@@ -1,0 +1,10 @@
+{
+  "raw.jsonl": "5f7dd84ff96f77387892b6e367980da8a9fe40aec8518253d4f8432148755486",
+  "lock.stderr": "637b3003ecbc0b7c1c0d8badcb50e66c5a77cfde7d0511f9cc1ce41dfb191ddb",
+  "runner-identity.json": "428a536e99317eff4f58212557b251070ef7a77d62e686c77b77d169d068b21c",
+  "smoke-grid.jsonl": "ad2eb919e7f9ca371061920e839997dda2f7518664701f125dec88f0689bad07",
+  "passport.json": "af2db572ba8bbcfd1473fc2871bd522808c74b0e401e27e635d3577e7cb08211",
+  "reduce-pre-timing.py": "ffb060725352f778dca1d8b4bcdf7cecbbd5823cdca30faf4ce6f31127caa70b",
+  "reduce.py": "a828b473acbcb92c2d09074c00114843bc183cb8accb06d134d5292d875d2d79",
+  "note": "Raw receipt and private lock/identity bytes are immutable; final reducer differs only in UTF-8 display and registered HW probability/explicit block forecast."
+}

@@ -1,0 +1,19 @@
+{
+  "raw.jsonl": "09c9c91fc987d594c409e67d9a44f449cc5b0507ef8c17d627b9e06e9f9baef3",
+  "historical.jsonl": "d0361fdd0036573c9eb25307f9a93533c93b85ce3641c1b51eb7a685d850ce7d",
+  "control.jsonl": "b3dd5e6037fa7bbc5ae774b9460e3d1b0fb311d21340286d983aa8d902777ffd",
+  "inputs.json": "c0f21f26c4cfc18b54f60030537f804129a7d64088ce45a71797b6dad4d196dc",
+  "passport.json": "30d8599d74dae1920698ae3b9021755501e9aca2c62d9db58d44f4da2de7c929",
+  "admission-private.jsonl": "62f28631cf7b95ecd59c255edf372a436a037c13bebffca3e7ee868a3e589f53",
+  "lock.stderr": "59d3aea24ea22fc7b5eb89f50a05d57117ac7ddb2015b92a2a251da929402e75",
+  "build2.stdout": "105110746858b5f61a21c41d127e6bc5b6b1617a9991a6f105a50d55f778d69a",
+  "build2.stderr": "32a0917cee0c111a094cac81d33678dea1a93d6144162bc493fe40d9435dcb88",
+  "prepare.stdout": "99df565ec4517a11c7234cd0b8cb7ea814ede1f9fe066fd82c617b2f9e72fcd4",
+  "prepare.stderr": "686d968a122e4664df8aed20820d86360ef8e60a52fe085ccd43a0285d6093da",
+  "compile-historical-private.json": "1f2797f7cc463488b31f1d169a4519a465ccf63c6cc18bded2c4d15662294307",
+  "compile-current-private.json": "33c635e6b5d501e10160abbc1419e8fbeb672fd77adfb3cb70e7e7b6ba396015",
+  "reduce-pre-timing.py": "85f6f9bd2e29605c3a24c5b13c565a264b9a87531ca45e9ec992dc7b2d8af5ed",
+  "final_reduce_sha256": "b78e8abdb42e4e2263c7b0bf305cad4445af8cd6ceb29755123fac466b60cbff",
+  "novel_checkpoint_prefix_sha256": "ffd48056cfba816d04f5b6073440f3f065780c8200ea93987d234d943acc5466",
+  "note": "Timed source, input/binary identity and all receipts immutable. Final reducer changes only report presentation and registered forecast verdicts; timing gates unchanged. Private admission/lock/build metadata kept in BUS."
+}

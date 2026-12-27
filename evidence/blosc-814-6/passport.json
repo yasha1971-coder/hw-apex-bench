@@ -1,0 +1,105 @@
+{
+  "schema": "hw-blizz-3-passport-v1",
+  "source_pins": {
+    "tag": "v3.10.0",
+    "source": "b04e42ed53e432a4cb0834dbb12cd939b030f3f2",
+    "lz4": "aa4647fad575d01a874aaaadcdbe8e6a40e072f5",
+    "zstd": "916e8e70b33317d469a41ee837e47317807815c8"
+  },
+  "preregistration_commit": "117436d84591a910ece31f73825b2018c36aa20d",
+  "license": "BSD-3-Clause",
+  "prior_receipt": "5cc478823c30fbbc73dba9e4a4ab8004eab1a6fb",
+  "binary_sha256": {
+    "bench": "0bf7801a27ce522ec0f220ebadf7287e89f6241a4d3272530e5095600b07ad98",
+    "libblosc2": "e9604fb2c7edfec8b77fa5b15729d1a9ff16d4204f76b72143509f2f7e85e7de"
+  },
+  "source_sha256": {
+    "bench.c": "2e21e2ebd66dc1fd678dc0780d61fbdf320b085affe4ab0c70251f5a06bf4443",
+    "run.py": "0d9d6fd771cce77c7d8761e14d25fe53598c175193a28bae90978f7ebfdc2c52",
+    "reduce.py": "c6bf0d0339483c8608d970cd89825aef40125f70775d068ebf7d51655d045eb7",
+    "inputs.json": "af6117c4c18d013af0cb578255f1f44a71db09cdbdd5ed2c971f27c29eb4798f",
+    "passport.py": "78202fed7814044743c4a6a02ccc327631df13c82e08d266583dac6dc830b9b5"
+  },
+  "inputs_sha256": "af6117c4c18d013af0cb578255f1f44a71db09cdbdd5ed2c971f27c29eb4798f",
+  "build": {
+    "compiler": "cc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0",
+    "bench_command": "cc -O3 -std=c11 -Wall -Wextra -Werror -pthread -I<prior-source>/include bench.c -L<prior-build>/blosc -Wl,-rpath,<prior-build>/blosc -lblosc2 -o bench",
+    "compile_commands_sha256": "7fcdda9b32aadcbe80603ee79b1114aae016ef71b23fd6dac0c40d89ce00e892",
+    "compile_commands_reference": "BLOSC-814-4 and BLOSC-814-5 same pinned library build; source, dependencies, full compile command manifest in prior evidence"
+  },
+  "host": {
+    "cpu": "AMD EPYC 4344P 8-Core Processor",
+    "logical_cpus": 16,
+    "kernel": "5.15.0-163-generic",
+    "arch": "x86_64",
+    "physical_cpu_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "governor": {
+      "0": "schedutil",
+      "1": "schedutil",
+      "2": "schedutil",
+      "3": "schedutil",
+      "4": "schedutil",
+      "5": "schedutil",
+      "6": "schedutil",
+      "7": "schedutil"
+    },
+    "min_freq_khz": {
+      "0": "3000000",
+      "1": "3000000",
+      "2": "3000000",
+      "3": "3000000",
+      "4": "3000000",
+      "5": "3000000",
+      "6": "3000000",
+      "7": "3000000"
+    },
+    "max_freq_khz": {
+      "0": "3800000",
+      "1": "3800000",
+      "2": "3800000",
+      "3": "3800000",
+      "4": "3800000",
+      "5": "3800000",
+      "6": "3800000",
+      "7": "3800000"
+    },
+    "hardware_max_freq_khz": {
+      "0": "5389699",
+      "1": "5389699",
+      "2": "5389699",
+      "3": "5389699",
+      "4": "5389699",
+      "5": "5389699",
+      "6": "5389699",
+      "7": "5389699"
+    }
+  },
+  "method": {
+    "modes": {
+      "1": "1 reader, nthreads=1, CPU0",
+      "8": "1 reader, nthreads=8, CPU0-7",
+      "8x1": "8 independent nthreads=1 readers pinned one per CPU0-7"
+    },
+    "warmup_ms": 250,
+    "batch_min_ms": 1000,
+    "repetitions": 5,
+    "aa_limit_percent": 3,
+    "start_load1_max_exclusive": 0.3,
+    "foreign_cpu_pct_max": 10,
+    "timer": "CLOCK_MONOTONIC, warm RAM input/output, repeated blosc2_decompress_ctx including loop and timer overhead, separate contexts/output and archive copies, preparation and validation outside timer",
+    "archive_size": "full compressed chunk bytes",
+    "max_loaded_attempts": 2,
+    "compression_threads": 1,
+    "environment": "all BLOSC* variables unset, LC_ALL=C",
+    "latency_sample": "first 1000 chunk durations for mode 1, first 125 on each of 8 readers for mode 8x1"
+  }
+}

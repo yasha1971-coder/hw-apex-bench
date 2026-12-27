@@ -1,0 +1,79 @@
+{"name":"BUILD_TYPE","value":"RelWithDebInfo"}
+{"name":"CLICKHOUSE_CLOUD","value":"0"}
+{"name":"CMAKE_VERSION","value":"4.5.0"}
+{"name":"CXX_COMPILER","value":"\/usr\/local\/bin\/clang++-23"}
+{"name":"CXX_COMPILER_VERSION","value":"23.1.7"}
+{"name":"CXX_FLAGS","value":" -nostdlibinc -isystem .\/cmake\/linux\/..\/..\/contrib\/musl-cmake\/include -isystem .\/ci\/tmp\/build\/contrib\/musl-cmake\/include -isystem .\/cmake\/linux\/..\/..\/contrib\/musl\/include -isystem .\/cmake\/linux\/..\/..\/contrib\/musl\/arch\/x86_64 -isystem .\/cmake\/linux\/..\/..\/contrib\/musl\/arch\/generic -isystem .\/ci\/tmp\/build\/contrib\/musl-cmake\/kernel-headers --no-default-config -fdiagnostics-color=always  -pipe -march=x86-64-v3 -mpclmul -fasynchronous-unwind-tables -fdebug-compilation-dir=. -ffile-prefix-map=.\/= -ftime-trace -falign-functions=64 -falign-loops=32 -ffunction-sections -fdata-sections -faddrsig -mbranches-within-32B-boundaries -fstack-protector-strong -fstack-clash-protection -ffp-contract=off -fstrict-flex-arrays=3 -fno-builtin-sincos -fno-math-errno  -fdiagnostics-absolute-paths -fstrict-vtable-pointers -fPIE -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST -fxray-instrument -fxray-modes=none -fxray-instrumentation-bundle=function -Wall -Wextra -Wframe-larger-than=65536 -Weverything -Wpedantic -Wno-return-type-c-linkage -Wno-zero-length-array -Wno-c++98-compat-pedantic -Wno-c++20-compat -Wno-sign-conversion -Wno-deprecated-declarations -Wno-documentation-unknown-command -Wno-exit-time-destructors -Wno-float-equal -Wno-global-constructors -Wno-missing-variable-declarations -Wno-padded -Wno-switch-enum -Wno-undefined-func-template -Wno-unused-template -Wno-weak-template-vtables -Wno-weak-vtables -Wno-thread-safety-negative -Wno-unsafe-buffer-usage -Wno-switch-default -Wno-nrvo -Wno-missing-noreturn -Wno-disabled-macro-expansion -Wno-lifetime-safety-intra-tu-suggestions -Wno-lifetime-safety-cross-tu-suggestions -Wno-lifetime-safety-invalidation -Wno-lifetime-safety-return-stack-addr-moved -Wno-lifetime-safety-dangling-field -Wno-c2y-extensions -Wno-c23-extensions -O2 -g -DNDEBUG -O3 -g -gdwarf-aranges  -flto=thin -fwhole-program-vtables"}
+{"name":"C_COMPILER","value":"\/usr\/local\/bin\/clang-23"}
+{"name":"C_COMPILER_VERSION","value":"23.1.7"}
+{"name":"C_FLAGS","value":" -nostdlibinc -isystem .\/cmake\/linux\/..\/..\/contrib\/musl-cmake\/include -isystem .\/ci\/tmp\/build\/contrib\/musl-cmake\/include -isystem .\/cmake\/linux\/..\/..\/contrib\/musl\/include -isystem .\/cmake\/linux\/..\/..\/contrib\/musl\/arch\/x86_64 -isystem .\/cmake\/linux\/..\/..\/contrib\/musl\/arch\/generic -isystem .\/ci\/tmp\/build\/contrib\/musl-cmake\/kernel-headers --no-default-config -fdiagnostics-color=always  -pipe -march=x86-64-v3 -mpclmul -fasynchronous-unwind-tables -fdebug-compilation-dir=. -ffile-prefix-map=.\/= -ftime-trace -falign-functions=64 -falign-loops=32 -ffunction-sections -fdata-sections -faddrsig -mbranches-within-32B-boundaries -fstack-protector-strong -fstack-clash-protection -ffp-contract=off -fstrict-flex-arrays=3 -fno-builtin-sincos -fno-math-errno  -fdiagnostics-absolute-paths -fPIE -fxray-instrument -fxray-modes=none -fxray-instrumentation-bundle=function -Wframe-larger-than=65536 -Weverything -Wpedantic -Wno-return-type-c-linkage -Wno-zero-length-array -Wno-c++98-compat-pedantic -Wno-c++20-compat -Wno-sign-conversion -Wno-deprecated-declarations -Wno-documentation-unknown-command -Wno-exit-time-destructors -Wno-float-equal -Wno-global-constructors -Wno-missing-variable-declarations -Wno-padded -Wno-switch-enum -Wno-undefined-func-template -Wno-unused-template -Wno-weak-template-vtables -Wno-weak-vtables -Wno-thread-safety-negative -Wno-unsafe-buffer-usage -Wno-switch-default -Wno-nrvo -Wno-missing-noreturn -Wno-disabled-macro-expansion -Wno-lifetime-safety-intra-tu-suggestions -Wno-lifetime-safety-cross-tu-suggestions -Wno-lifetime-safety-invalidation -Wno-lifetime-safety-return-stack-addr-moved -Wno-lifetime-safety-dangling-field -Wno-c2y-extensions -Wno-c23-extensions -O2 -g -DNDEBUG -O3 -g -gdwarf-aranges  -flto=thin -fwhole-program-vtables"}
+{"name":"GIT_BRANCH","value":"26.11"}
+{"name":"GIT_COMMIT_SUBJECT","value":"Merge pull request #141883 from ClickHouse\/backport\/26.11\/140649"}
+{"name":"GIT_DATE","value":"2026-12-15 10:32:38 +0000"}
+{"name":"GIT_HASH","value":"cdf307afdd103888017b98e9a287c81f5a48f838"}
+{"name":"LINK_FLAGS","value":" --no-default-config --ld-path=\/usr\/local\/bin\/ld.lld -Wl,--no-export-dynamic -Wl,--gc-sections -Wl,--fatal-warnings -Wl,--icf=safe -Wl,--build-id=sha1 -Wl,--time-trace -Wl,--time-trace-granularity=50000 -Wl,-z,stack-size=8388608 -Wl,--whole-archive .\/ci\/tmp\/build\/contrib\/compiler-rt-cmake\/libclang_rt_builtins.a -fno-xray-link-deps .\/ci\/tmp\/build\/contrib\/compiler-rt-cmake\/libclang_rt_xray.a -Wl,--no-whole-archive -Wl,--whole-archive .\/ci\/tmp\/build\/contrib\/libllvmlibc-cmake\/liblibllvmlibc.a -Wl,--no-whole-archive -Wl,-u,memcpy -Wl,-u,memmove -Wl,-u,memset -Wl,-u,memcmp .\/ci\/tmp\/build\/contrib\/musl-cmake\/rcrt1.o .\/ci\/tmp\/build\/contrib\/musl-cmake\/crti.o -Wl,-z,pack-relative-relocs -Wl,-z,now -Wl,-z,relro -Wl,-z,separate-code -Wl,-z,noexecstack -Wl,-z,nodlopen -Wl,-z,keep-text-section-prefix  -flto=thin -fwhole-program-vtables -Wl,--lto-whole-program-visibility -Wl,-mllvm,-align-loops=32"}
+{"name":"OPENSSL_VERSION","value":"3.5.9"}
+{"name":"SYSTEM","value":"Linux"}
+{"name":"SYSTEM_PROCESSOR","value":"x86_64"}
+{"name":"TZDATA_VERSION","value":"2026e"}
+{"name":"USE_AMQPCPP","value":"1"}
+{"name":"USE_ARROW","value":"1"}
+{"name":"USE_ARROW_LIBRARY","value":"1"}
+{"name":"USE_AVRO","value":"1"}
+{"name":"USE_AWS_S3","value":"1"}
+{"name":"USE_AZURE_BLOB_STORAGE","value":"1"}
+{"name":"USE_BROTLI","value":"1"}
+{"name":"USE_BZIP2","value":"1"}
+{"name":"USE_CAPNP","value":"1"}
+{"name":"USE_CASSANDRA","value":"1"}
+{"name":"USE_DATASKETCHES","value":"1"}
+{"name":"USE_DELTA_KERNEL_RS","value":"1"}
+{"name":"USE_EMBEDDED_COMPILER","value":"ON"}
+{"name":"USE_FILELOG","value":"1"}
+{"name":"USE_GLIBC_COMPATIBILITY","value":""}
+{"name":"USE_GPU","value":""}
+{"name":"USE_GRPC","value":"1"}
+{"name":"USE_H3","value":"1"}
+{"name":"USE_HDFS","value":"1"}
+{"name":"USE_ICU","value":"1"}
+{"name":"USE_JEMALLOC","value":"1"}
+{"name":"USE_KRB5","value":"1"}
+{"name":"USE_LDAP","value":"1"}
+{"name":"USE_LIBDEFLATE","value":"1"}
+{"name":"USE_LIBPQXX","value":"1"}
+{"name":"USE_LIBSTEMMER","value":"1"}
+{"name":"USE_LIBURING","value":"1"}
+{"name":"USE_MSGPACK","value":"1"}
+{"name":"USE_MUSL","value":"ON"}
+{"name":"USE_MYSQL","value":"1"}
+{"name":"USE_NLP","value":"1"}
+{"name":"USE_NURAFT","value":"1"}
+{"name":"USE_ORC","value":"1"}
+{"name":"USE_PARQUET","value":"1"}
+{"name":"USE_PROTOBUF","value":"1"}
+{"name":"USE_RDKAFKA","value":"1"}
+{"name":"USE_ROCKSDB","value":"1"}
+{"name":"USE_SILK","value":"1"}
+{"name":"USE_SIMDJSON","value":"1"}
+{"name":"USE_SIMDUTF","value":"1"}
+{"name":"USE_SNAPPY","value":"1"}
+{"name":"USE_SQLITE","value":"1"}
+{"name":"USE_SSL","value":"1"}
+{"name":"USE_VECTORSCAN","value":"1"}
+{"name":"USE_WASMTIME","value":"1"}
+{"name":"USE_XRAY","value":"1"}
+{"name":"USE_YAML_CPP","value":"1"}
+{"name":"VERSION_DESCRIBE","value":"v26.11.21.36-stable"}
+{"name":"VERSION_FULL","value":"ClickHouse 26.11.21.36"}
+{"name":"VERSION_GITHASH","value":"cdf307afdd103888017b98e9a287c81f5a48f838"}
+{"name":"VERSION_INTEGER","value":"26011021"}
+{"name":"VERSION_MAJOR","value":"26"}
+{"name":"VERSION_MINOR","value":"11"}
+{"name":"VERSION_NAME","value":"ClickHouse"}
+{"name":"VERSION_OFFICIAL","value":" (official build)"}
+{"name":"VERSION_PATCH","value":"21"}
+{"name":"VERSION_REVISION","value":"54536"}
+{"name":"VERSION_STRING","value":"26.11.21.36"}
+{"name":"VERSION_STRING_SHORT","value":"26.11"}
+{"name":"WITH_COVERAGE","value":"OFF"}
+{"name":"WITH_COVERAGE_DEPTH","value":"OFF"}

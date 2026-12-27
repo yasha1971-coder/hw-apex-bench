@@ -1,0 +1,174 @@
+{
+  "A_A_pass": true,
+  "A_A_groups": [
+    {
+      "group": 1,
+      "clean": 14,
+      "expected": 14,
+      "pass": true,
+      "checks": [
+        {
+          "input_id": "seed0-1MiB-u16",
+          "clevel": 1,
+          "mode": "blizz",
+          "source_line": 3,
+          "C_gap_percent": 0.04302422935060616,
+          "D_gap_percent": 0.008289298102484141,
+          "pass": true
+        },
+        {
+          "input_id": "seed0-1MiB-u16",
+          "clevel": 1,
+          "mode": "blizz:256k",
+          "source_line": 4,
+          "C_gap_percent": 0.08135230024043977,
+          "D_gap_percent": 0.19718600756793195,
+          "pass": true
+        },
+        {
+          "input_id": "seed0-1MiB-u16",
+          "clevel": 2,
+          "mode": "blizz",
+          "source_line": 5,
+          "C_gap_percent": 0.08800651387486956,
+          "D_gap_percent": 0.27726773843909325,
+          "pass": true
+        },
+        {
+          "input_id": "seed0-1MiB-u16",
+          "clevel": 2,
+          "mode": "blizz:256k",
+          "source_line": 6,
+          "C_gap_percent": 0.09654917031129534,
+          "D_gap_percent": 0.09704819941366394,
+          "pass": true
+        },
+        {
+          "input_id": "seed0-1MiB-u16",
+          "clevel": 5,
+          "mode": "blizz",
+          "source_line": 7,
+          "C_gap_percent": 0.059639180558938416,
+          "D_gap_percent": 0.16443385412732694,
+          "pass": true
+        },
+        {
+          "input_id": "seed0-1MiB-u16",
+          "clevel": 5,
+          "mode": "blosclz:256k:shuffle",
+          "source_line": 8,
+          "C_gap_percent": 0.6566829083435608,
+          "D_gap_percent": 0.20156664794019427,
+          "pass": true
+        },
+        {
+          "input_id": "seed0-1MiB-u16",
+          "clevel": 5,
+          "mode": "lz4:256k:shuffle",
+          "source_line": 9,
+          "C_gap_percent": 0.013623384470952512,
+          "D_gap_percent": 0.07739480167609597,
+          "pass": true
+        },
+        {
+          "input_id": "terrain-4MiB-i16-old",
+          "clevel": 1,
+          "mode": "blizz",
+          "source_line": 10,
+          "C_gap_percent": 0.07882312628423807,
+          "D_gap_percent": 0.029251879538536783,
+          "pass": true
+        },
+        {
+          "input_id": "terrain-4MiB-i16-old",
+          "clevel": 1,
+          "mode": "blizz:256k",
+          "source_line": 11,
+          "C_gap_percent": 0.10423446442803402,
+          "D_gap_percent": 0.057590116276954574,
+          "pass": true
+        },
+        {
+          "input_id": "terrain-4MiB-i16-old",
+          "clevel": 2,
+          "mode": "blizz",
+          "source_line": 12,
+          "C_gap_percent": 0.000579890874618116,
+          "D_gap_percent": 0.09432119774446393,
+          "pass": true
+        },
+        {
+          "input_id": "terrain-4MiB-i16-old",
+          "clevel": 2,
+          "mode": "blizz:256k",
+          "source_line": 13,
+          "C_gap_percent": 0.035058143286035834,
+          "D_gap_percent": 0.1385849829298163,
+          "pass": true
+        },
+        {
+          "input_id": "terrain-4MiB-i16-old",
+          "clevel": 5,
+          "mode": "blizz",
+          "source_line": 14,
+          "C_gap_percent": 0.02308486029644441,
+          "D_gap_percent": 0.02339456212667951,
+          "pass": true
+        },
+        {
+          "input_id": "terrain-4MiB-i16-old",
+          "clevel": 5,
+          "mode": "blosclz:256k:shuffle",
+          "source_line": 15,
+          "C_gap_percent": 0.1990733405156679,
+          "D_gap_percent": 0.029308631043962564,
+          "pass": true
+        },
+        {
+          "input_id": "terrain-4MiB-i16-old",
+          "clevel": 5,
+          "mode": "lz4:256k:shuffle",
+          "source_line": 16,
+          "C_gap_percent": 0.04924115175662858,
+          "D_gap_percent": 0.05170509117215344,
+          "pass": true
+        }
+      ],
+      "last_clean_line": 16
+    }
+  ],
+  "negative": {
+    "pass": true,
+    "clean": 1,
+    "source_line": 17,
+    "tiny_actual_block_bytes": 1024,
+    "fixed_actual_block_bytes": 262144,
+    "tiny_D_MB_s": 12539.880623760664,
+    "fixed_D_MB_s": 15050.266429037689,
+    "D_ratio": 0.833199909309676
+  },
+  "chronology_pass": true,
+  "grid_clean": 15,
+  "grid_expected": 15,
+  "status_counts": {
+    "WAIT": 3,
+    "CLEAN": 30,
+    "LOADED": 1
+  },
+  "phase_status_counts": {
+    "aa": {
+      "WAIT": 2,
+      "CLEAN": 14
+    },
+    "negative": {
+      "CLEAN": 1
+    },
+    "grid": {
+      "CLEAN": 15,
+      "LOADED": 1,
+      "WAIT": 1
+    },
+    "verify": {}
+  },
+  "publish": true
+}

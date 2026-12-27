@@ -1,0 +1,200 @@
+{
+  "inputs": [
+    {
+      "id": "silesia/dickens",
+      "group": "silesia",
+      "bytes": 10192446,
+      "sha256": "b24c37886142e11d0ee687db6ab06f936207aa7f2ea1fd1d9a36763c7a507e6a",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 3679388,
+        "ZT12": 3678186,
+        "LD12": 3679105
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/mozilla",
+      "group": "silesia",
+      "bytes": 51220480,
+      "sha256": "657fc3764b0c75ac9de9623125705831ebbfbe08fed248df73bc2dc66e2a963b",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 18186913,
+        "ZT12": 18175274,
+        "LD12": 18241312
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/mr",
+      "group": "silesia",
+      "bytes": 9970564,
+      "sha256": "68637ed52e3e4860174ed2dc0840ac77d5f1a60abbcb13770d5754e3774d53e6",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 3441485,
+        "ZT12": 3440140,
+        "LD12": 3447985
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/nci",
+      "group": "silesia",
+      "bytes": 33553445,
+      "sha256": "fc63a31770947b8c2062d3b19ca94c00485a232bb91b502021948fee983e1635",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 2748672,
+        "ZT12": 2745846,
+        "LD12": 2748273
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/ooffice",
+      "group": "silesia",
+      "bytes": 6152192,
+      "sha256": "e7ee013880d34dd5208283d0d3d91b07f442e067454276095ded14f322a656eb",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 2990046,
+        "ZT12": 2990292,
+        "LD12": 2994086
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/osdb",
+      "group": "silesia",
+      "bytes": 10085684,
+      "sha256": "60f027179302ca3ad87c58ac90b6be72ec23588aaa7a3b7fe8ecc0f11def3fa3",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 3609082,
+        "ZT12": 3608980,
+        "LD12": 3608138
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/reymont",
+      "group": "silesia",
+      "bytes": 6627202,
+      "sha256": "0eac0114a3dfe6e2ee1f345a0f79d653cb26c3bc9f0ed79238af4933422b7578",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 1693770,
+        "ZT12": 1693629,
+        "LD12": 1696488
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/samba",
+      "group": "silesia",
+      "bytes": 21606400,
+      "sha256": "93ba07bc44d8267789c1d911992f40b089ffa2140b4a160fac11ccae9a40e7b2",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 5114183,
+        "ZT12": 5107370,
+        "LD12": 5118130
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/sao",
+      "group": "silesia",
+      "bytes": 7251944,
+      "sha256": "c2d0ea2cc59d4c21b7fe43a71499342a00cbe530a1d5548770e91ecd6214adcc",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 5242197,
+        "ZT12": 5241374,
+        "LD12": 5250745
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/webster",
+      "group": "silesia",
+      "bytes": 41458703,
+      "sha256": "6a68f69b26daf09f9dd84f7470368553194a0b294fcfa80f1604efb11143a383",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 11528535,
+        "ZT12": 11526312,
+        "LD12": 11520871
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/x-ray",
+      "group": "silesia",
+      "bytes": 8474240,
+      "sha256": "7de9fce1405dc44ae5e6813ed21cd5751e761bd4265655a005d39b9685d1c9ad",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 5749175,
+        "ZT12": 5748869,
+        "LD12": 5747146
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "silesia/xml",
+      "group": "silesia",
+      "bytes": 5345280,
+      "sha256": "0e82e54e695c1938e4193448022543845b33020c8be6bf3bf3ead2224903e08c",
+      "source": "https://sun.aei.polsl.pl/~sdeor/index.php?page=silesia",
+      "historical_expected": {
+        "ZT11": 629699,
+        "ZT12": 628477,
+        "LD12": 629349
+      },
+      "parent_sha256": "a667bac80089b3d04d5496772149e632f0758974b0579d743cd8d6e5e0d63eb2"
+    },
+    {
+      "id": "enwik8",
+      "group": "enwik8",
+      "bytes": 100000000,
+      "sha256": "2b49720ec4d78c3c9fabaee6e4179a5e997302b3a70029f30f2d582218c024a8",
+      "source": "https://mattmahoney.net/dc/textdata.html",
+      "historical_expected": {
+        "ZT11": 35012093,
+        "ZT12": 35007174,
+        "LD12": 35103237
+      }
+    },
+    {
+      "id": "t2t-chr1",
+      "group": "genome",
+      "bytes": 251492222,
+      "sha256": "d8838e0bc755ebbd3ba35fbbfd6d3970e74684a6906a5b0612b5c07cd7e56136",
+      "source": "https://www.ncbi.nlm.nih.gov/assembly/GCA_009914755.4",
+      "parent_md5": "9280657210e4161147cbe13b022225b9",
+      "recipe": "first complete CP068277.2 FASTA record, uncompressed first 251492222 bytes"
+    },
+    {
+      "id": "srr19746232-128mib",
+      "group": "fastq",
+      "bytes": 134210398,
+      "sha256": "6ad1ef3073676a68f93c45df0aaee6c8ddcc271b3833c994aea6c79b85c243bc",
+      "source": "https://www.ebi.ac.uk/ena/browser/view/SRR19746232",
+      "parent_bytes": 1073739645,
+      "parent_sha256": "975938366085477462ba934e54a3db7b341cbd6c1f96b0853717364f341030e0",
+      "records": 43675,
+      "recipe": "longest prefix of complete four-line FASTQ records within first 128 MiB of the pinned ENA 1 GiB record-aligned input"
+    },
+    {
+      "id": "zstd-v1.6.0-source-tar",
+      "group": "source",
+      "bytes": 9523200,
+      "sha256": "716a71a0b1bec22568307fb551dff409c288503bbf1b857727d8dba8230b3a12",
+      "source": "https://github.com/facebook/zstd/tree/916e8e70b33317d469a41ee837e47317807815c8",
+      "recipe": "git archive --format=tar 916e8e70b33317d469a41ee837e47317807815c8, rootless archive, retained exact bytes"
+    }
+  ]
+}

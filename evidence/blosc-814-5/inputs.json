@@ -1,0 +1,58 @@
+{
+  "numpy": "1.26.4",
+  "source_terrain_sha256": "cf790a87057dfdf126f9b314d9ec71d407afdedbe71c79e2b14c903d024ce0b9",
+  "terrain_window_min": 418,
+  "terrain_window_max": 4469,
+  "inputs": [
+    {
+      "id": "seed0-1MiB-u16",
+      "file": "seed0-1MiB-u16.bin",
+      "dtype": "u16",
+      "typesize": 2,
+      "bytes": 1048576,
+      "sha256": "47f9064d6b70d65fff3d924a71a80ffa06f275443620beda741f184955acc403",
+      "historical_anchor": true,
+      "source": "PCG64 seed 0, cumsum of integers [0,3)"
+    },
+    {
+      "id": "seed0-16MiB-u16",
+      "file": "seed0-16MiB-u16.bin",
+      "dtype": "u16",
+      "typesize": 2,
+      "bytes": 16777216,
+      "sha256": "61593e398fc27137ad989b77ff435eadc9d6f9496faf24c5e2e12c138c21d5da",
+      "historical_anchor": true,
+      "source": "PCG64 seed 0, cumsum of integers [0,3)"
+    },
+    {
+      "id": "terrain-1MiB-u16",
+      "file": "terrain-1MiB-u16.bin",
+      "dtype": "u16",
+      "typesize": 2,
+      "bytes": 1048576,
+      "sha256": "db05991c33465285480626f4a473a1197b222cb65c49d182085495b68bbc755f",
+      "historical_anchor": false,
+      "source": "N46E007.hgt, rows/cols [256,3328), row-major"
+    },
+    {
+      "id": "terrain-16MiB-u16",
+      "file": "terrain-16MiB-u16.bin",
+      "dtype": "u16",
+      "typesize": 2,
+      "bytes": 16777216,
+      "sha256": "6de04e011868fba7fbc40fa8d5b4b696c13a2b628610f6d1d690ac699905c72b",
+      "historical_anchor": false,
+      "source": "N46E007.hgt, rows/cols [256,3328), row-major"
+    },
+    {
+      "id": "terrain-4MiB-i16-old",
+      "file": "terrain-4MiB-i16-old.bin",
+      "dtype": "i16",
+      "typesize": 2,
+      "bytes": 4194304,
+      "sha256": "b891286f6f6de94b873d3140290356295344fd899447092cd8a65abab29ca65b",
+      "historical_anchor": true,
+      "source": "N46E007.hgt, original rows [1280,2304), cols [768,2816)"
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "physical_data_members": 15499,
+  "empty_terminal_at": 82264964,
+  "raw_bytes": 253935557,
+  "original_gzi_entries": 15498,
+  "expected_rapidgzip_points": 15500,
+  "original_gzi_import": {
+    "points": 15499,
+    "missing_points": 1,
+    "missing_raw_offsets": [
+      253919232
+    ],
+    "max_raw_gap": 32709
+  },
+  "primary": {
+    "pread-1": {
+      "geometry": {
+        "points": 15500,
+        "missing_points": 0,
+        "missing_raw_offsets": [],
+        "max_raw_gap": 16384
+      },
+      "restore": {
+        "bytes": 253935557,
+        "sha256": "04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0",
+        "byte_equal": true
+      },
+      "export_after_import": {
+        "indexed_gzip": {
+          "success": false,
+          "error": "All window sizes must be at least 32 KiB or empty!"
+        },
+        "gztool": {
+          "success": false,
+          "error": "All window sizes must be at least 32 KiB or empty!"
+        }
+      }
+    },
+    "pread-default": {
+      "geometry": {
+        "points": 15500,
+        "missing_points": 0,
+        "missing_raw_offsets": [],
+        "max_raw_gap": 16384
+      },
+      "restore": {
+        "bytes": 253935557,
+        "sha256": "04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0",
+        "byte_equal": true
+      }
+    },
+    "bytesio-1": {
+      "geometry": {
+        "points": 15500,
+        "missing_points": 0,
+        "missing_raw_offsets": [],
+        "max_raw_gap": 16384
+      },
+      "restore": {
+        "bytes": 253935557,
+        "sha256": "04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0",
+        "byte_equal": true
+      }
+    },
+    "bytesio-default": {
+      "geometry": {
+        "points": 15500,
+        "missing_points": 0,
+        "missing_raw_offsets": [],
+        "max_raw_gap": 16384
+      },
+      "restore": {
+        "bytes": 253935557,
+        "sha256": "04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0",
+        "byte_equal": true
+      }
+    }
+  },
+  "native": {
+    "16384": {
+      "points": 4755,
+      "missing_points": 10745,
+      "missing_raw_offsets": null,
+      "max_raw_gap": 1425408,
+      "indexed_gzip": {
+        "bytes": 85625,
+        "sha256": "bd6be2edfd07f3a88064a279340abb5d858329542ad755a59dc0e7d64327e7aa",
+        "roundtrip_geometry_equal": true,
+        "restore": {
+          "bytes": 253935557,
+          "sha256": "04ee6db2e94ccc4daddc168453189d8c17a01454ba67ac0443a73a0401408ee0",
+          "byte_equal": true
+        }
+      },
+      "gztool": {
+        "bytes": 114136,
+        "sha256": "65916a4620314a220e1f3aca7a5e5cee50e378eb87138331de7d461cf3799d2e",
+        "roundtrip_geometry_equal": true,
+        "restore": null
+      }
+    },
+    "8192": {
+      "points": 7164,
+      "missing_points": 8336,
+      "missing_raw_offsets": null,
+      "max_raw_gap": 720896,
+      "indexed_gzip": {
+        "bytes": 128987,
+        "sha256": "064c131b3453863b32d69b7753eb642c1ac6951345f004c1fe22caa99f656392",
+        "roundtrip_geometry_equal": true,
+        "restore": null
+      },
+      "gztool": {
+        "bytes": 171952,
+        "sha256": "01b7f15ef711b7dc90c427bfd993fc4e66c6a32412b563cb94c43abed55fba05",
+        "roundtrip_geometry_equal": true,
+        "restore": null
+      }
+    }
+  },
+  "rapidgzip_extension_sha256": "ba30f98020d63de5eb29b2c77baf0d93ad0e23f5decdecd455b84a05390fc419",
+  "python_version": "3.12.12 (main, Dec 17 2025, 21:10:06) [Clang 21.1.4 ]",
+  "rapidgzip_version": "0.16.2",
+  "cpu_affinity": [
+    2
+  ],
+  "tmpfs": true,
+  "htslib_check_stdout": "",
+  "htslib_check_stderr": ""
+}

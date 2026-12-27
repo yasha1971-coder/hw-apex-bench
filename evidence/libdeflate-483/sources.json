@@ -1,0 +1,39 @@
+{
+  "libdeflate-1.26.tar.gz": {
+    "repository": "ebiggers/libdeflate",
+    "commit": "92e6a0db9fa848d742f9eb286c92afc60f2c3dda",
+    "tag": "v1.26",
+    "url": "https://codeload.github.com/ebiggers/libdeflate/tar.gz/92e6a0db9fa848d742f9eb286c92afc60f2c3dda",
+    "bytes": 198808,
+    "sha256": "af56498149827f5a5e3f1ffb653c79c8c75557f3dc2caf6002cac38a59b844b7"
+  },
+  "libdeflate-1.27.tar.gz": {
+    "repository": "ebiggers/libdeflate",
+    "commit": "d168ceba9e89e6db03f463dfb0b05e1cf5dd2cf3",
+    "tag": "v1.27",
+    "url": "https://codeload.github.com/ebiggers/libdeflate/tar.gz/d168ceba9e89e6db03f463dfb0b05e1cf5dd2cf3",
+    "bytes": 255360,
+    "sha256": "5d52e373bf241e36d3bdbd729ac449d0d8a594d52237ad5247462a895780cc29"
+  },
+  "zlib-turbo-historical.tar.gz": {
+    "repository": "icodywu/zlib-turbo",
+    "commit": "6c2af987ca5da66ee220146e97f12e9b03becfba",
+    "tag": "historical result commit",
+    "url": "https://codeload.github.com/icodywu/zlib-turbo/tar.gz/6c2af987ca5da66ee220146e97f12e9b03becfba",
+    "bytes": 1657016,
+    "sha256": "a9efce45824f211b24faaa9564d959a6b3e3d6e0e694da1737bd21bcdebbbeb6"
+  },
+  "zlib-turbo-1.2.3.tar.gz": {
+    "repository": "icodywu/zlib-turbo",
+    "commit": "ebfc019d935e8d5e842085b45800e154fad83cae",
+    "tag": "v1.2.3",
+    "url": "https://codeload.github.com/icodywu/zlib-turbo/tar.gz/ebfc019d935e8d5e842085b45800e154fad83cae",
+    "bytes": 1723195,
+    "sha256": "15074da3d08e2ed7143b6cf60e86cdddaa831bb82e333c05586ca3fbb1455694"
+  },
+  "upstream-levels10-12.txt": {
+    "url": "https://raw.githubusercontent.com/icodywu/zlib-turbo/6c2af987ca5da66ee220146e97f12e9b03becfba/turbo/results/levels10-12_epyc9334.txt",
+    "bytes": 32212,
+    "sha256": "5ea96b70b2e5d9a4b4f896c8d17ef092b8a33284f6284cabab03b62c3797932f"
+  }
+}

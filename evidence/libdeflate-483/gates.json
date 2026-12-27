@@ -1,0 +1,1826 @@
+[
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 752270877
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 752640617
+    },
+    "codec": "LD12",
+    "file_id": "silesia/dickens",
+    "gap": {
+      "denominator": 752455747,
+      "numerator": 369740
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 137,
+      "numerator": 1005625796
+    },
+    "b_ns_per_call": {
+      "denominator": 137,
+      "numerator": 1006699198
+    },
+    "codec": "LD12",
+    "file_id": "silesia/dickens",
+    "gap": {
+      "denominator": 1006162497,
+      "numerator": 1073402
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1786058177
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1787970390
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/dickens",
+    "gap": {
+      "denominator": 3574028567,
+      "numerator": 3824426
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 17,
+      "numerator": 167980045
+    },
+    "b_ns_per_call": {
+      "denominator": 51,
+      "numerator": 503839541
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/dickens",
+    "gap": {
+      "denominator": 251944919,
+      "numerator": 50297
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 2505406572
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 2505779000
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/dickens",
+    "gap": {
+      "denominator": 1252796393,
+      "numerator": 186214
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 51,
+      "numerator": 504714370
+    },
+    "b_ns_per_call": {
+      "denominator": 102,
+      "numerator": 1009821305
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/dickens",
+    "gap": {
+      "denominator": 403850009,
+      "numerator": 157026
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 3012724420
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 3017641999
+    },
+    "codec": "LD12",
+    "file_id": "silesia/mozilla",
+    "gap": {
+      "denominator": 6030366419,
+      "numerator": 9835158
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 24,
+      "numerator": 1034610377
+    },
+    "b_ns_per_call": {
+      "denominator": 12,
+      "numerator": 517367197
+    },
+    "codec": "LD12",
+    "file_id": "silesia/mozilla",
+    "gap": {
+      "denominator": 2069344771,
+      "numerator": 248034
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 6945176438
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 6943279240
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/mozilla",
+    "gap": {
+      "denominator": 6944227839,
+      "numerator": 1897198
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 18,
+      "numerator": 1007532115
+    },
+    "b_ns_per_call": {
+      "denominator": 9,
+      "numerator": 503579047
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/mozilla",
+    "gap": {
+      "denominator": 2014690209,
+      "numerator": 748042
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 9807804801
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 9815766069
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/mozilla",
+    "gap": {
+      "denominator": 3270595145,
+      "numerator": 2653756
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 9,
+      "numerator": 507308815
+    },
+    "b_ns_per_call": {
+      "denominator": 6,
+      "numerator": 338119709
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/mozilla",
+    "gap": {
+      "denominator": 2028976757,
+      "numerator": 517006
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1361263104
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1363583920
+    },
+    "codec": "LD12",
+    "file_id": "silesia/mr",
+    "gap": {
+      "denominator": 170302939,
+      "numerator": 290102
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 37,
+      "numerator": 250891853
+    },
+    "b_ns_per_call": {
+      "denominator": 148,
+      "numerator": 1004428523
+    },
+    "codec": "LD12",
+    "file_id": "silesia/mr",
+    "gap": {
+      "denominator": 2007995935,
+      "numerator": 1722222
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1299995049
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1303219772
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/mr",
+    "gap": {
+      "denominator": 2603214821,
+      "numerator": 6449446
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 50,
+      "numerator": 501851047
+    },
+    "b_ns_per_call": {
+      "denominator": 100,
+      "numerator": 1003875571
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/mr",
+    "gap": {
+      "denominator": 2007577665,
+      "numerator": 346954
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 2421725080
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 2423069684
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/mr",
+    "gap": {
+      "denominator": 1211198691,
+      "numerator": 672302
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 100,
+      "numerator": 1006580511
+    },
+    "b_ns_per_call": {
+      "denominator": 50,
+      "numerator": 503366963
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/mr",
+    "gap": {
+      "denominator": 2013314437,
+      "numerator": 306830
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 3520623318
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 3525186858
+    },
+    "codec": "LD12",
+    "file_id": "silesia/nci",
+    "gap": {
+      "denominator": 293575424,
+      "numerator": 380295
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 149,
+      "numerator": 1000087651
+    },
+    "b_ns_per_call": {
+      "denominator": 149,
+      "numerator": 1000502737
+    },
+    "codec": "LD12",
+    "file_id": "silesia/nci",
+    "gap": {
+      "denominator": 500147597,
+      "numerator": 207543
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 9006915059
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 9002653761
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/nci",
+    "gap": {
+      "denominator": 4502392205,
+      "numerator": 2130649
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 101,
+      "numerator": 1000589422
+    },
+    "b_ns_per_call": {
+      "denominator": 101,
+      "numerator": 1001058332
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/nci",
+    "gap": {
+      "denominator": 1000823877,
+      "numerator": 468910
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 12582748466
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 12583058263
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/nci",
+    "gap": {
+      "denominator": 25165806729,
+      "numerator": 619594
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 101,
+      "numerator": 1004674689
+    },
+    "b_ns_per_call": {
+      "denominator": 101,
+      "numerator": 1004952753
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/nci",
+    "gap": {
+      "denominator": 111645969,
+      "numerator": 30896
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 283220640
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 284202553
+    },
+    "codec": "LD12",
+    "file_id": "silesia/ooffice",
+    "gap": {
+      "denominator": 567423193,
+      "numerator": 1963826
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 139,
+      "numerator": 1001090336
+    },
+    "b_ns_per_call": {
+      "denominator": 139,
+      "numerator": 1003851441
+    },
+    "codec": "LD12",
+    "file_id": "silesia/ooffice",
+    "gap": {
+      "denominator": 2004941777,
+      "numerator": 5522210
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 697760624
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 699380265
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/ooffice",
+    "gap": {
+      "denominator": 1397140889,
+      "numerator": 3239282
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 104,
+      "numerator": 1001334609
+    },
+    "b_ns_per_call": {
+      "denominator": 104,
+      "numerator": 1001949909
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/ooffice",
+    "gap": {
+      "denominator": 333880753,
+      "numerator": 205100
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 968120964
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 970655993
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/ooffice",
+    "gap": {
+      "denominator": 1938776957,
+      "numerator": 5070058
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 105,
+      "numerator": 1007579768
+    },
+    "b_ns_per_call": {
+      "denominator": 13,
+      "numerator": 125023781
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/ooffice",
+    "gap": {
+      "denominator": 26226033989,
+      "numerator": 57920042
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 426064246
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 427607876
+    },
+    "codec": "LD12",
+    "file_id": "silesia/osdb",
+    "gap": {
+      "denominator": 426836061,
+      "numerator": 1543630
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 161,
+      "numerator": 1003578783
+    },
+    "b_ns_per_call": {
+      "denominator": 161,
+      "numerator": 1005868581
+    },
+    "codec": "LD12",
+    "file_id": "silesia/osdb",
+    "gap": {
+      "denominator": 167453947,
+      "numerator": 381633
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1246304176
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1252824120
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/osdb",
+    "gap": {
+      "denominator": 312391037,
+      "numerator": 1629986
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 65,
+      "numerator": 500645571
+    },
+    "b_ns_per_call": {
+      "denominator": 65,
+      "numerator": 500521598
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/osdb",
+    "gap": {
+      "denominator": 1001167169,
+      "numerator": 247946
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1632743179
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1635796050
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/osdb",
+    "gap": {
+      "denominator": 3268539229,
+      "numerator": 6105742
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 26,
+      "numerator": 200115365
+    },
+    "b_ns_per_call": {
+      "denominator": 65,
+      "numerator": 500337636
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/osdb",
+    "gap": {
+      "denominator": 2001252097,
+      "numerator": 196894
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 556388767
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 558093136
+    },
+    "codec": "LD12",
+    "file_id": "silesia/reymont",
+    "gap": {
+      "denominator": 65557759,
+      "numerator": 200514
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 277,
+      "numerator": 1003199352
+    },
+    "b_ns_per_call": {
+      "denominator": 276,
+      "numerator": 1000280705
+    },
+    "codec": "LD12",
+    "file_id": "silesia/reymont",
+    "gap": {
+      "denominator": 553960776437,
+      "numerator": 389468266
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1439871157
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1439837745
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/reymont",
+    "gap": {
+      "denominator": 1439854451,
+      "numerator": 33412
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 202,
+      "numerator": 1000747671
+    },
+    "b_ns_per_call": {
+      "denominator": 101,
+      "numerator": 500242757
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/reymont",
+    "gap": {
+      "denominator": 285890455,
+      "numerator": 74902
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1812794586
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1813394058
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/reymont",
+    "gap": {
+      "denominator": 302182387,
+      "numerator": 99912
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 101,
+      "numerator": 500489999
+    },
+    "b_ns_per_call": {
+      "denominator": 202,
+      "numerator": 1000976715
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/reymont",
+    "gap": {
+      "denominator": 2001956713,
+      "numerator": 6566
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1444737500
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1447495358
+    },
+    "codec": "LD12",
+    "file_id": "silesia/samba",
+    "gap": {
+      "denominator": 1446116429,
+      "numerator": 2757858
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 88,
+      "numerator": 1004286141
+    },
+    "b_ns_per_call": {
+      "denominator": 88,
+      "numerator": 1005258359
+    },
+    "codec": "LD12",
+    "file_id": "silesia/samba",
+    "gap": {
+      "denominator": 502386125,
+      "numerator": 486109
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 3338766324
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 3336532939
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/samba",
+    "gap": {
+      "denominator": 6675299263,
+      "numerator": 4466770
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 35,
+      "numerator": 505244974
+    },
+    "b_ns_per_call": {
+      "denominator": 7,
+      "numerator": 101099419
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/samba",
+    "gap": {
+      "denominator": 1010742069,
+      "numerator": 504242
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 4995774311
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 5001825689
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/samba",
+    "gap": {
+      "denominator": 2499400000,
+      "numerator": 3025689
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 69,
+      "numerator": 1001524178
+    },
+    "b_ns_per_call": {
+      "denominator": 23,
+      "numerator": 334054941
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/samba",
+    "gap": {
+      "denominator": 2003689001,
+      "numerator": 1281290
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 255347943
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 256395326
+    },
+    "codec": "LD12",
+    "file_id": "silesia/sao",
+    "gap": {
+      "denominator": 511743269,
+      "numerator": 2094766
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 107,
+      "numerator": 1007082544
+    },
+    "b_ns_per_call": {
+      "denominator": 53,
+      "numerator": 500577154
+    },
+    "codec": "LD12",
+    "file_id": "silesia/sao",
+    "gap": {
+      "denominator": 53468565155,
+      "numerator": 186380646
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 604214298
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 607459033
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/sao",
+    "gap": {
+      "denominator": 1211673331,
+      "numerator": 6489470
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 97,
+      "numerator": 1002381067
+    },
+    "b_ns_per_call": {
+      "denominator": 97,
+      "numerator": 1002828764
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/sao",
+    "gap": {
+      "denominator": 2005209831,
+      "numerator": 895394
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 938619080
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 940254666
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/sao",
+    "gap": {
+      "denominator": 939436873,
+      "numerator": 1635586
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 97,
+      "numerator": 1004662475
+    },
+    "b_ns_per_call": {
+      "denominator": 97,
+      "numerator": 1004924425
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/sao",
+    "gap": {
+      "denominator": 20095869,
+      "numerator": 5239
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 3124176743
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 3126089687
+    },
+    "codec": "LD12",
+    "file_id": "silesia/webster",
+    "gap": {
+      "denominator": 3125133215,
+      "numerator": 1912944
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 41,
+      "numerator": 1002242770
+    },
+    "b_ns_per_call": {
+      "denominator": 41,
+      "numerator": 1003685693
+    },
+    "codec": "LD12",
+    "file_id": "silesia/webster",
+    "gap": {
+      "denominator": 2005928463,
+      "numerator": 2885846
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 7925812961
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 7928116240
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/webster",
+    "gap": {
+      "denominator": 1441266291,
+      "numerator": 418778
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 28,
+      "numerator": 1004261497
+    },
+    "b_ns_per_call": {
+      "denominator": 7,
+      "numerator": 251092112
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/webster",
+    "gap": {
+      "denominator": 2008629945,
+      "numerator": 213902
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 10284108194
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 10293060894
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/webster",
+    "gap": {
+      "denominator": 2572146136,
+      "numerator": 2238175
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 14,
+      "numerator": 502260217
+    },
+    "b_ns_per_call": {
+      "denominator": 14,
+      "numerator": 502278127
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/webster",
+    "gap": {
+      "denominator": 251134586,
+      "numerator": 8955
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 2,
+      "numerator": 490658715
+    },
+    "b_ns_per_call": {
+      "denominator": 2,
+      "numerator": 491348461
+    },
+    "codec": "LD12",
+    "file_id": "silesia/x-ray",
+    "gap": {
+      "denominator": 245501794,
+      "numerator": 344873
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 97,
+      "numerator": 1008219316
+    },
+    "b_ns_per_call": {
+      "denominator": 24,
+      "numerator": 250353877
+    },
+    "codec": "LD12",
+    "file_id": "silesia/x-ray",
+    "gap": {
+      "denominator": 48481589653,
+      "numerator": 174124970
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 629963452
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 630792206
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/x-ray",
+    "gap": {
+      "denominator": 630377829,
+      "numerator": 828754
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 35,
+      "numerator": 507013239
+    },
+    "b_ns_per_call": {
+      "denominator": 35,
+      "numerator": 507086598
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/x-ray",
+    "gap": {
+      "denominator": 338033279,
+      "numerator": 48906
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1014638815
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1014020309
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/x-ray",
+    "gap": {
+      "denominator": 507164781,
+      "numerator": 309253
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 70,
+      "numerator": 1012214779
+    },
+    "b_ns_per_call": {
+      "denominator": 70,
+      "numerator": 1012166277
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/x-ray",
+    "gap": {
+      "denominator": 506095264,
+      "numerator": 24251
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 454360844
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 455470050
+    },
+    "codec": "LD12",
+    "file_id": "silesia/xml",
+    "gap": {
+      "denominator": 64987921,
+      "numerator": 158458
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 79,
+      "numerator": 111221345
+    },
+    "b_ns_per_call": {
+      "denominator": 710,
+      "numerator": 1000234643
+    },
+    "codec": "LD12",
+    "file_id": "silesia/xml",
+    "gap": {
+      "denominator": 157985691747,
+      "numerator": 102763694
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1233684000
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1232454445
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/xml",
+    "gap": {
+      "denominator": 493227689,
+      "numerator": 491822
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 469,
+      "numerator": 1001023572
+    },
+    "b_ns_per_call": {
+      "denominator": 67,
+      "numerator": 142984910
+    },
+    "codec": "ZT11",
+    "file_id": "silesia/xml",
+    "gap": {
+      "denominator": 1000958971,
+      "numerator": 129202
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1853524221
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1852067743
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/xml",
+    "gap": {
+      "denominator": 926397991,
+      "numerator": 728239
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 117,
+      "numerator": 250455164
+    },
+    "b_ns_per_call": {
+      "denominator": 117,
+      "numerator": 250415332
+    },
+    "codec": "ZT12",
+    "file_id": "silesia/xml",
+    "gap": {
+      "denominator": 31304406,
+      "numerator": 4979
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 6084494477
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 6090667492
+    },
+    "codec": "LD12",
+    "file_id": "enwik8",
+    "gap": {
+      "denominator": 12175161969,
+      "numerator": 12346030
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 13,
+      "numerator": 1031177792
+    },
+    "b_ns_per_call": {
+      "denominator": 13,
+      "numerator": 1030719293
+    },
+    "codec": "LD12",
+    "file_id": "enwik8",
+    "gap": {
+      "denominator": 2061897085,
+      "numerator": 916998
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 14320084925
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 14332753009
+    },
+    "codec": "ZT11",
+    "file_id": "enwik8",
+    "gap": {
+      "denominator": 14326418967,
+      "numerator": 12668084
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 103396972
+    },
+    "b_ns_per_call": {
+      "denominator": 10,
+      "numerator": 1034172863
+    },
+    "codec": "ZT11",
+    "file_id": "enwik8",
+    "gap": {
+      "denominator": 2068142583,
+      "numerator": 406286
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 19180306347
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 19183038456
+    },
+    "codec": "ZT12",
+    "file_id": "enwik8",
+    "gap": {
+      "denominator": 12787781601,
+      "numerator": 1821406
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 10,
+      "numerator": 1037940597
+    },
+    "b_ns_per_call": {
+      "denominator": 10,
+      "numerator": 1038471403
+    },
+    "codec": "ZT12",
+    "file_id": "enwik8",
+    "gap": {
+      "denominator": 519103000,
+      "numerator": 265403
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 28105767761
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 28097209293
+    },
+    "codec": "LD12",
+    "file_id": "t2t-chr1",
+    "gap": {
+      "denominator": 28101488527,
+      "numerator": 8558468
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 8,
+      "numerator": 1100669825
+    },
+    "b_ns_per_call": {
+      "denominator": 4,
+      "numerator": 550119171
+    },
+    "codec": "LD12",
+    "file_id": "t2t-chr1",
+    "gap": {
+      "denominator": 2200908167,
+      "numerator": 862966
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 55951470185
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 55919843828
+    },
+    "codec": "ZT11",
+    "file_id": "t2t-chr1",
+    "gap": {
+      "denominator": 111871314013,
+      "numerator": 63252714
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 2,
+      "numerator": 368122235
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 184139398
+    },
+    "codec": "ZT11",
+    "file_id": "t2t-chr1",
+    "gap": {
+      "denominator": 736401031,
+      "numerator": 313122
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 71096837807
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 71160166322
+    },
+    "codec": "ZT12",
+    "file_id": "t2t-chr1",
+    "gap": {
+      "denominator": 142257004129,
+      "numerator": 126657030
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 2,
+      "numerator": 368787193
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 184481336
+    },
+    "codec": "ZT12",
+    "file_id": "t2t-chr1",
+    "gap": {
+      "denominator": 737749865,
+      "numerator": 350958
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 12714151793
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 12711117636
+    },
+    "codec": "LD12",
+    "file_id": "srr19746232-128mib",
+    "gap": {
+      "denominator": 3632181347,
+      "numerator": 866902
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 2,
+      "numerator": 271790097
+    },
+    "b_ns_per_call": {
+      "denominator": 8,
+      "numerator": 1086245059
+    },
+    "codec": "LD12",
+    "file_id": "srr19746232-128mib",
+    "gap": {
+      "denominator": 2173405447,
+      "numerator": 1830658
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 23652821074
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 23644251657
+    },
+    "codec": "ZT11",
+    "file_id": "srr19746232-128mib",
+    "gap": {
+      "denominator": 47297072731,
+      "numerator": 17138834
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 2,
+      "numerator": 366138691
+    },
+    "b_ns_per_call": {
+      "denominator": 2,
+      "numerator": 366035811
+    },
+    "codec": "ZT11",
+    "file_id": "srr19746232-128mib",
+    "gap": {
+      "denominator": 366087251,
+      "numerator": 102880
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 36942775576
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 36950439435
+    },
+    "codec": "ZT12",
+    "file_id": "srr19746232-128mib",
+    "gap": {
+      "denominator": 10556173573,
+      "numerator": 2189674
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 198036882
+    },
+    "b_ns_per_call": {
+      "denominator": 3,
+      "numerator": 594020531
+    },
+    "codec": "ZT12",
+    "file_id": "srr19746232-128mib",
+    "gap": {
+      "denominator": 1188131177,
+      "numerator": 180230
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 647728721
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 648895710
+    },
+    "codec": "LD12",
+    "file_id": "zstd-v1.6.0-source-tar",
+    "gap": {
+      "denominator": 1296624431,
+      "numerator": 2333978
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 191,
+      "numerator": 1002932055
+    },
+    "b_ns_per_call": {
+      "denominator": 191,
+      "numerator": 1003181449
+    },
+    "codec": "LD12",
+    "file_id": "zstd-v1.6.0-source-tar",
+    "gap": {
+      "denominator": 501528376,
+      "numerator": 124697
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1611133701
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 1614791959
+    },
+    "codec": "ZT11",
+    "file_id": "zstd-v1.6.0-source-tar",
+    "gap": {
+      "denominator": 806481415,
+      "numerator": 1829129
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 152,
+      "numerator": 1001518283
+    },
+    "b_ns_per_call": {
+      "denominator": 19,
+      "numerator": 125297272
+    },
+    "codec": "ZT11",
+    "file_id": "zstd-v1.6.0-source-tar",
+    "gap": {
+      "denominator": 2003896459,
+      "numerator": 1719786
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 1,
+      "numerator": 2335710802
+    },
+    "b_ns_per_call": {
+      "denominator": 1,
+      "numerator": 2338774354
+    },
+    "codec": "ZT12",
+    "file_id": "zstd-v1.6.0-source-tar",
+    "gap": {
+      "denominator": 1168621289,
+      "numerator": 1531776
+    },
+    "metric": "C",
+    "passed": true,
+    "status": "PASS"
+  },
+  {
+    "a_ns_per_call": {
+      "denominator": 76,
+      "numerator": 500686683
+    },
+    "b_ns_per_call": {
+      "denominator": 152,
+      "numerator": 1002170579
+    },
+    "codec": "ZT12",
+    "file_id": "zstd-v1.6.0-source-tar",
+    "gap": {
+      "denominator": 2003543945,
+      "numerator": 1594426
+    },
+    "metric": "D",
+    "passed": true,
+    "status": "PASS"
+  }
+]
