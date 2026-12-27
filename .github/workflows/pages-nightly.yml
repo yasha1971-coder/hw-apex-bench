@@ -96,7 +96,7 @@ jobs:
           "$RUNNER_TEMP/site-venv/bin/python" benchmarks/compressed-access/nightly.py site . \
             "$RUNNER_TEMP/site_real7d.tar.gz" "$RUNNER_TEMP/site"
           printf '%s\n' "$IDENTITY" > "$RUNNER_TEMP/site/nightly-revision.txt"
-      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         if: steps.content.outputs.deploy == 'true'
         with:
           path: ${{ runner.temp }}/site
