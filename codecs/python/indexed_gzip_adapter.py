@@ -11,6 +11,9 @@ import zlib
 
 import indexed_gzip
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'harness'))
+from region_phases import verify_phases
+
 
 VERSION = "1.10.3"
 SPACING = 4 * 1024 * 1024
@@ -80,6 +83,12 @@ def check_regions(archive, source):
     print(json.dumps({"checks": len(cases), "checkpoint_offsets": offsets, "index_spacing": SPACING}))
 
 
+def region_phases(archive, source):
+    result = verify_phases(source, lambda: open_reader(archive), read_exact)
+    result.update(index_source='imported-sidecar', embedded_index_bytes=0)
+    print(json.dumps(result))
+
+
 def build_artifacts():
     wheel = importlib.metadata.distribution("indexed_gzip")
     files = [
@@ -103,6 +112,7 @@ def main():
         "restore": ("archive", "destination"),
         "region": ("archive", "offset", "length", "output"),
         "check-regions": ("archive", "source"),
+        "region-phases": ("archive", "source"),
         "build-artifacts": (),
     }.items():
         p = sub.add_parser(name)
@@ -112,7 +122,7 @@ def main():
     op = args.pop("operation")
     handlers = {
         "compress": compress, "restore": restore, "region": region,
-        "check-regions": check_regions, "build-artifacts": build_artifacts,
+        "check-regions": check_regions, "region-phases": region_phases, "build-artifacts": build_artifacts,
     }
     handlers[op](**args)
 

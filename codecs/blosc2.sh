@@ -34,6 +34,7 @@ codec_build() {
 }
 codec_compress() { blosc2_python compress "$@"; }
 codec_decompress() { blosc2_python restore "$@"; }
+codec_check_region_phases() { blosc2_python region-phases "$@"; }
 codec_region() { blosc2_python region "$@"; }
 
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then return 0; fi

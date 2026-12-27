@@ -5,7 +5,7 @@ source "${HB_ROOT:-$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)}/harne
 codec_name() { echo 'indexed-gzip-4m'; }
 codec_version() { echo '1.10.3'; }
 codec_configuration() {
-  echo '{"reader_backend":"python-correctness","input_domain":"bytes","coordinate_domain":"byte","compression_backend":"python-gzip/zlib","gzip_members":1,"level":6,"encoder_threads":1,"decoder_threads":1,"granularity":16384,"granularity_note":"correctness fixture geometry, not gzip block size","index_spacing":4194304,"qualification_fixture_bytes":8519680,"qualification_extra_index_check":true,"index_format":"indexed_gzip native .gzidx","auto_build":false}'
+  echo '{"qualification_region_phases":true,"reader_backend":"python-correctness","input_domain":"bytes","coordinate_domain":"byte","compression_backend":"python-gzip/zlib","gzip_members":1,"level":6,"encoder_threads":1,"decoder_threads":1,"granularity":16384,"granularity_note":"correctness fixture geometry, not gzip block size","index_spacing":4194304,"qualification_fixture_bytes":8519680,"qualification_extra_index_check":true,"index_format":"indexed_gzip native .gzidx","auto_build":false}'
 }
 codec_supports() { echo 'ratio'; }
 codec_unavailable() {
@@ -37,6 +37,7 @@ codec_compress() {
 }
 codec_decompress() { indexed_gzip_python restore "$1" "$2"; }
 codec_region() { indexed_gzip_python region "$@"; }
+codec_check_region_phases() { indexed_gzip_python region-phases "$@"; }
 codec_check_regions_extra() { indexed_gzip_python check-regions "$@"; }
 
 if [[ "${BASH_SOURCE[0]}" != "$0" ]]; then return 0; fi
