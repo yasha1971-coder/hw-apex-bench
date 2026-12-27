@@ -1,0 +1,34 @@
+{
+  "schema": "hw-blizz-1-verification-v1",
+  "source_commit": "b04e42ed53e432a4cb0834dbb12cd939b030f3f2",
+  "benchmark_runner_commit": "9314690900f9d410025ed512c07431a86947c716",
+  "remote_sha256": {
+    "raw.jsonl": "248cd25e9232ab75540b7cc170b24690e4072e4964068d7e8c8e18a116877868",
+    "smoke-grid.jsonl": "caa961a1e273e5360c422c1413b1d61d4d8bee11036602f684c45f14c676572b",
+    "inputs.json": "6c9cf71855d86ad762c6619ff5e5d4b1021ef6e0af6554e16ece3743e056f271",
+    "passport.json": "0e00abd4bea48e3f16374934cc9956372d66ac64f977d899cf26597d442e7f97"
+  },
+  "binary_sha256": {
+    "bench": "6f49a8b1a5a56e4d1fe964478ac60786ce1b235a8daaaab95f0424e8ab4805cf",
+    "libblosc2": "e9604fb2c7edfec8b77fa5b15729d1a9ff16d4204f76b72143509f2f7e85e7de"
+  },
+  "runner_sha256": "4ab518b07147b3f182c3b018e72f6776256ab51ddc4b2d8f50d28a54a8a5cdf1",
+  "input_count": 13,
+  "historical_anchors": 3,
+  "smoke_grid_pass": 39,
+  "smoke_main_archive_size_block_tag_match": 39,
+  "grid_clean_cells": 39,
+  "grid_rows": 390,
+  "aa_controls_pass": 20,
+  "aa_max_spread_pct": 1.492785967501335,
+  "negative_pass": true,
+  "negative_D_ratio": 0.8375538097470004,
+  "status_counts": {
+    "CLEAN": 60,
+    "LOADED": 2,
+    "WAIT": 2
+  },
+  "upstream_source_unchanged": true,
+  "remote_bytes_verified_after_run": true,
+  "free_bytes_ace_core_after": 45559300096
+}

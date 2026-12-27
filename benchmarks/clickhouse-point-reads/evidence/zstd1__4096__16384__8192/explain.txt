@@ -1,0 +1,17 @@
+Output: url
+
+ReadFromMergeTree (bench.t)
+   Read type: Default
+   Parts: 1 | Granules: 1
+   Output: url
+   Prewhere filter
+   Prewhere filter column:  watch_id = 7746329078461639001
+   Indexes:
+     PrimaryKey
+       Keys:
+         watch_id
+       Condition: (watch_id in [7746329078461639001, 7746329078461639001])
+       Parts: 1/1
+       Granules: 1/123
+       Search Algorithm: binary search
+     Ranges: 1

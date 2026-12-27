@@ -1,0 +1,138 @@
+{
+  "numpy": "1.26.4",
+  "source_terrain_sha256": "cf790a87057dfdf126f9b314d9ec71d407afdedbe71c79e2b14c903d024ce0b9",
+  "terrain_window_min": 418,
+  "terrain_window_max": 4469,
+  "inputs": [
+    {
+      "id": "seed0-1MiB-u16",
+      "file": "seed0-1MiB-u16.bin",
+      "dtype": "u16",
+      "typesize": 2,
+      "bytes": 1048576,
+      "sha256": "47f9064d6b70d65fff3d924a71a80ffa06f275443620beda741f184955acc403",
+      "historical_anchor": true,
+      "source": "PCG64 seed 0, cumsum of integers [0,3)"
+    },
+    {
+      "id": "seed0-1MiB-f32",
+      "file": "seed0-1MiB-f32.bin",
+      "dtype": "f32",
+      "typesize": 4,
+      "bytes": 1048576,
+      "sha256": "374c37d04fe5ea11081780d6f1a0cf9fbd1ea13054fd53fbd46de3637a012992",
+      "historical_anchor": false,
+      "source": "PCG64 seed 0, cumsum of integers [0,3)"
+    },
+    {
+      "id": "seed0-1MiB-f64",
+      "file": "seed0-1MiB-f64.bin",
+      "dtype": "f64",
+      "typesize": 8,
+      "bytes": 1048576,
+      "sha256": "935793f70a0b5208f70eeb51047271f172baa3c60fff564430e20b75e1709845",
+      "historical_anchor": false,
+      "source": "PCG64 seed 0, cumsum of integers [0,3)"
+    },
+    {
+      "id": "seed0-16MiB-u16",
+      "file": "seed0-16MiB-u16.bin",
+      "dtype": "u16",
+      "typesize": 2,
+      "bytes": 16777216,
+      "sha256": "61593e398fc27137ad989b77ff435eadc9d6f9496faf24c5e2e12c138c21d5da",
+      "historical_anchor": true,
+      "source": "PCG64 seed 0, cumsum of integers [0,3)"
+    },
+    {
+      "id": "seed0-16MiB-f32",
+      "file": "seed0-16MiB-f32.bin",
+      "dtype": "f32",
+      "typesize": 4,
+      "bytes": 16777216,
+      "sha256": "b595f36cc12cf86414890d9d0e31668bc5bb0e34d8ed06ccc74f8fbb8cf1cf21",
+      "historical_anchor": false,
+      "source": "PCG64 seed 0, cumsum of integers [0,3)"
+    },
+    {
+      "id": "seed0-16MiB-f64",
+      "file": "seed0-16MiB-f64.bin",
+      "dtype": "f64",
+      "typesize": 8,
+      "bytes": 16777216,
+      "sha256": "f4633bf88976991178a6127e98526ed4d24f180a43fdc822ae67b09c6e9101cc",
+      "historical_anchor": false,
+      "source": "PCG64 seed 0, cumsum of integers [0,3)"
+    },
+    {
+      "id": "terrain-1MiB-u16",
+      "file": "terrain-1MiB-u16.bin",
+      "dtype": "u16",
+      "typesize": 2,
+      "bytes": 1048576,
+      "sha256": "db05991c33465285480626f4a473a1197b222cb65c49d182085495b68bbc755f",
+      "historical_anchor": false,
+      "source": "N46E007.hgt, rows/cols [256,3328), row-major"
+    },
+    {
+      "id": "terrain-1MiB-f32",
+      "file": "terrain-1MiB-f32.bin",
+      "dtype": "f32",
+      "typesize": 4,
+      "bytes": 1048576,
+      "sha256": "21bfbc10f1d7396bf6f21c70b1279c2db551ff1ce4fcd8e99a1d1e1f02144b9f",
+      "historical_anchor": false,
+      "source": "N46E007.hgt, rows/cols [256,3328), row-major"
+    },
+    {
+      "id": "terrain-1MiB-f64",
+      "file": "terrain-1MiB-f64.bin",
+      "dtype": "f64",
+      "typesize": 8,
+      "bytes": 1048576,
+      "sha256": "16f9e123f226885a3d2e87d4077591e906a56fe1b1c94f11c12117bd753069cc",
+      "historical_anchor": false,
+      "source": "N46E007.hgt, rows/cols [256,3328), row-major"
+    },
+    {
+      "id": "terrain-16MiB-u16",
+      "file": "terrain-16MiB-u16.bin",
+      "dtype": "u16",
+      "typesize": 2,
+      "bytes": 16777216,
+      "sha256": "6de04e011868fba7fbc40fa8d5b4b696c13a2b628610f6d1d690ac699905c72b",
+      "historical_anchor": false,
+      "source": "N46E007.hgt, rows/cols [256,3328), row-major"
+    },
+    {
+      "id": "terrain-16MiB-f32",
+      "file": "terrain-16MiB-f32.bin",
+      "dtype": "f32",
+      "typesize": 4,
+      "bytes": 16777216,
+      "sha256": "4432997cdc58303eb8e75194f745b92f77c8af8427e08b89250a2369a60d050b",
+      "historical_anchor": false,
+      "source": "N46E007.hgt, rows/cols [256,3328), row-major"
+    },
+    {
+      "id": "terrain-16MiB-f64",
+      "file": "terrain-16MiB-f64.bin",
+      "dtype": "f64",
+      "typesize": 8,
+      "bytes": 16777216,
+      "sha256": "11da1db5bb6c7e1a81a45ad514c404560f53554420f2c667a109f89d69c347b7",
+      "historical_anchor": false,
+      "source": "N46E007.hgt, rows/cols [256,3328), row-major"
+    },
+    {
+      "id": "terrain-4MiB-i16-old",
+      "file": "terrain-4MiB-i16-old.bin",
+      "dtype": "i16",
+      "typesize": 2,
+      "bytes": 4194304,
+      "sha256": "b891286f6f6de94b873d3140290356295344fd899447092cd8a65abab29ca65b",
+      "historical_anchor": true,
+      "source": "N46E007.hgt, original rows [1280,2304), cols [768,2816)"
+    }
+  ]
+}

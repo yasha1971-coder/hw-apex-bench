@@ -1,0 +1,17 @@
+{
+  "codec": "lz4",
+  "min_block": 16384,
+  "max_block": 65536,
+  "index_granularity": 2048,
+  "active_parts": [
+    {
+      "name": "all_1_2_1",
+      "part_type": "Wide",
+      "rows": 1000000,
+      "marks": 489
+    }
+  ],
+  "parts_before_optimize": 2,
+  "rows": 1000000,
+  "check_table": "PASS"
+}
