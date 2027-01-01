@@ -23,8 +23,8 @@ configuration, same-run baseline ratio or explicit reason, and qualification has
 The sample schema has evolved; historical PR #25 ZIP audit applies to its four-axis
 artifacts. Use `python3 review/verify_nine_axes.py RUN/manifest.json` for full axes.
 
-The current `codecs/aceapex.sh` pins ACEAPEX v2.1.0 at
-`50723533be48a8d9ed42e4b0f9e1f9106ef169b7` and uses its persistent C99 decoder
+The current `codecs/aceapex.sh` pins ACEAPEX v2.6.5 at
+`ce6b6740c7aae8a01720d615ae024c181b7d52b6` and uses its persistent C99 decoder
 handle. The current open adapter pins main at
 `ec3477877e7ed3f9792885a1a8beb26e48f4b717` and encodes with `AX_PROFILE=open`.
 The old 1b13df3 adapter is retained separately as `codecs/aceapex_legacy.sh` for
