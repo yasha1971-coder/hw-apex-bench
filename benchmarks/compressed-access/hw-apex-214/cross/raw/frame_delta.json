@@ -1,0 +1,188 @@
+[
+  {
+    "g": 4096,
+    "old_sha256": "2a3491bbc8df54e08e77bed163ec9ff1d245fd8e071f27d8f89121d3e1feef75",
+    "new_sha256": "2c0d0bbb93ebf188f23be68d5eecb44fc92826828435bd6e325c07ba8e3ed7a9",
+    "normalized_new_sha256": "2a3491bbc8df54e08e77bed163ec9ff1d245fd8e071f27d8f89121d3e1feef75",
+    "old_bytes": 12522229,
+    "new_bytes": 12525433,
+    "removed_checksummed_frames": 801,
+    "old_streams": [
+      {
+        "stream": "lit",
+        "zstd": 169,
+        "checked": 0,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "off",
+        "zstd": 201,
+        "checked": 0,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "len",
+        "zstd": 5,
+        "checked": 0,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "cmd",
+        "zstd": 426,
+        "checked": 0,
+        "raw_or_rans": 0
+      }
+    ],
+    "new_streams": [
+      {
+        "stream": "lit",
+        "zstd": 169,
+        "checked": 169,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "off",
+        "zstd": 201,
+        "checked": 201,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "len",
+        "zstd": 5,
+        "checked": 5,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "cmd",
+        "zstd": 426,
+        "checked": 426,
+        "raw_or_rans": 0
+      }
+    ],
+    "normalized_new_equals_old": true
+  },
+  {
+    "g": 16384,
+    "old_sha256": "7b10fc8e4bd6d3b8cb0ab67d58a5c09e71960330c8cd24e8fc0a14849200e1bc",
+    "new_sha256": "b1e2ecc342378a5d20663b89410ba35e3ea74e69b4839a37c20853c446cff3d9",
+    "normalized_new_sha256": "7b10fc8e4bd6d3b8cb0ab67d58a5c09e71960330c8cd24e8fc0a14849200e1bc",
+    "old_bytes": 12143451,
+    "new_bytes": 12146935,
+    "removed_checksummed_frames": 871,
+    "old_streams": [
+      {
+        "stream": "lit",
+        "zstd": 161,
+        "checked": 0,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "off",
+        "zstd": 286,
+        "checked": 0,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "len",
+        "zstd": 12,
+        "checked": 0,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "cmd",
+        "zstd": 412,
+        "checked": 0,
+        "raw_or_rans": 0
+      }
+    ],
+    "new_streams": [
+      {
+        "stream": "lit",
+        "zstd": 161,
+        "checked": 161,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "off",
+        "zstd": 286,
+        "checked": 286,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "len",
+        "zstd": 12,
+        "checked": 12,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "cmd",
+        "zstd": 412,
+        "checked": 412,
+        "raw_or_rans": 0
+      }
+    ],
+    "normalized_new_equals_old": true
+  },
+  {
+    "g": 65536,
+    "old_sha256": "1c302764faa38597a0c6fd203cc68225f6cdfac9393339ba300cf06b8bc5174c",
+    "new_sha256": "457ba023a23556a5ef2853c420d2433226999c0a2964019c6b15973065196e74",
+    "normalized_new_sha256": "1c302764faa38597a0c6fd203cc68225f6cdfac9393339ba300cf06b8bc5174c",
+    "old_bytes": 12019727,
+    "new_bytes": 12023403,
+    "removed_checksummed_frames": 919,
+    "old_streams": [
+      {
+        "stream": "lit",
+        "zstd": 157,
+        "checked": 0,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "off",
+        "zstd": 339,
+        "checked": 0,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "len",
+        "zstd": 28,
+        "checked": 0,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "cmd",
+        "zstd": 395,
+        "checked": 0,
+        "raw_or_rans": 0
+      }
+    ],
+    "new_streams": [
+      {
+        "stream": "lit",
+        "zstd": 157,
+        "checked": 157,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "off",
+        "zstd": 339,
+        "checked": 339,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "len",
+        "zstd": 28,
+        "checked": 28,
+        "raw_or_rans": 0
+      },
+      {
+        "stream": "cmd",
+        "zstd": 395,
+        "checked": 395,
+        "raw_or_rans": 0
+      }
+    ],
+    "normalized_new_equals_old": true
+  }
+]

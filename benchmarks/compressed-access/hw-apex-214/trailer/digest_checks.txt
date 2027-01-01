@@ -1,0 +1,3 @@
+g=4096 trailer=49176 first=-2 second=4096 second_exact=1
+g=16384 trailer=12312 first=-2 second=4096 second_exact=1
+g=65536 trailer=3096 first=-2 second=4096 second_exact=1
