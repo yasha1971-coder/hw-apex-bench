@@ -12,8 +12,13 @@ on:
       - 'evidence/hw-trunk-gpu-3/gpu-public.json'
       - 'evidence/hw-trunk-gpu-3/CALIBRATION.md'
       - 'benchmarks/compressed-access/nightly.py'
+  # Robot auto-merges use GITHUB_TOKEN: their push does not trigger Actions.
+  # CI completion can precede the merge, so reconcile independently as well.
+  workflow_run:
+    workflows: [Committed publication integrity, ACEAPEX v2.2 publication integrity]
+    types: [completed]
   schedule:
-    - cron: '43 21 * * *'
+    - cron: '7,22,37,52 * * * *'
   workflow_dispatch:
 
 permissions: {}
@@ -23,7 +28,13 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        startsWith(github.event.workflow_run.head_branch, 'robot/nightly-')))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -37,20 +48,25 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          # Resolve main after acquiring workflow concurrency, never build a PR head
+          # or an old queued event revision.
+          revision=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq '.sha')
+          [[ $revision =~ ^[a-f0-9]{40}$ ]]
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
           identity=$(
             {
               for path in docs/RESULTS/LATEST.md evidence/hw-gpu-vram-1/RESULTS.md evidence/hw-trunk-gpu-1/RESULTS.md benchmarks/compressed-access/nightly.py; do
-                gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$GITHUB_SHA" --jq '.sha' || exit 1
+                gh api "repos/$GITHUB_REPOSITORY/contents/$path?ref=$revision" --jq '.sha' || exit 1
               done
-              gh api "repos/$GITHUB_REPOSITORY/contents/evidence/hw-trunk-gpu-2?ref=$GITHUB_SHA" \
+              gh api "repos/$GITHUB_REPOSITORY/contents/evidence/hw-trunk-gpu-2?ref=$revision" \
                 --jq '[.[] | select(.name == "RA_RESULTS.md") | .sha] | first // "absent"' || exit 1
-              gh api "repos/$GITHUB_REPOSITORY/contents/evidence?ref=$GITHUB_SHA" \
+              gh api "repos/$GITHUB_REPOSITORY/contents/evidence?ref=$revision" \
                 --jq '[.[] | select(.name == "hw-trunk-gpu-3" and .type == "dir") | .sha] | first // "absent"' || exit 1
             } | sha256sum | cut -d ' ' -f 1
           )
           [[ $identity =~ ^[a-f0-9]{64}$ ]]
           echo "identity=$identity" >> "$GITHUB_OUTPUT"
-          if [[ $GITHUB_EVENT_NAME == schedule ]]; then
+          if [[ $GITHUB_EVENT_NAME != workflow_dispatch ]]; then
             served=$(curl -fsS --max-time 10 https://yasha1971-coder.github.io/hw-apex-bench/nightly-revision.txt || true)
             if [[ $served == "$identity" ]]; then
               echo 'deploy=false' >> "$GITHUB_OUTPUT"
@@ -61,6 +77,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         if: steps.content.outputs.deploy == 'true'
         with:
+          ref: ${{ steps.content.outputs.revision }}
           persist-credentials: false
       - name: Download the pinned verified-results archive
         if: steps.content.outputs.deploy == 'true'
